@@ -2177,7 +2177,6 @@ body{
 }
 .gtp-remove:hover{background:rgba(108,159,245,.8);}
 
-
 /* ══════════════════════════════════════
    CEK RESI PAGE
 ══════════════════════════════════════ */
@@ -2545,7 +2544,6 @@ tr:hover td{background:rgba(74,130,240,.03);}
     font-size: 11px !important;
   }
 }
-
 
 /* ══════════════════════════════════════
    HEADER DATA PELANGGAN — Responsive
@@ -2999,7 +2997,6 @@ body.on-page-faq .wa-float{display:none!important;}
 .prod-feat-row{display:flex;gap:7px;align-items:center;margin-bottom:7px;}
 .prod-feat-row input{flex:1;}
 .btn-feat-del{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:var(--red);padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;}
-
 
 /* ══════════════════════════════════════
    KELOLA PRODUK — Mobile Responsive
@@ -3994,7 +3991,6 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
   font-size:11px;color:var(--yellow);line-height:1.5;
 }
 
-
 /* ══════════════════════════════════════
    DESKTOP / LANDSCAPE LAYOUT
    Aktif saat lebar layar ≥ 768px
@@ -4193,7 +4189,6 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
   #memberBtnWrap { display: none !important; }
 }
 
-
 /* ══ SETTINGS PAGE ══ */
 .sett-hero {
   position:relative;padding:28px 20px 22px;
@@ -4342,7 +4337,6 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
 
 <!-- ═══ MAIN CONTENT ═══ -->
 <div class="desktop-main">
-
 
 <!-- Running Text / Ticker -->
 <div class="ticker-wrap hidden" id="tickerWrap">
@@ -4737,8 +4731,6 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
     <div class="card-arrow">→</div>
   </div>
 
-
-
   <!-- TOP UP SECTION -->
   <div class="sec-label">⚡ Top Up & Beli Langsung</div>
   <a href="https://rizantastore.my.id" target="_blank" class="topup-banner">
@@ -4768,7 +4760,6 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
     <div class="card-info"><div class="card-title">Instagram</div><div class="card-sub">@rizantastore.id • Update & promo</div></div>
     <div class="card-arrow">→</div>
   </a>
-
 
   <div class="sec-label">🎯 Cek Langganan</div>
   <div class="link-card hl d6" onclick="goPage('page-cek')" style="cursor:pointer;">
@@ -5070,6 +5061,7 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
       </div>
     </div>
     <button class="btn btn-primary" onclick="adminLogin()">Masuk</button>
+    <div style="margin-top:10px;font-size:11px;color:var(--muted);text-align:center;">🔒 Login tersimpan di perangkat ini sampai kamu klik “Keluar”</div>
     <div id="loginError"></div>
   </div>
 
@@ -5862,7 +5854,7 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
         </div>
         <div>
           <div class="sett-row-label">Efek Suara</div>
-          <div class="sett-row-sub">Bunyi klik &amp; saat kursor dekat tombol</div>
+          <div class="sett-row-sub">Bunyi klik tombol</div>
         </div>
       </div>
       <label class="toggle-sw">
@@ -5890,7 +5882,6 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
   </div>
 
 </div>
-
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
@@ -5938,12 +5929,43 @@ body.light-mode .reminder-item { background:rgba(255,255,255,.85); }
 </nav>
 
 <script>
+/* ── Penyimpanan sesi admin (permanen) ──
+   Disimpan di localStorage supaya tetap login walau tab/aplikasi ditutup.
+   Sesi baru hilang kalau klik tombol "Keluar" atau data browser dihapus. ── */
+window.RZT_ADMIN_KEY = 'rzt_admin_session_v1';
+window.RZT_ADMIN_PASS_KEY = 'rzt_ap';
+window.rztGetAdminPass = function(){
+  try{
+    var p = localStorage.getItem(window.RZT_ADMIN_PASS_KEY);
+    if(!p){
+      // migrasi dari versi lama yang menyimpan di sessionStorage
+      p = sessionStorage.getItem('rzt_ap');
+      if(p && localStorage.getItem(window.RZT_ADMIN_KEY)==='1') localStorage.setItem(window.RZT_ADMIN_PASS_KEY, p);
+    }
+    return p || '';
+  }catch(e){ return ''; }
+};
+window.rztSetAdminSession = function(pass){
+  try{
+    localStorage.setItem(window.RZT_ADMIN_KEY, '1');
+    localStorage.setItem(window.RZT_ADMIN_PASS_KEY, pass);
+  }catch(e){}
+};
+window.rztClearAdminSession = function(){
+  try{
+    localStorage.removeItem(window.RZT_ADMIN_KEY);
+    localStorage.removeItem(window.RZT_ADMIN_PASS_KEY);
+    localStorage.removeItem('rzt_adm_pw');
+    sessionStorage.removeItem('rzt_ap');
+    sessionStorage.removeItem('rzt_adm_pw');
+  }catch(e){}
+};
 /* ── Keamanan: sisipkan password admin ke setiap request Apps Script selama sesi admin ── */
 (function(){
   var _f=window.fetch.bind(window);
   window.fetch=function(input,init){
     try{
-      var pass=sessionStorage.getItem('rzt_ap');
+      var pass=(window.rztGetAdminPass?window.rztGetAdminPass():'');
       var url=(typeof input==='string')?input:(input&&input.url)||'';
       if(pass && url.indexOf('script.google.com/macros/')>-1){
         var method=((init&&init.method)||'GET').toUpperCase();
@@ -6081,7 +6103,6 @@ function startVisitorPresence(){
   });
 }
 document.addEventListener('DOMContentLoaded', startVisitorPresence);
-
 
 /* ── Ambil Groq API Key dari Google Sheets (sheet: Config) ── */
 let _groqKeyLoaded = false;
@@ -6493,7 +6514,7 @@ async function adminLogin(){
     const data = await res.json();
     if(data.valid === true){
       _loginAttempts = 0;
-      try{ localStorage.setItem(ADMIN_KEY, '1'); sessionStorage.setItem('rzt_ap', pass); }catch(e){}
+      rztSetAdminSession(pass);
       await _enterAdminPanel();
     } else {
       _loginAttempts++;
@@ -6530,6 +6551,16 @@ async function _enterAdminPanel(){
   _rtSetBar('adminRtBar','adminRtDot','adminRtLabel','adminRtTime','live');
 }
 
+/* Cek password tersimpan masih valid. Kalau offline/error jaringan, anggap valid (tidak dipaksa logout). */
+async function _verifyStoredAdmin(){
+  try{
+    if(!CFG.scriptUrl) return true;
+    const res = await fetch(CFG.scriptUrl+'?sheet=password&action=cek&pass='+encodeURIComponent(rztGetAdminPass()));
+    const data = await res.json();
+    return data.valid !== false;
+  }catch(e){ return true; }
+}
+
 /* ── Restore sesi admin saat reload, supaya tidak perlu login ulang sampai logout manual ──
    PENTING: ditunda sampai event 'load' (semua resource halaman ini selesai dimuat),
    bukan dijalankan langsung saat script di-parse. Kalau dipanggil langsung saat parsing,
@@ -6539,8 +6570,13 @@ async function _enterAdminPanel(){
 (function restoreAdminSession(){
   function tryRestore(){
     try{
-      if(localStorage.getItem(ADMIN_KEY) === '1' && sessionStorage.getItem('rzt_ap')){
-        _enterAdminPanel().catch(e=>console.error('Gagal restore sesi admin:', e));
+      if(localStorage.getItem(ADMIN_KEY) === '1' && rztGetAdminPass()){
+        _verifyStoredAdmin().then(function(ok){
+          if(ok) return _enterAdminPanel();
+          // password sudah diganti / tidak valid lagi -> hapus sesi tersimpan
+          rztClearAdminSession();
+          showToast('Sesi admin berakhir, silakan login lagi');
+        }).catch(e=>console.error('Gagal restore sesi admin:', e));
       }
     }catch(e){}
   }
@@ -6555,7 +6591,7 @@ function adminLogout(){
   stopAdminRt();
   stopOnlineVisitorPolling();
   adminLoggedIn=false;
-  try{ localStorage.removeItem(ADMIN_KEY); sessionStorage.removeItem('rzt_ap'); }catch(e){}
+  rztClearAdminSession();
   document.getElementById('adminLogin').classList.remove('hidden');
   document.getElementById('adminPanel').classList.add('hidden');
   document.getElementById('adminPassInput').value='';
@@ -7548,7 +7584,6 @@ function sendWaTmpl(){
   window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
 }
 
-
 /* ══════════════════════════════════════
    PRODUCTS — Google Sheets backed
 ══════════════════════════════════════ */
@@ -8196,10 +8231,6 @@ async function deleteProd(id){
     showToast('❌ Gagal: '+e.message);
   }
 }
-
-
-
-
 
 /* ══════════════════════════════════════
    TESTIMONI — Google Sheets backed
@@ -9054,7 +9085,6 @@ document.addEventListener('click', function(){
   if(popup) popup.classList.remove('open');
 });
 
-
 document.addEventListener('DOMContentLoaded', function(){
   loadConfig();
   renderProductPage();
@@ -9678,7 +9708,6 @@ document.addEventListener('keydown', function(e){
   </div>
 </div>
 
-
 <!-- ══════════════════════════════════
      BANNER FORM MODAL (ADMIN)
 ══════════════════════════════════ -->
@@ -10054,10 +10083,6 @@ document.addEventListener('keydown', function(e){
 .faq-send-btn:hover{transform:scale(1.08);box-shadow:0 5px 18px rgba(47,107,234,.55);}
 .faq-send-btn:active{transform:scale(.93);}
 </style>
-
-
-
-
 
 <script>
 /* ══════════════════════════════════════
@@ -10620,7 +10645,6 @@ async function renderStatistik(){
   }
 }
 </script>
-
 
 <!-- ══════════════════════════════════
      EDIT ORDER MODAL (ADMIN)
@@ -12001,7 +12025,7 @@ async function renderBannerSlide(){
     const aktif = items.filter(b => (b.status||'aktif').toLowerCase() === 'aktif');
     if(!aktif.length){ container.innerHTML = ''; return; }
     if(aktif.length === 1 && !aktif[0].gambar){ container.innerHTML = ''; return; }
-    
+
     _bannerCurrent = 0;
     const slides = aktif.map((b, i) => {
       const imgHtml = b.gambar && b.gambar.startsWith('data:image')
@@ -12015,16 +12039,16 @@ async function renderBannerSlide(){
       </div>` : '';
       return `<div class="banner-slide">${imgHtml}${bodyHtml}</div>`;
     }).join('');
-    
+
     const dots = aktif.length > 1 ? '<div class="banner-dots">' + aktif.map((_,i)=>`<div class="banner-dot${i===0?' active':''}"></div>`).join('') + '</div>' : '';
     const arrows = aktif.length > 1 ? '<button class="banner-arrow prev" onclick="bannerPrev()">‹</button><button class="banner-arrow next" onclick="bannerNext()">›</button>' : '';
-    
+
     container.innerHTML = `<div class="banner-slide-wrap" id="bannerSlideWrap">
       ${arrows}
       <div class="banner-slides" id="bannerSlides">${slides}</div>
       ${dots}
     </div>`;
-    
+
     if(aktif.length > 1) _startBannerAuto(aktif.length);
   }catch(e){ document.getElementById('bannerSlideContainer').innerHTML = ''; }
 }
@@ -13493,7 +13517,6 @@ async function initRtStylePanel(){
   _applyRtStyleToDOM();
 }
 
-
 async function saveRunningTextStatus(checked){
   const desc = document.getElementById('rtStatusDesc');
   if(desc) desc.textContent = checked ? 'Aktif — sedang tampil di website' : 'Nonaktif — tidak tampil di website';
@@ -13629,7 +13652,6 @@ function pgToggleTheme(isLight){
 })();
 </script>
 
-
 <script>
 /* ══ DESKTOP SIDEBAR SYNC ══ */
 (function(){
@@ -13717,7 +13739,6 @@ function pgToggleTheme(isLight){
 })();
 </script>
 
-
 <!-- ═══════════════════════════════════════════════════════
      MODAL: Lightbox Galeri Testimoni
      ═══════════════════════════════════════════════════════ -->
@@ -13784,7 +13805,6 @@ function pgToggleTheme(isLight){
     </div>
   </div>
 </div>
-
 
 <!-- ================= RIZANTA BLUE THEME (override layer) ================= -->
 <style id="rzt-blue-theme">
@@ -13953,7 +13973,6 @@ body:not(.light-mode) .sidebar-nav-btn:hover{background:rgba(108,159,245,.1) !im
 .sidebar-divider{background:var(--border) !important;}
 .sidebar-logo-name{color:var(--text) !important;}
 
-
 /* ===== Testimoni beranda ===== */
 .testi-hero{background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:var(--radius) !important;
   box-shadow:0 1px 2px rgba(15,27,61,.04),0 6px 20px rgba(15,27,61,.04);}
@@ -13974,7 +13993,6 @@ body:not(.light-mode) .testi-cta-text b,body:not(.light-mode) .testi-cta-arrow{c
 .nav-btn.active::before,.nav-btn.active::after{display:none !important;}
 .nav-btn.active,.nav-btn.active .nav-icon-wrap{background:transparent !important;box-shadow:none !important;border:none !important;}
 
-
 /* ===== Kartu generik (.card) & Cek Resi ===== */
 .card,.result-head,.result-breakdown,.result-amount-wrap,.result-card-header,.refund-hero,.faq-input-wrap,.faq-quick,.rt-bar,.form-card,.cust-testi-modal{
   background:var(--surface) !important;border:1px solid var(--border) !important;border-radius:var(--radius) !important;
@@ -13990,10 +14008,8 @@ body:not(.light-mode) .speech-bubble{background:rgba(108,159,245,.12) !important
 body:not(.light-mode) .page-header h2{color:var(--text) !important;}
 .page-header p{color:var(--muted) !important;}
 
-
 ::placeholder{color:#A3AFA8 !important;opacity:1;}
 body:not(.light-mode) ::placeholder{color:#6E8579 !important;}
-
 
 .topup-banner span,.topup-banner b,.topup-banner div,.topup-banner small{color:#fff !important;-webkit-text-fill-color:#fff !important;background:none;}
 .topup-banner small{opacity:.85;}
@@ -14007,7 +14023,6 @@ body.light-mode .refund-input[type=date]{color-scheme:light;}
 .faq-avatar{background:rgba(255,255,255,.18) !important;}
 .faq-online-dot{background:#7CE0A8 !important;border-color:var(--g-600) !important;}
 .faq-quick button,.faq-quick-btn{background:var(--g-100) !important;color:var(--g-700) !important;border:none !important;border-radius:999px !important;}
-
 
 .refund-hero-title{background:none !important;-webkit-text-fill-color:var(--g-700) !important;color:var(--g-700) !important;}
 body:not(.light-mode) .refund-hero-title{-webkit-text-fill-color:var(--g-200) !important;color:var(--g-200) !important;}
@@ -14043,15 +14058,12 @@ body.light-mode .rzt-ring-sec{background:rgba(21,27,38,.025);}
 @keyframes rztPulse{0%,100%{opacity:1}50%{opacity:.7}}
 @keyframes rztOnlinePulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6);}70%{box-shadow:0 0 0 7px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
 
-
 @media(max-width:430px){
   .rzt-ring-sec{flex-direction:column;text-align:center;gap:12px;}
   .rzt-ring-side{width:100%;}
   .rzt-countdown{display:block;text-align:center;}
 }
 </style>
-
-
 
 <style id="rzt-light-contrast">
 /* ═══════════════════════════════════════════════════════════
@@ -14202,45 +14214,67 @@ body.light-mode .topup-banner-title{
 </style>
 <style id="rzt-fx-style">
 /* ═══════════════════════════════════════════════════════════
-   FX — animasi kursor-dekat, efek tekan, ring klik
-   Pakai properti `translate` & `scale` (terpisah dari `transform`)
-   supaya tidak bentrok dengan animasi/hover bawaan elemen.
+   FX — efek klik per jenis tombol (warna berbeda tiap tipe)
+   • Warna diambil dari --fx (triplet RGB) yang di-set lewat atribut data-fx.
+   • Pakai `scale` & `outline` (bukan transform / box-shadow) supaya tidak
+     bentrok dengan gaya bawaan tombol yang sudah pakai !important.
 ═══════════════════════════════════════════════════════════ */
-[data-prox]{
-  translate:var(--px,0px) var(--py,0px);
-  scale:calc(1 + var(--p,0) * var(--ps,.045));
-  transition:translate .16s ease-out,scale .16s ease-out,outline-color .16s;
-}
-[data-prox]:not(:focus-visible){
-  outline:2px solid rgba(74,130,240,calc(var(--p,0) * .42));
-  outline-offset:3px;
-}
-body.light-mode [data-prox]:not(:focus-visible){
-  outline-color:rgba(47,107,234,calc(var(--p,0) * .5));
-}
+[data-fx="primary"]{--fx:74,130,240;}     /* biru   — aksi utama */
+[data-fx="outline"]{--fx:34,211,238;}     /* cyan   — aksi sekunder */
+[data-fx="success"]{--fx:20,184,166;}     /* teal   — simpan / tambah / kirim */
+[data-fx="wa"]{--fx:37,211,102;}          /* hijau  — WhatsApp */
+[data-fx="danger"]{--fx:248,90,90;}       /* merah  — hapus / keluar */
+[data-fx="edit"]{--fx:251,170,36;}        /* amber  — edit / ubah */
+[data-fx="copy"]{--fx:167,139,250;}       /* ungu   — salin */
+[data-fx="nav"]{--fx:129,140,248;}        /* indigo — navigasi / tab */
+[data-fx="card"]{--fx:96,165,250;}        /* biru muda — kartu / produk */
+[data-fx="on"]{--fx:34,197,94;}           /* toggle nyala */
+[data-fx="off"]{--fx:148,163,184;}        /* toggle mati */
+
+/* tekan: mengecil sedikit */
 [data-pressed]{
   scale:.95 !important;
   transition:scale .09s ease-out !important;
 }
+/* setelah klik: kilau warna + outline berdenyut di tombolnya sendiri */
+[data-fx-run]{
+  animation:rztFlash .5s ease-out;
+}
+@keyframes rztFlash{
+  0%  {outline:2px solid rgba(var(--fx,74,130,240),.85);outline-offset:0;filter:brightness(1.28) saturate(1.35);}
+  60% {outline:2px solid rgba(var(--fx,74,130,240),.30);outline-offset:6px;filter:brightness(1.08) saturate(1.1);}
+  100%{outline:2px solid rgba(var(--fx,74,130,240),0);outline-offset:9px;filter:none;}
+}
+/* ring dari titik klik: dua gelombang, warna ikut jenis tombol */
 .rzt-ring{
   position:fixed;z-index:2147483000;pointer-events:none;
   width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
-  border:2px solid var(--blue-bright,#4A82F0);
-  background:radial-gradient(circle,rgba(74,130,240,.28),rgba(74,130,240,0) 70%);
-  animation:rztRing .55s cubic-bezier(.2,.7,.3,1) forwards;
+  border:2px solid rgba(var(--fx,74,130,240),.95);
+  background:radial-gradient(circle,rgba(var(--fx,74,130,240),.32),rgba(var(--fx,74,130,240),0) 70%);
+  animation:rztRing .6s cubic-bezier(.2,.7,.3,1) forwards;
+}
+.rzt-ring::after{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid rgba(var(--fx,74,130,240),.55);
+  animation:rztRing2 .6s cubic-bezier(.2,.7,.3,1) .09s forwards;opacity:0;
 }
 @keyframes rztRing{
-  0%{transform:scale(.25);opacity:.9;}
-  100%{transform:scale(1.9);opacity:0;}
+  0%{transform:scale(.25);opacity:.95;}
+  100%{transform:scale(2);opacity:0;}
+}
+@keyframes rztRing2{
+  0%{transform:scale(.6);opacity:.8;}
+  100%{transform:scale(1.5);opacity:0;}
 }
 @media (prefers-reduced-motion:reduce){
-  [data-prox],[data-pressed]{translate:none !important;scale:none !important;outline:none !important;}
+  [data-pressed]{scale:none !important;}
+  [data-fx-run]{animation:none !important;}
   .rzt-ring{display:none !important;}
 }
 </style>
 <script id="rzt-fx">
 /* ═══════════════════════════════════════════════════════════
-   FX — suara klik / suara dekat tombol + animasi kursor-dekat
+   FX — suara klik + efek warna saat tombol diklik
    • Semua suara disintesis (Web Audio) — tanpa file audio.
    • Browser baru mengizinkan suara setelah klik/tap pertama.
    • Bisa dimatikan di Pengaturan → "Efek Suara" (disimpan di localStorage 'rz_sfx').
@@ -14250,13 +14284,12 @@ body.light-mode [data-prox]:not(:focus-visible){
 
   var SEL = 'button:not([disabled]),a[href],[onclick],.link-card,.product-card,.nav-btn,.nav-btn-fab,.sidebar-nav-btn,.sf-cat,.reason-card,.app-chip,.toggle-sw';
   var NAV_SEL = '.nav-btn,.nav-btn-fab,.sidebar-nav-btn,.sf-cat,.tab-btn,.admin-tab,.tmpl-tab,.dur-pill,.order-filter-chip,.testi-tab-pill';
-  var RADIUS = 90;                       // jarak "dekat" (px)
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ───────── Suara ───────── */
   var sfxOn = true;
   try{ sfxOn = localStorage.getItem('rz_sfx') !== 'off'; }catch(e){}
-  var ac = null, master = null, lastClickT = 0, lastNearT = 0;
+  var ac = null, master = null, lastClickT = 0;
 
   function unlock(){
     if(!sfxOn) return;
@@ -14286,11 +14319,6 @@ body.light-mode [data-prox]:not(:focus-visible){
   }
   function jitter(f){ return f * (1 + (Math.random() - .5) * .06); }
 
-  function soundNear(){                 // tick halus saat kursor mendekati tombol
-    if(!ready()) return;
-    var n = performance.now(); if(n - lastNearT < 90) return; lastNearT = n;
-    blip(jitter(1250), 1650, .04, 'sine', .016);
-  }
   function soundClick(kind){
     if(!ready()) return;
     var n = performance.now(); if(n - lastClickT < 35) return; lastClickT = n;
@@ -14311,14 +14339,60 @@ body.light-mode [data-prox]:not(:focus-visible){
     if(cb) cb.checked = sfxOn;
   }
 
-  /* ───────── Klik: suara + ring + efek tekan ───────── */
-  function ring(x, y){
+  /* ───────── Klik: suara + ring warna + kilau per jenis tombol ───────── */
+  var BIG = 160000;   // abaikan kontainer besar (px²)
+
+  function txt(el){ return ((el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 48)).toLowerCase(); }
+
+  /* Tentukan "jenis" tombol → menentukan warna & suara */
+  function kindOf(el){
+    var tg = el.closest('.toggle-sw');
+    if(tg){ var cb = tg.querySelector('input'); return (cb && cb.checked) ? 'off' : 'on'; }
+
+    var cls = el.className && el.className.baseVal === undefined ? String(el.className) : '';
+    var oc  = (el.getAttribute('onclick') || '').toLowerCase();
+    var t   = txt(el);
+    var href = (el.getAttribute('href') || '').toLowerCase();
+
+    if(/btn-del|btn-danger|btn-red/.test(cls) || /hapus|delete|remove|logout|keluar|tolak|reject/.test(oc) || /^(🗑|🚪|❌|hapus|keluar|tolak)/.test(t)) return 'danger';
+    if(/wa\.me|whatsapp/.test(href) || /btn-wa/.test(cls) || /whatsapp|wa\(|openwa|kirimwa/.test(oc) || /whatsapp|💬/.test(t)) return 'wa';
+    if(/btn-copy/.test(cls) || /copy|salin/.test(oc) || /^(📋|salin|copy)/.test(t)) return 'copy';
+    if(/btn-edit/.test(cls) || /edit|ubah/.test(oc) || /^(✏|✏️|edit|ubah)/.test(t)) return 'edit';
+    if(/simpan|save|tambah|add|kirim|submit|konfirmasi|approve|setuju|upload/.test(oc) || /^(💾|➕|✅|simpan|tambah|kirim|konfirmasi)/.test(t)) return 'success';
+    if(el.closest(NAV_SEL)) return 'nav';
+    if(/btn-primary|reminder-save-btn/.test(cls)) return 'primary';
+    if(/btn-outline/.test(cls)) return 'outline';
+    if(/link-card|product-card|app-chip|reason-card/.test(cls)) return 'card';
+    return 'primary';
+  }
+  /* jenis → suara (disederhanakan jadi 4 bunyi) */
+  function soundKindOf(kind){
+    if(kind === 'on' || kind === 'success' || kind === 'wa') return 'on';
+    if(kind === 'off' || kind === 'danger') return 'off';
+    if(kind === 'nav') return 'nav';
+    return 'primary';
+  }
+
+  function ring(x, y, kind){
     if(reduceMotion) return;
     var r = document.createElement('div');
     r.className = 'rzt-ring'; r.style.left = x + 'px'; r.style.top = y + 'px';
-    r.addEventListener('animationend', function(){ r.remove(); });
+    r.setAttribute('data-fx', kind);
+    r.addEventListener('animationend', function(e){ if(e.target === r) r.remove(); });
     document.body.appendChild(r);
   }
+
+  /* kilau warna di tombol yang diklik (restart tiap klik) */
+  function flash(el, kind){
+    if(reduceMotion) return;
+    el.setAttribute('data-fx', kind);
+    el.removeAttribute('data-fx-run');
+    void el.offsetWidth;                       // paksa reflow supaya animasi mulai ulang
+    el.setAttribute('data-fx-run', '');
+    clearTimeout(el._fxT);
+    el._fxT = setTimeout(function(){ el.removeAttribute('data-fx-run'); el.removeAttribute('data-fx'); }, 560);
+  }
+
   var pressed = null;
   function release(){ if(pressed){ pressed.removeAttribute('data-pressed'); pressed = null; } }
 
@@ -14326,82 +14400,28 @@ body.light-mode [data-prox]:not(:focus-visible){
     unlock();
     var el = e.target.closest && e.target.closest(SEL);
     if(!el) return;
-    var big = el.getBoundingClientRect(); if(big.width * big.height > 160000) return;   // abaikan kontainer besar
-    var kind = 'primary';
-    var tg = el.closest('.toggle-sw');
-    if(tg){ var cb = tg.querySelector('input'); kind = (cb && cb.checked) ? 'off' : 'on'; }
-    else if(el.closest(NAV_SEL)) kind = 'nav';
-    soundClick(kind);
-    ring(e.clientX, e.clientY);
+    var rc = el.getBoundingClientRect(); if(rc.width * rc.height > BIG) return;
+    var kind = kindOf(el);
+    soundClick(soundKindOf(kind));
+    ring(e.clientX, e.clientY, kind);
+    flash(el, kind);
     if(!reduceMotion){ release(); pressed = el; el.setAttribute('data-pressed', ''); }
   }, true);
   ['pointerup','pointercancel','dragend','blur'].forEach(function(ev){ addEventListener(ev, release, true); });
 
-  /* klik lewat keyboard (Enter/Space) */
+  /* klik lewat keyboard (Enter/Space): suara + kilau warna di tombolnya */
   document.addEventListener('click', function(e){
     if(!e.isTrusted || e.detail !== 0) return;
     var el = e.target.closest && e.target.closest(SEL);
-    if(el){ unlock(); soundClick(el.closest(NAV_SEL) ? 'nav' : 'primary'); }
+    if(!el) return;
+    unlock();
+    var kind = kindOf(el);
+    soundClick(soundKindOf(kind));
+    flash(el, kind);
   }, true);
 
-  /* ───────── Animasi kursor-dekat ───────── */
-  if(reduceMotion){ document.addEventListener('DOMContentLoaded', syncToggle); syncToggle(); return; }
-
-  var list = [], listT = 0, mx = -1, my = -1, raf = 0, active = new Set(), nearEl = null;
-
-  function refreshList(){
-    list = Array.prototype.slice.call(document.querySelectorAll(SEL));
-    listT = performance.now();
-  }
-  function frame(){
-    raf = 0;
-    if(performance.now() - listT > 600) refreshList();
-    var vh = innerHeight, vw = innerWidth, best = null, bestP = 0, seen = new Set();
-
-    for(var i = 0; i < list.length; i++){
-      var el = list[i], r = el.getBoundingClientRect();
-      if(!r.width || !r.height || r.bottom < -RADIUS || r.top > vh + RADIUS || r.right < -RADIUS || r.left > vw + RADIUS) continue;
-      if(r.width * r.height > 160000) continue;
-      var dx = Math.max(r.left - mx, 0, mx - r.right), dy = Math.max(r.top - my, 0, my - r.bottom);
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if(d >= RADIUS) continue;
-      var p = 1 - d / RADIUS; p = p * p * (3 - 2 * p);          // smoothstep
-      var small = r.width < 170 && r.height < 90;
-      var cap = small ? 6 : 3;
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      var vx = mx - cx, vy = my - cy, vl = Math.sqrt(vx * vx + vy * vy) || 1;
-      el.style.setProperty('--p', p.toFixed(3));
-      el.style.setProperty('--ps', small ? '.06' : '.012');
-      el.style.setProperty('--px', (vx / vl * cap * p).toFixed(2) + 'px');
-      el.style.setProperty('--py', (vy / vl * cap * p).toFixed(2) + 'px');
-      if(!el.hasAttribute('data-prox')) el.setAttribute('data-prox', '');
-      seen.add(el);
-      if(p > bestP){ bestP = p; best = el; }
-    }
-    active.forEach(function(el){
-      if(!seen.has(el)){
-        el.style.setProperty('--p', '0'); el.style.setProperty('--px', '0px'); el.style.setProperty('--py', '0px');
-        setTimeout(function(){ if(!active.has(el)) el.removeAttribute('data-prox'); }, 220);
-      }
-    });
-    active = seen;
-
-    if(best && bestP > .12){ if(best !== nearEl){ nearEl = best; soundNear(); } }
-    else nearEl = null;
-  }
-  function schedule(){ if(!raf) raf = requestAnimationFrame(frame); }
-
-  document.addEventListener('pointermove', function(e){
-    if(e.pointerType === 'touch') return;
-    mx = e.clientX; my = e.clientY; schedule();
-  }, {passive:true});
-  document.addEventListener('mouseleave', function(){
-    mx = my = -9999; schedule();
-  });
-  addEventListener('scroll', function(){ if(mx > -1) schedule(); }, {passive:true, capture:true});
-
-  document.addEventListener('DOMContentLoaded', function(){ refreshList(); syncToggle(); });
-  refreshList(); syncToggle();
+  document.addEventListener('DOMContentLoaded', syncToggle);
+  syncToggle();
 })();
 </script>
 <!-- ================= RIZANTA BLUE APP LAYER + QR RESI ================= -->
@@ -14730,15 +14750,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
 <!-- ================= PWA: INSTALL APLIKASI ================= -->
 <style id="rzt-pwa-style">
-.rzt-install{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;margin:0 0 16px;border-radius:24px;color:#fff;position:relative;overflow:hidden;
-  background:linear-gradient(135deg,#2F6BEA 0%,#4F8EF7 100%);box-shadow:0 14px 30px rgba(47,107,234,.34);}
-.rzt-install::after{content:'';position:absolute;right:-30px;bottom:-46px;width:120px;height:120px;border-radius:50%;border:18px solid rgba(255,255,255,.12);pointer-events:none;}
-.rzt-install img{width:46px;height:46px;border-radius:14px;flex-shrink:0;box-shadow:0 6px 14px rgba(0,0,0,.2);}
+/* Popup install: strip ramping di beranda (di bawah salam). Membuka/menutup dengan transisi tinggi
+   supaya konten di bawahnya tidak "loncat". */
+.rzt-install{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .45s cubic-bezier(.2,.8,.3,1),opacity .35s ease;}
+.rzt-install.show{grid-template-rows:1fr;opacity:1;}
+.rzt-install.leaving{grid-template-rows:0fr;opacity:0;}
+.rzt-install .wrap{min-height:0;overflow:hidden;}
+.rzt-install .bar{
+  display:flex;align-items:center;gap:11px;margin:0 0 14px;padding:9px 9px 9px 10px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(47,107,234,.13),rgba(79,142,247,.05)),var(--surface);
+  border:1px solid rgba(74,130,240,.28);
+  box-shadow:0 6px 18px rgba(30,58,138,.10);
+}
+.rzt-install .ic{width:38px;height:38px;border-radius:12px;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#2F6BEA,#4F8EF7);font-size:18px;box-shadow:0 4px 10px rgba(47,107,234,.30);}
+.rzt-install .ic img{width:100%;height:100%;object-fit:cover;display:block;}
 .rzt-install .t{flex:1;min-width:0;}
-.rzt-install .t b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:800;color:#fff;}
-.rzt-install .t span{font-size:11.5px;color:rgba(255,255,255,.85);}
-.rzt-install button.go{border:none;cursor:pointer;background:#fff;color:#1E3A8A;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12.5px;padding:11px 16px;border-radius:14px;position:relative;z-index:1;}
-.rzt-install button.x{position:absolute;top:6px;right:8px;border:none;background:none;color:rgba(255,255,255,.8);font-size:14px;cursor:pointer;z-index:2;padding:4px;}
+.rzt-install .t b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;color:var(--text);line-height:1.25;}
+.rzt-install .t span{display:block;font-size:11px;color:var(--muted);margin-top:1px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rzt-install button.go{border:none;cursor:pointer;flex-shrink:0;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:12px;
+  padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#2F6BEA,#4F8EF7);box-shadow:0 5px 12px rgba(47,107,234,.30);}
+.rzt-install button.x{flex-shrink:0;width:24px;height:24px;border:none;cursor:pointer;border-radius:50%;background:transparent;color:var(--muted);
+  font-size:11px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;opacity:.75;}
+.rzt-install button.x:hover{background:rgba(127,140,170,.18);opacity:1;}
+@media (prefers-reduced-motion:reduce){.rzt-install{transition:opacity .2s;}}
 .rzt-steps{list-style:none;padding:0;margin:0 0 14px;counter-reset:s;}
 .rzt-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:11px 12px;margin-bottom:8px;border-radius:16px;background:#EEF4FF;font-size:13px;color:#14275A;}
 body:not(.light-mode) .rzt-steps li{background:rgba(108,159,245,.12);color:#E8EFFD;}
@@ -14767,16 +14802,34 @@ body:not(.light-mode) .rzt-steps li{background:rgba(108,159,245,.12);color:#E8EF
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show();});
   window.addEventListener('appinstalled',function(){deferred=null;hide();if(window.showToast)showToast('✅ Aplikasi terpasang di HP kamu!');});
 
-  function hide(){var c=document.getElementById('rztInstallCard');if(c)c.remove();}
+  function hide(){
+    var c=document.getElementById('rztInstallCard');if(!c)return;
+    c.classList.remove('show');c.classList.add('leaving');
+    setTimeout(function(){if(c.parentNode)c.remove();},450);
+  }
+  /* Disembunyikan 7 hari setelah ditutup (bukan selamanya). '1' = nilai lama dari versi sebelumnya. */
+  function dismissed(){
+    var v=ls('rzt_install_dismiss');
+    if(v==='1')return true;
+    var until=parseInt(ls('rzt_install_until')||'0',10);
+    return until>Date.now();
+  }
   function show(){
-    if(standalone()||ls('rzt_install_dismiss')==='1')return;
+    if(standalone()||dismissed())return;
     var home=document.getElementById('page-home'),g=document.getElementById('rztGreet'),pr=home&&home.querySelector('.profile');
     if(!home||document.getElementById('rztInstallCard'))return;
     var c=document.createElement('div');c.className='rzt-install';c.id='rztInstallCard';
-    c.innerHTML='<img src="/icon-192.png" alt="" onerror="this.style.display=\'none\'"><div class="t"><b>Install Aplikasi</b><span>Buka lebih cepat dari layar utama HP</span></div><button class="go" onclick="rztInstall()">Install</button><button class="x" onclick="rztDismissInstall()" aria-label="Sembunyikan">✕</button>';
+    c.setAttribute('role','region');c.setAttribute('aria-label','Install aplikasi');
+    c.innerHTML='<div class="wrap"><div class="bar">'+
+      '<div class="ic"><img src="/icon-192.png" alt="" onerror="this.parentNode.textContent=\'🛍️\'"></div>'+
+      '<div class="t"><b>Pasang Rizanta Store</b><span>Buka lebih cepat dari HP</span></div>'+
+      '<button class="go" onclick="rztInstall()">Pasang</button>'+
+      '<button class="x" onclick="rztDismissInstall()" aria-label="Tutup">✕</button>'+
+      '</div></div>';
     var ref=g||pr;if(ref)ref.parentNode.insertBefore(c,(g?g.nextSibling:pr));else home.prepend(c);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){c.classList.add('show');});});
   }
-  window.rztDismissInstall=function(){ls('rzt_install_dismiss','1');hide();};
+  window.rztDismissInstall=function(){ls('rzt_install_until',String(Date.now()+7*24*60*60*1000));hide();};
   function help(steps,sub){
     document.getElementById('rztHelpSteps').innerHTML=steps.map(function(s){return '<li><span>'+s+'</span></li>';}).join('');
     document.getElementById('rztHelpSub').textContent=sub;
@@ -15169,7 +15222,7 @@ async function injectClaims(){
 }
 
 /* ═════════ 7) ADMIN: NOTIF & KLAIM ═════════ */
-function admPw(){try{return sessionStorage.getItem('rzt_adm_pw')||'';}catch(e){return '';}}
+function admPw(){try{return sessionStorage.getItem('rzt_adm_pw')||(window.rztGetAdminPass?window.rztGetAdminPass():'')||'';}catch(e){return '';}}
 window.rzt2AdmPw=function(v){try{sessionStorage.setItem('rzt_adm_pw',v);}catch(e){}};
 window.rzt2AdminRender=function(){
   var box=$('rzt2AdminNotif');if(!box)return;
