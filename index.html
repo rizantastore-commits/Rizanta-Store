@@ -5127,6 +5127,25 @@ body:not(.light-mode){--rzt2-card:#0F1D40;--rzt2-ink:#EAF2FF;--rzt2-mute:#9DB3E0
 .mem-dlg h4{margin:0 0 4px;font-size:16px;}.mem-sub{font-size:12px;color:var(--muted);margin:4px 0 12px;}
 .mem-pwbox{padding:14px;border-radius:12px;text-align:center;background:rgba(47,107,234,.1);border:1px dashed var(--blue-bright);margin:8px 0;}
 .mem-pwbox code{font-size:20px;font-weight:800;letter-spacing:1.5px;user-select:all;word-break:break-all;}
+.mem-bar2{display:flex;gap:8px;align-items:center;margin-bottom:10px;}
+.mem-bar .rzt2-sel{flex:1;}
+.mem-chip b{opacity:.75;margin-left:2px;}
+.mem-count{font-size:11.5px;color:var(--muted);margin:0 2px 8px;}
+.mem-selall{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);margin:0 2px 10px;cursor:pointer;}
+.mem-cb{width:18px;height:18px;flex-shrink:0;accent-color:#2F6BEA;cursor:pointer;}
+.mem-bulk{position:sticky;top:6px;z-index:6;display:flex;flex-direction:column;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:14px;background:var(--surface,#0f1a33);border:1.5px solid var(--blue-bright,#4a82f0);box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:12.5px;}
+.mem-row.sel{border-color:var(--blue-bright,#4a82f0);background:rgba(74,130,240,.12);}
+.mem-copy{background:none;border:none;cursor:pointer;font-size:11px;padding:1px 4px;border-radius:4px;color:var(--muted);}
+.mem-dlg.wide{max-width:480px;}
+.mem-h5{margin:16px 0 8px;font-size:12px;font-weight:800;letter-spacing:.4px;}
+.mem-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+.mem-grid>div{padding:8px 10px;border-radius:10px;background:rgba(47,107,234,.08);border:1px solid var(--border);}
+.mem-grid span{display:block;font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.mem-grid b{font-size:12.5px;}
+.mem-ords{max-height:200px;overflow:auto;}
+.mem-ord{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:10px;border:1px solid var(--border);background:rgba(47,107,234,.05);font-size:12.5px;}
+.mem-queue{max-height:42vh;overflow:auto;margin:10px 0;}
+.mem-qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;margin-bottom:6px;border-radius:10px;border:1px solid var(--border);}
 .rzt2-a-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
 .rzt2-a-sec h4{margin:0 0 8px;font-size:14px;}
 .rzt2-a-row{padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(47,107,234,.07);font-size:12.5px;}
@@ -7304,6 +7323,128 @@ html body .product-card:not(#gb) .pc-more b{font-weight:900;transition:transform
 html body .product-card:not(#gb):hover .pc-more b{transform:translateX(3px);}
 </style>
 
+<style id="rzt-member-admin-lowpoly">
+/* ═══ TAB MEMBER (panel admin) — low-poly rapi ═══ */
+html body #page-admin #tab-member .card-heading:not(#gb){
+  display:inline-block;padding:7px 16px;margin-bottom:14px;border-radius:12px 12px 12px 3px;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;
+  text-shadow:0 1px 0 rgba(10,30,90,.4);}
+
+/* kotak keterangan */
+html body #page-admin #tab-member .mem-intro{margin:0 0 16px !important;padding:12px 14px !important;border-radius:16px !important;font-size:12px !important;font-weight:600 !important;line-height:1.6 !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:2.5px solid #12307A !important;box-shadow:0 4px 0 #12307A !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+
+/* ── kartu statistik ── */
+html body #page-admin #tab-member .mem-stats{grid-template-columns:repeat(auto-fit,minmax(98px,1fr)) !important;gap:10px !important;margin-bottom:16px !important;}
+html body #page-admin #tab-member .mem-stat:not(#gb){--msg:linear-gradient(165deg,#5B93FF,#1E49AE);--msb:#12307A;position:relative !important;padding:12px 6px 10px !important;border-radius:16px !important;text-align:center !important;background:var(--lp-neu) 0 0/180px 108px,var(--msg) !important;border:2.5px solid var(--msb) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--msb) !important;transition:transform .15s,box-shadow .15s !important;}
+html body #page-admin #tab-member .mem-stat:hover{transform:translateY(-2px) !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 0 var(--msb) !important;}
+html body #page-admin #tab-member .mem-stat.s-new{--msg:linear-gradient(165deg,#A78BFA,#5B21B6);--msb:#34106E;}
+html body #page-admin #tab-member .mem-stat.s-login{--msg:linear-gradient(165deg,#34D17A,#15803D);--msb:#0B4F25;}
+html body #page-admin #tab-member .mem-stat.s-none{--msg:linear-gradient(165deg,#8DA2C8,#4B628F);--msb:#27375C;}
+html body #page-admin #tab-member .mem-stat.s-lock{--msg:linear-gradient(165deg,#F87171,#991B1B);--msb:#5F1010;}
+html body #page-admin #tab-member .mem-stat.s-dorm{--msg:linear-gradient(165deg,#FBA24A,#C2610C);--msb:#7A3A06;}
+html body #page-admin #tab-member .mem-stat.s-act{--msg:linear-gradient(165deg,#2DD4BF,#0F766E);--msb:#064E48;}
+html body #page-admin #tab-member .mem-stat.s-warn{--msg:linear-gradient(165deg,#FFE53B,#FFB200);--msb:#7A4B00;}
+html body #page-admin #tab-member .mem-stat.s-money{--msg:linear-gradient(165deg,#818CF8,#3730A3);--msb:#1E1B6E;}
+html body #page-admin #tab-member .mem-stat :is(.mem-stat-n,.mem-stat-l,.mem-stat-ic){color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.28) !important;}
+html body #page-admin #tab-member .mem-stat.s-warn :is(.mem-stat-n,.mem-stat-l,.mem-stat-ic){color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:0 1px 0 rgba(255,255,255,.5) !important;}
+html body #page-admin #tab-member .mem-stat-ic{font-size:18px !important;line-height:1.2 !important;}
+html body #page-admin #tab-member .mem-stat-n{font-size:21px !important;word-break:break-word !important;}
+html body #page-admin #tab-member .mem-stat-l{font-size:10.5px !important;font-weight:800 !important;opacity:.95 !important;margin-top:1px !important;}
+
+/* ── toolbar: cari, urut, filter ── */
+html body #page-admin #tab-member .mem-toolbar{padding:12px !important;margin-bottom:14px !important;border-radius:18px !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#F4F8FF,#DCE8FF) !important;border:2.5px solid #12307A !important;box-shadow:0 4px 0 #12307A !important;}
+html body #page-admin #tab-member .mem-toolbar .mem-bar{margin-bottom:10px !important;gap:8px !important;}
+html body #page-admin #tab-member .mem-toolbar .mem-bar:last-of-type{margin-bottom:12px !important;}
+html body :is(#tab-member,.mem-dlg) :is(.rzt2-in,.rzt2-sel,.rzt2-ta):not(#gb){background:#fff !important;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;border:2.5px solid #12307A !important;border-radius:14px !important;font-weight:700 !important;box-shadow:inset 0 2px 0 rgba(18,48,122,.08),0 3px 0 #12307A !important;transition:transform .15s,box-shadow .15s,border-color .15s !important;}
+html body :is(#tab-member,.mem-dlg) :is(.rzt2-in,.rzt2-sel){height:44px !important;padding-top:0 !important;padding-bottom:0 !important;}
+html body :is(#tab-member,.mem-dlg) :is(.rzt2-in,.rzt2-sel,.rzt2-ta):focus{transform:translateY(-1px) !important;border-color:#FFB200 !important;box-shadow:0 0 0 4px rgba(255,200,40,.35),0 4px 0 #12307A !important;}
+html body :is(#tab-member,.mem-dlg) :is(.rzt2-in,.rzt2-ta)::placeholder{color:#7A8AAE !important;-webkit-text-fill-color:#7A8AAE !important;font-weight:500 !important;opacity:1 !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-sel option{color:#0F1B3D !important;background:#fff !important;}
+
+/* chip filter */
+html body #page-admin #tab-member .mem-chips{display:flex !important;flex-wrap:wrap !important;gap:7px !important;}
+html body #page-admin #tab-member .mem-chip:not(.on):not(#gb){padding:6px 12px !important;border-radius:99px !important;font-weight:800 !important;font-size:11.5px !important;cursor:pointer !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;border:2px solid #12307A !important;box-shadow:0 3px 0 #12307A !important;transition:transform .12s,box-shadow .12s !important;}
+html body #page-admin #tab-member .mem-chip.on:not(#gb){padding:6px 12px !important;border-radius:99px !important;font-weight:800 !important;font-size:11.5px !important;cursor:pointer !important;background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;border:2px solid #7A4B00 !important;box-shadow:0 3px 0 #7A4B00 !important;}
+html body #page-admin #tab-member .mem-chip:active{transform:translateY(2px) !important;box-shadow:0 1px 0 #12307A !important;}
+html body #page-admin #tab-member .mem-chip b{opacity:1 !important;margin-left:3px !important;padding:0 6px !important;border-radius:99px !important;background:rgba(18,48,122,.14) !important;}
+
+/* ── tombol (di tab & dialog) ── */
+html body :is(#tab-member,.mem-dlg) .rzt2-btn:not(#gb){background:var(--lp-blue) 0 0/240px 160px,linear-gradient(180deg,#5B93FF,#2456C9) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #12307A !important;border-radius:12px !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 #12307A !important;font-weight:800 !important;text-shadow:0 1px 0 rgba(10,30,90,.45) !important;transition:transform .12s,box-shadow .12s,filter .15s !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-btn.rzt2-ghost:not(#gb){background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;text-shadow:none !important;box-shadow:0 3px 0 #12307A !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-btn.rzt2-wa:not(#gb){background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#0B4F25 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 #0B4F25 !important;text-shadow:0 1px 0 rgba(0,0,0,.3) !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-btn.mem-del:not(#gb){background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#F87171,#B91C1C) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#7F1D1D !important;box-shadow:0 3px 0 #7F1D1D !important;text-shadow:0 1px 0 rgba(0,0,0,.3) !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-btn:not(:disabled):hover{filter:brightness(1.06) !important;transform:translateY(-1px) !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-btn:not(:disabled):active{transform:translateY(3px) !important;box-shadow:0 1px 0 #12307A !important;}
+html body :is(#tab-member,.mem-dlg) .rzt2-btn:disabled{opacity:.55 !important;}
+html body #page-admin #tab-member .mem-toolbar .rzt2-btn.sm{height:44px !important;padding:0 14px !important;white-space:nowrap !important;}
+
+/* ── bar aksi massal ── */
+html body #page-admin #tab-member .mem-selall{display:flex !important;align-items:center !important;gap:8px !important;margin:0 0 10px !important;padding:8px 12px !important;border-radius:12px !important;font-size:12px !important;font-weight:800 !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;background:rgba(255,255,255,.75) !important;border:2px dashed rgba(18,48,122,.4) !important;}
+html body #page-admin #tab-member .mem-bulk:not(#gb){background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;border:2.5px solid #7A4B00 !important;border-radius:16px !important;box-shadow:0 4px 0 #7A4B00,0 10px 18px rgba(0,0,0,.18) !important;color:#3B2600 !important;padding:12px !important;}
+html body #page-admin #tab-member .mem-bulk > b{color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;font-size:13px !important;}
+html body :is(#tab-member,.mem-dlg) .mem-cb{width:20px !important;height:20px !important;accent-color:#2456C9 !important;cursor:pointer !important;}
+
+/* ── daftar member ── */
+html body #page-admin #tab-member .mem-count{display:inline-block !important;margin:0 0 12px !important;padding:4px 12px !important;border-radius:99px !important;font-size:11.5px !important;font-weight:800 !important;background:#fff !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;border:2px solid #12307A !important;box-shadow:0 2px 0 #12307A !important;}
+html body #page-admin #tab-member .mem-empty{margin:6px 0 !important;padding:26px 12px !important;border-radius:16px !important;font-weight:700 !important;color:#4B628F !important;background:rgba(255,255,255,.7) !important;border:2.5px dashed rgba(18,48,122,.4) !important;}
+html body #page-admin #tab-member .mem-row:not(#gb){position:relative !important;padding:14px !important;margin-bottom:14px !important;border-radius:18px !important;color:#0F1B3D !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:2.5px solid #12307A !important;box-shadow:0 4px 0 #12307A !important;transition:transform .15s,box-shadow .15s !important;}
+html body #page-admin #tab-member .mem-row:hover{transform:translateY(-2px) !important;box-shadow:0 6px 0 #12307A !important;}
+html body #page-admin #tab-member .mem-row.sel{background:var(--lp-poly) 0 0/240px 160px,linear-gradient(180deg,#FFF9D6,#FFEFA6) !important;border-color:#7A4B00 !important;box-shadow:0 4px 0 #7A4B00 !important;}
+html body #page-admin #tab-member .mem-row.locked:not(.sel){border-color:#7F1D1D !important;box-shadow:0 4px 0 #7F1D1D !important;}
+html body #page-admin #tab-member .mem-top{gap:12px !important;}
+html body #page-admin #tab-member .mem-av:not(#gb),html body .mem-dlg .mem-av:not(#gb){width:46px !important;height:46px !important;font-size:18px !important;color:#3B2600 !important;background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;border:3px solid #7A4B00 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 3px 0 #7A4B00 !important;}
+html body #page-admin #tab-member .mem-name{color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;font-size:15px !important;font-weight:800 !important;line-height:1.35 !important;}
+html body #page-admin #tab-member .mem-hp,html body .mem-dlg .mem-hp{color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;font-weight:700 !important;margin-top:1px !important;}
+html body :is(#tab-member,.mem-dlg) .mem-copy{border:1.5px solid #12307A !important;background:#fff !important;color:#12307A !important;border-radius:8px !important;padding:1px 6px !important;margin-left:2px !important;}
+html body :is(#tab-member,.mem-dlg) .mem-copy:hover{background:#FFE680 !important;}
+
+/* label & pil info */
+html body :is(#tab-member,.mem-dlg) .mem-tag{padding:2px 9px !important;border-radius:99px !important;font-size:10px !important;font-weight:800 !important;border:1.5px solid !important;}
+html body :is(#tab-member,.mem-dlg) .mem-tag.vip{background:#FFE680 !important;color:#5C3B00 !important;border-color:#7A4B00 !important;}
+html body :is(#tab-member,.mem-dlg) .mem-tag.adm{background:#DCE8FF !important;color:#12307A !important;border-color:#12307A !important;}
+html body :is(#tab-member,.mem-dlg) .mem-tag.red{background:#FEE2E2 !important;color:#7F1D1D !important;border-color:#7F1D1D !important;}
+html body #page-admin #tab-member .mem-meta{display:flex !important;flex-wrap:wrap !important;gap:7px !important;margin:12px 0 !important;}
+html body #page-admin #tab-member .mem-pill{display:inline-flex !important;align-items:center !important;gap:4px !important;padding:4px 10px !important;border-radius:99px !important;font-size:11px !important;font-weight:700 !important;line-height:1.3 !important;background:#fff !important;color:#27375C !important;-webkit-text-fill-color:#27375C !important;border:1.5px solid rgba(18,48,122,.55) !important;}
+html body #page-admin #tab-member .mem-pill.ok{background:#DDF8E8 !important;color:#0B4F25 !important;-webkit-text-fill-color:#0B4F25 !important;border-color:#0B4F25 !important;}
+html body #page-admin #tab-member .mem-pill.warn{background:#FFF1BF !important;color:#6B4200 !important;-webkit-text-fill-color:#6B4200 !important;border-color:#7A4B00 !important;}
+html body #page-admin #tab-member .mem-pill.exp{background:#FEE2E2 !important;color:#7F1D1D !important;-webkit-text-fill-color:#7F1D1D !important;border-color:#7F1D1D !important;}
+html body #page-admin #tab-member .mem-pill.rf{background:#FFE8D0 !important;color:#7A3A06 !important;-webkit-text-fill-color:#7A3A06 !important;border-color:#7A3A06 !important;}
+html body #page-admin #tab-member .mem-pill.money{background:#E3E5FF !important;color:#1E1B6E !important;-webkit-text-fill-color:#1E1B6E !important;border-color:#1E1B6E !important;}
+
+/* tombol aksi per baris */
+html body #page-admin #tab-member .mem-row .mem-acts{margin-top:12px !important;padding-top:12px !important;gap:8px !important;border-top:2px dashed rgba(18,48,122,.3) !important;}
+html body #page-admin #tab-member .mem-row .mem-acts>*{flex:1 1 auto !important;justify-content:center !important;text-align:center !important;}
+html body #page-admin #tab-member .mem-acts .rzt2-btn.sm{padding:8px 12px !important;font-size:11.5px !important;}
+
+/* tombol "tampilkan lagi" */
+html body #page-admin #tab-member #mem-list > .rzt2-btn{margin-top:4px;}
+
+/* ── dialog (detail, reset, dll) ── */
+html body .mem-ov{background:rgba(8,20,60,.62);backdrop-filter:blur(2px);}
+html body .mem-dlg:not(#gb){padding:20px 18px !important;border-radius:22px !important;color:#0F1B3D !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:3px solid #12307A !important;box-shadow:0 6px 0 #12307A,0 20px 40px rgba(0,0,0,.35) !important;animation:admCardIn .35s cubic-bezier(.2,.9,.25,1.15) both !important;}
+html body .mem-dlg h4{color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-size:17px !important;font-weight:800 !important;}
+html body .mem-dlg .mem-sub{color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;font-weight:600 !important;}
+html body .mem-dlg .rzt2-lbl{color:#12307A !important;font-weight:800 !important;}
+html body .mem-dlg .mem-h5{display:inline-block !important;margin:18px 0 10px !important;padding:5px 13px !important;border-radius:10px 10px 10px 3px !important;font-size:12px !important;font-weight:800 !important;letter-spacing:.2px !important;color:#fff !important;-webkit-text-fill-color:#fff !important;border:2px solid #12307A !important;box-shadow:0 2px 0 #12307A !important;text-shadow:0 1px 0 rgba(10,30,90,.4) !important;background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9) !important;}
+html body .mem-dlg .mem-h5 small{color:#D6E4FF !important;-webkit-text-fill-color:#D6E4FF !important;}
+html body .mem-dlg .mem-grid{gap:10px !important;}
+html body .mem-dlg .mem-grid>div{background:#fff !important;border:2px solid #12307A !important;border-radius:12px !important;box-shadow:0 3px 0 #12307A !important;padding:9px 11px !important;}
+html body .mem-dlg .mem-grid span{color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+html body .mem-dlg .mem-grid b{color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+html body .mem-dlg .mem-ords{padding:2px 2px 6px !important;}
+html body .mem-dlg .mem-ord{background:#fff !important;color:#0F1B3D !important;border:2px solid #12307A !important;border-radius:12px !important;box-shadow:0 3px 0 #12307A !important;margin-bottom:9px !important;}
+html body .mem-dlg .mem-pwbox{background:#FFF1BF !important;border:2.5px dashed #7A4B00 !important;border-radius:14px !important;}
+html body .mem-dlg .mem-pwbox code{color:#3B2600 !important;}
+html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important;}
+
+@media (max-width:420px){
+  html body #page-admin #tab-member .mem-stats{grid-template-columns:repeat(3,1fr) !important;gap:8px !important;}
+  html body #page-admin #tab-member .mem-stat-n{font-size:18px !important;}
+  html body #page-admin #tab-member .mem-toolbar .rzt2-btn.sm{padding:0 11px !important;}
+}
+</style>
+
 </head>
 <body class="light-mode">
 
@@ -8609,8 +8750,8 @@ html body .product-card:not(#gb):hover .pc-more b{transform:translateX(3px);}
   <div id="tab-member" class="tab-content">
     <div class="card d1">
       <div class="card-heading">👥 Member Terdaftar</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">Pantau semua akun member, reset password kalau lupa, buka kunci login, atau hapus akun. Password member disimpan terenkripsi (hash), jadi tidak bisa dilihat — hanya bisa direset.</div>
-      <div id="memberAdminBox"></div>
+      <div class="mem-intro rz-skip">Cari &amp; filter member, lihat riwayat pesanan, kirim WA (satuan/massal), export CSV, reset password, buka kunci login, atau hapus akun. Password member disimpan terenkripsi (hash), jadi tidak bisa dilihat — hanya bisa direset.</div>
+      <div id="memberAdminBox" class="rz-skip"></div>
     </div>
   </div><!-- /tab-member -->
 
@@ -13625,13 +13766,14 @@ function updateMemberButton(loggedIn, nama){
   const loginBtn  = document.getElementById('memberLoginBtn');
   const avatarBtn = document.getElementById('memberAvatarBtn');
   if(!loginBtn || !avatarBtn) return;
+  var _adm = !!(window.rzIsAdminUi && window.rzIsAdminUi());
   if(loggedIn && nama){
-    loginBtn.style.display  = 'none';
+    loginBtn.style.display  = _adm ? 'flex' : 'none';
     avatarBtn.style.display = 'block';
     document.getElementById('memberNameShort').textContent = nama.split(' ')[0];
     document.getElementById('memberAvatarCircle').textContent = nama.charAt(0).toUpperCase();
   } else {
-    loginBtn.style.display  = 'flex';
+    loginBtn.style.display  = _adm ? 'flex' : 'none';
     avatarBtn.style.display = 'none';
   }
 }
@@ -18111,6 +18253,7 @@ html body .rza-prof .hp{display:inline-block;margin-top:5px;padding:3px 11px;bor
 html body .rza-prof .acts{display:flex;gap:8px;flex-wrap:wrap;}
 html body .rza-prof .acts button{flex:1 1 auto;min-width:96px;border:0;cursor:pointer;border-radius:12px;padding:10px 12px;
   font:800 12px 'Plus Jakarta Sans',system-ui,sans-serif;background:#fff !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;box-shadow:0 3px 0 rgba(8,25,80,.45) !important;}
+html body .rza-prof .acts button.adm{background:linear-gradient(135deg,#FFE53B,#FFB200) !important;color:#3a2500 !important;-webkit-text-fill-color:#3a2500 !important;}
 html body .rza-prof .acts button.out{background:#FEE9E9 !important;color:#B91C1C !important;-webkit-text-fill-color:#B91C1C !important;}
 html body .rza-prof .acts button:active{transform:translateY(3px);box-shadow:none !important;}
 
@@ -18160,17 +18303,20 @@ function osLogout(){try{window.OneSignalDeferred=window.OneSignalDeferred||[];wi
 
 /* ── Sesi ── */
 function setSession(t,m){
-  token=t;prof={nama:m.nama,hp:m.hp};
+  token=t;prof={nama:m.nama,hp:m.hp,admin:!!m.admin};
+  if(!m.admin){try{window.rztClearAdminSession&&window.rztClearAdminSession();}catch(e){}} /* member biasa: hapus sisa sesi admin di perangkat ini */
   lsSet(TOK,t);lsSet(PROF,JSON.stringify(prof));
   try{MEMBER_SESSION={nama:prof.nama,hp:prof.hp,orders:[]};}catch(e){}
   try{updateMemberButton(true,prof.nama);}catch(e){}
   osLogin(prof.hp);
+  setTimeout(function(){applyAdminUi();},0);
 }
 function clearSession(){
   token=null;prof=null;lsSet(TOK,null);lsSet(PROF,null);
   try{MEMBER_SESSION=null;}catch(e){}
   try{LANG_SESSION=null;}catch(e){}
   try{updateMemberButton(false,null);}catch(e){}
+  try{applyAdminUi();}catch(e){}
   osLogout();
 }
 
@@ -18255,10 +18401,11 @@ function paintProfile(){
   if(!c){c=document.createElement('div');c.id='rzaProfile';c.className='rza-prof rz-skip';dash.insertBefore(c,dash.firstChild);}
   c.innerHTML='<div class="top"><div class="rza-ava">'+E((prof.nama||'?').charAt(0).toUpperCase())+'</div>'+
     '<div><div class="nm">Halo, '+E(prof.nama)+'! 👋</div><span class="hp">📱 '+E(prof.hp)+'</span></div></div>'+
-    '<div class="acts"><button type="button" data-a="nama">✏️ Edit nama</button><button type="button" data-a="pw">🔑 Ganti password</button><button type="button" class="out" data-a="out">Keluar</button></div>';
+    '<div class="acts"><button type="button" data-a="nama">✏️ Edit nama</button><button type="button" data-a="pw">🔑 Ganti password</button>'+(prof.admin?'<button type="button" class="adm" data-a="adm">🛠️ Panel Admin</button>':'')+'<button type="button" class="out" data-a="out">Keluar</button></div>';
   c.querySelector('[data-a="nama"]').onclick=editNama;
   c.querySelector('[data-a="pw"]').onclick=editPw;
   c.querySelector('[data-a="out"]').onclick=logout;
+  var _ab=c.querySelector('[data-a="adm"]');if(_ab)_ab.onclick=function(){goPage('page-admin');};
 }
 function loadMe(){
   var list=$('langOrderList');
@@ -18266,7 +18413,7 @@ function loadMe(){
   get({sheet:'member',action:'me',token:token}).then(function(r){
     if(r&&r.error==='auth'){clearSession();toastMsg('Sesi berakhir, silakan masuk lagi');renderMemberPage();return;}
     if(!r||!r.member)throw new Error('bad');
-    prof={nama:r.member.nama,hp:r.member.hp};lsSet(PROF,JSON.stringify(prof));
+    prof={nama:r.member.nama,hp:r.member.hp,admin:!!r.member.admin};lsSet(PROF,JSON.stringify(prof));applyAdminUi();
     var orders=(r.orders||[]).map(mapOrder);
     LANG_SESSION={nama:prof.nama,hp:prof.hp,orders:orders};
     try{MEMBER_SESSION={nama:prof.nama,hp:prof.hp,orders:orders};}catch(e){}
@@ -18368,16 +18515,40 @@ window.langLogout=logout;
   };
 })();
 
+/* ── Tombol admin: hanya tampil untuk akun admin ── */
+window.rzIsAdminUi=function(){
+  try{
+    var p=JSON.parse(localStorage.getItem(PROF)||'null');
+    if(localStorage.getItem(TOK)&&p&&p.hp)return !!p.admin;   // sedang login member → HANYA ikut penanda dari server
+    return localStorage.getItem('rzt_admin_session_v1')==='1'; // belum login member: perangkat yg sudah login admin
+  }catch(e){return false;}
+};
+function applyAdminUi(){
+  var on=window.rzIsAdminUi();
+  var sb=$('snav-admin');if(sb)sb.style.display=on?'':'none';
+  var lb=$('memberLoginBtn');if(lb)lb.style.display=on?'flex':'none';
+  try{updateMemberButton(logged(),prof&&prof.nama);}catch(e){}
+}
+window.applyAdminUi=applyAdminUi;
+(function(){ /* sinkronkan tombol saat login/keluar panel admin */
+  var li=window.adminLogin, lo=window.adminLogout;
+  if(typeof li==='function') window.adminLogin=function(){var r=li.apply(this,arguments);Promise.resolve(r).then(applyAdminUi,function(){});return r;};
+  if(typeof lo==='function') window.adminLogout=function(){var r=lo.apply(this,arguments);applyAdminUi();return r;};
+})();
+
 /* ── Mulai ── */
 (function init(){
   /* hapus sesi lama (login pakai nomor HP saja) — tidak aman & tidak lagi dipakai */
   lsSet('rzt_member_session_v3',null);lsSet('rizanta_lang_session',null);
+  applyAdminUi();
+  if(location.hash==='#admin'){try{goPage('page-admin');}catch(e){}} /* jalur cadangan */
   try{MEMBER_SESSION=null;updateMemberButton(false,null);}catch(e){}
   if(logged()){
     try{MEMBER_SESSION={nama:prof.nama,hp:prof.hp,orders:[]};updateMemberButton(true,prof.nama);}catch(e){}
     osLogin(prof.hp);
     get({sheet:'member',action:'me',token:token}).then(function(r){
       if(r&&r.error==='auth'){clearSession();toastMsg('Sesi berakhir, silakan masuk lagi');showGate();}
+      else if(r&&r.member){prof.admin=!!r.member.admin;lsSet(PROF,JSON.stringify(prof));applyAdminUi();}
     }).catch(function(){});
   }else if(!ssGet(GUEST)&&!/[?&]resi=/.test(location.search)){
     showGate();
@@ -18387,15 +18558,23 @@ window.langLogout=logout;
 </script>
 
 <script>
-/* ═════════ ADMIN: KELOLA MEMBER ═════════ */
+/* ═════════ ADMIN: KELOLA MEMBER (v2) ═════════ */
 (function(){
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-  var MEM=[], SUM=null, FILTER='all', LOADED=false;
+  var MEM=[], SUM=null, LOADED=false, ORD={}, ORD_OK=false, PRICE={};
+  var FILTER='all', SORT='daftar', LIMIT=30, STEP=30, SEL={};
+  var NKEY='rzt_mem_notes_v1', NOTES={};
+  try{ NOTES=JSON.parse(localStorage.getItem(NKEY)||'{}')||{}; }catch(e){ NOTES={}; }
+  function saveNotes(){ try{ localStorage.setItem(NKEY,JSON.stringify(NOTES)); }catch(e){} }
 
   function pw(){ try{ return (window.rztGetAdminPass&&window.rztGetAdminPass())||''; }catch(e){ return ''; } }
   function note(m){ try{ showToast(m); }catch(e){} }
-  function waNum(hp){ return String(hp).replace(/^0/,'62'); }
+  function nh(x){ try{ return normalizeHp(x); }catch(e){ return String(x||''); } }
+  function waNum(hp){ return nh(hp).replace(/^0/,'62'); }
+  function log(a,d){ try{ logActivity(a,d); }catch(e){} }
+  function rp(n){ try{ return fmtRupiah(n); }catch(e){ return 'Rp'+n; } }
+  function tms(iso){ var t=Date.parse(iso); return isNaN(t)?0:t; }
 
   function ago(iso){
     if(!iso) return 'Belum pernah';
@@ -18421,86 +18600,315 @@ window.langLogout=logout;
     return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();});
   }
 
+  /* ── data pesanan per member (dari tab Order) ── */
+  function buildOrders(orders,prods){
+    PRICE={}; ORD={};
+    (prods||[]).forEach(function(p){ PRICE[String(p.name||'').toLowerCase()]=parseInt(String(p.price||'').replace(/[^\d]/g,''),10)||0; });
+    (orders||[]).forEach(function(o){
+      var hp=nh(o.hp||o['no hp']||o.phone||''); if(!hp) return;
+      var key=orderStatusKey(o), end=o.selesai||o['tanggal selesai']||o.end||'', d=daysLeft(end);
+      var app=o.app||o.aplikasi||'-';
+      var r=ORD[hp]||(ORD[hp]={list:[],aktif:0,warn:0,exp:0,refund:0,spend:0,nextDays:null,nextApp:'',nextEnd:''});
+      r.list.push({resi:o.resi||'-',app:app,key:key,d:d,end:end});
+      r[key]++;
+      if(key!=='refund') r.spend+=PRICE[String(app).toLowerCase()]||0;
+      if((key==='aktif'||key==='warn') && (r.nextDays===null||d<r.nextDays)){ r.nextDays=d; r.nextApp=app; r.nextEnd=end; }
+    });
+    Object.keys(ORD).forEach(function(k){ ORD[k].list.sort(function(a,b){return tms(b.end)-tms(a.end);}); });
+  }
+  function loadOrd(){
+    if(typeof fetchSheets!=='function') return Promise.resolve();
+    var pp=(typeof fetchProduk==='function')?fetchProduk().catch(function(){return [];}):Promise.resolve([]);
+    return Promise.all([fetchSheets(),pp]).then(function(a){ buildOrders(a[0]||[],a[1]||[]); ORD_OK=true; }).catch(function(){ ORD_OK=false; });
+  }
+  var EMPTY={list:[],aktif:0,warn:0,exp:0,refund:0,spend:0,nextDays:null,nextApp:'',nextEnd:''};
+  function ox(m){ return ORD[nh(m.hp)]||EMPTY; }
+  function cnt(m){ return ORD_OK?ox(m).list.length:(m.pesanan||0); }
+  function nAktif(m){ return ORD_OK?(ox(m).aktif+ox(m).warn):(m.aktif||0); }
+  function dorman(m){ return !m.login_terakhir || Date.now()-tms(m.login_terakhir)>30*86400000; }
+  function srv(m){ return m && ('vip' in m); }   /* true kalau Code.gs sudah versi baru */
+  function vip(m){ return srv(m)?!!m.vip:!!(NOTES[m.hp]&&NOTES[m.hp].vip); }
+  function noteOf(m){ return srv(m)?String(m.catatan||''):String((NOTES[m.hp]&&NOTES[m.hp].note)||''); }
+
+  /* ── filter & urut ── */
+  var D7=7*86400000;
+  var FILTERS=[
+    ['all','Semua',function(){return true;}],
+    ['baru','🆕 Baru 7 hari',function(m){return m.dibuat&&Date.now()-tms(m.dibuat)<=D7;}],
+    ['aktif','🟢 Login 7 hari',function(m){return m.login_terakhir&&Date.now()-tms(m.login_terakhir)<=D7;}],
+    ['sub','📦 Langganan aktif',function(m){return nAktif(m)>0;}],
+    ['warn','🟡 Segera habis',function(m){return ORD_OK&&ox(m).warn>0;}],
+    ['churn','🔴 Langganan habis semua',function(m){return cnt(m)>0&&nAktif(m)===0;}],
+    ['noorder','🛒 Belum order',function(m){return cnt(m)===0;}],
+    ['dorman','💤 Lama tak login (30h+)',dorman],
+    ['vip','⭐ VIP',vip],
+    ['admin','🛠️ Admin',function(m){return !!m.admin;}],
+    ['locked','🔒 Terkunci',function(m){return !!m.terkunci;}]
+  ];
+  function pred(f){ for(var i=0;i<FILTERS.length;i++) if(FILTERS[i][0]===f) return FILTERS[i][2]; return FILTERS[0][2]; }
+  var SORTS={
+    daftar:function(a,b){return tms(b.dibuat)-tms(a.dibuat);},
+    login:function(a,b){return tms(b.login_terakhir)-tms(a.login_terakhir);},
+    lama:function(a,b){return (tms(a.login_terakhir)||0)-(tms(b.login_terakhir)||0);},
+    nama:function(a,b){return String(a.nama||'').toLowerCase().localeCompare(String(b.nama||'').toLowerCase());},
+    pesanan:function(a,b){return cnt(b)-cnt(a);},
+    belanja:function(a,b){return ox(b).spend-ox(a).spend;},
+    habis:function(a,b){var x=ox(a).nextDays,y=ox(b).nextDays; return (x===null?9e9:x)-(y===null?9e9:y);}
+  };
+  function filtered(){
+    var q=(($('mem-search')||{}).value||'').trim().toLowerCase(), qd=q.replace(/[^\d]/g,'');
+    var p=pred(FILTER);
+    var rows=MEM.filter(function(m){
+      if(!p(m)) return false;
+      if(!q) return true;
+      if((m.nama||'').toLowerCase().indexOf(q)>=0) return true;
+      if(qd && nh(m.hp).indexOf(nh(qd))>=0) return true;
+      return ox(m).list.some(function(o){return String(o.resi).toLowerCase().indexOf(q)>=0;});
+    });
+    rows.sort(SORTS[SORT]||SORTS.daftar);
+    return rows;
+  }
+
   /* ── tampilan utama ── */
   window.renderAdminMember=function(force){
     var box=$('memberAdminBox'); if(!box) return;
     if(!$('mem-search')){
       box.innerHTML=
         '<div id="mem-stats" class="mem-stats"></div>'+
-        '<div class="mem-bar"><input class="rzt2-in" id="mem-search" placeholder="🔍 Cari nama / nomor WhatsApp" oninput="memRenderList()">'+
-        '<button class="rzt2-btn sm" onclick="renderAdminMember(true)">↻ Muat</button></div>'+
-        '<div class="mem-chips" id="mem-chips"></div>'+
+        '<div class="mem-toolbar">'+
+        '<div class="mem-bar"><input class="rzt2-in" id="mem-search" placeholder="🔍 Cari nama / nomor WA / resi" oninput="memSearchInput()"></div>'+
+        '<div class="mem-bar"><select class="rzt2-sel" id="mem-sort" onchange="memSortChange(this.value)">'+
+          '<option value="daftar">↕ Urut: Terbaru daftar</option><option value="login">Login terbaru</option>'+
+          '<option value="lama">Paling lama tak login</option><option value="nama">Nama A–Z</option>'+
+          '<option value="pesanan">Pesanan terbanyak</option><option value="belanja">Estimasi belanja terbesar</option>'+
+          '<option value="habis">Langganan paling cepat habis</option></select>'+
+        '<button class="rzt2-btn sm" onclick="renderAdminMember(true)" title="Muat ulang">↻ Muat</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" onclick="memExport()">⬇️ CSV</button></div>'+
+        '<div class="mem-chips" id="mem-chips"></div></div>'+
+        '<div id="mem-bulk"></div>'+
         '<div id="mem-list"><div class="mem-empty">Memuat…</div></div>';
+      box.addEventListener('click',onClick);
+      box.addEventListener('change',onChange);
     }
-    if(LOADED && !force){ memRenderStats(); memRenderList(); return; }
+    if(LOADED && !force){ memRenderAll(); return; }
     $('mem-list').innerHTML='<div class="mem-empty"><span class="spinner"></span></div>';
     getList().then(function(r){
       if(r&&r.error) throw new Error(r.error);
       MEM=(r&&r.members)||[]; SUM=(r&&r.summary)||null; LOADED=true;
-      memRenderStats(); memRenderList();
+      pruneSel(); memRenderAll();
+      return loadOrd().then(function(){ if(LOADED) memRenderAll(); });
     }).catch(function(e){
       var m=(e&&e.message)||'Gagal memuat';
       $('mem-list').innerHTML='<div class="mem-empty" style="color:var(--red);">⚠️ '+esc(m)+
         (/Unauthorized|salah/i.test(m)?'<br><small>Pastikan Code.gs terbaru sudah dipasang dan di-<b>Deploy → New version</b>.</small>':'')+'</div>';
     });
   };
+  function pruneSel(){ var ok={}; MEM.forEach(function(m){ if(SEL[m.hp]) ok[m.hp]=true; }); SEL=ok; }
+  function memRenderAll(){ memRenderStats(); memRenderList(); }
 
   function memRenderStats(){
-    var s=SUM||{total:0,baru7:0,aktif7:0,tanpaOrder:0,terkunci:0};
-    $('mem-stats').innerHTML=[
-      ['👥','Total member',s.total],['🆕','Daftar 7 hari',s.baru7],['🟢','Login 7 hari',s.aktif7],
-      ['🛒','Belum order',s.tanpaOrder],['🔒','Terkunci',s.terkunci]
-    ].map(function(x){return '<div class="mem-stat"><div class="mem-stat-ic">'+x[0]+'</div><div class="mem-stat-n">'+x[2]+'</div><div class="mem-stat-l">'+x[1]+'</div></div>';}).join('');
-    var C=[['all','Semua'],['baru','Baru 7 hari'],['aktif','Login 7 hari'],['noorder','Belum order'],['locked','Terkunci']];
-    $('mem-chips').innerHTML=C.map(function(c){return '<button class="mem-chip'+(FILTER===c[0]?' on':'')+'" onclick="memFilter(\''+c[0]+'\')">'+c[1]+'</button>';}).join('');
+    var s=SUM||{total:MEM.length,baru7:0,aktif7:0,tanpaOrder:0,terkunci:0};
+    var cards=[['👥','Total member',s.total],['🆕','Daftar 7 hari',s.baru7],['🟢','Login 7 hari',s.aktif7],['🛒','Belum order',ORD_OK?MEM.filter(function(m){return cnt(m)===0;}).length:s.tanpaOrder],['🔒','Terkunci',s.terkunci]];
+    cards.push(['💤','Lama tak login',MEM.filter(dorman).length]);
+    if(ORD_OK){
+      cards.push(['📦','Langganan aktif',MEM.filter(function(m){return nAktif(m)>0;}).length]);
+      cards.push(['🟡','Segera habis',MEM.filter(function(m){return ox(m).warn>0;}).length]);
+      cards.push(['💰','Est. belanja',rp(MEM.reduce(function(a,m){return a+ox(m).spend;},0))]);
+    }
+    var MSC={'Total member':'s-total','Daftar 7 hari':'s-new','Login 7 hari':'s-login','Belum order':'s-none','Terkunci':'s-lock','Lama tak login':'s-dorm','Langganan aktif':'s-act','Segera habis':'s-warn','Est. belanja':'s-money'};
+    $('mem-stats').innerHTML=cards.map(function(x){return '<div class="mem-stat '+(MSC[x[1]]||'')+'"><div class="mem-stat-ic">'+x[0]+'</div><div class="mem-stat-n"'+(String(x[2]).length>8?' style="font-size:14px;"':'')+'>'+x[2]+'</div><div class="mem-stat-l">'+x[1]+'</div></div>';}).join('');
+    $('mem-chips').innerHTML=FILTERS.filter(function(f){ return ORD_OK || ['warn'].indexOf(f[0])<0; }).map(function(f){
+      var n=f[0]==='all'?MEM.length:MEM.filter(f[2]).length;
+      if(f[0]!=='all' && f[0]!==FILTER && !n) return '';
+      return '<button class="mem-chip'+(FILTER===f[0]?' on':'')+'" data-act="filter" data-v="'+f[0]+'">'+f[1]+' <b>'+n+'</b></button>';
+    }).join('');
+    var so=$('mem-sort'); if(so && so.value!==SORT) so.value=SORT;
   }
-  window.memFilter=function(f){ FILTER=f; memRenderStats(); memRenderList(); };
+  window.memSearchInput=function(){ LIMIT=STEP; memRenderList(); };
+  window.memSortChange=function(v){ SORT=v; LIMIT=STEP; memRenderList(); };
+  window.memFilter=function(f){ FILTER=f; LIMIT=STEP; memRenderAll(); };
+
+  function selCount(){ return Object.keys(SEL).length; }
+  function renderBulk(rows){
+    var n=selCount(), allOn=rows.length&&rows.every(function(m){return SEL[m.hp];});
+    var h='<label class="mem-selall"><input type="checkbox" class="mem-cb" data-act="selall"'+(allOn?' checked':'')+'> Pilih semua hasil ('+rows.length+')</label>';
+    if(n){
+      h+='<div class="mem-bulk"><b>'+n+' dipilih</b><div class="mem-acts">'+
+        '<button class="rzt2-btn sm rzt2-wa" data-act="b-wa">💬 WA Massal</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-act="b-copy">📋 Salin Nomor</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-act="b-csv">⬇️ CSV</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-act="b-unlock">🔓 Buka Kunci</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-act="b-logout">🚪 Paksa Keluar</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-act="b-clear">✕ Batal</button></div></div>';
+    }
+    $('mem-bulk').innerHTML=h;
+  }
+
+  function tagsOf(m){
+    var t='';
+    if(vip(m)) t+=' <span class="mem-tag vip">⭐ VIP</span>';
+    if(m.admin) t+=' <span class="mem-tag adm">🛠️ Admin</span>';
+    if(m.terkunci) t+=' <span class="mem-tag red">🔒 Terkunci</span>';
+    return t;
+  }
+  function subLine(m){
+    if(!ORD_OK) return '<span class="mem-pill">🛒 '+(m.pesanan||0)+' pesanan</span>'+(m.aktif?'<span class="mem-pill ok">🟢 '+m.aktif+' aktif</span>':'');
+    var r=ox(m), h='<span class="mem-pill">🛒 '+r.list.length+' pesanan</span>';
+    if(r.aktif) h+='<span class="mem-pill ok">🟢 '+r.aktif+' aktif</span>';
+    if(r.warn) h+='<span class="mem-pill warn">🟡 '+r.warn+' segera habis</span>';
+    if(r.exp) h+='<span class="mem-pill exp">🔴 '+r.exp+' habis</span>';
+    if(r.refund) h+='<span class="mem-pill rf">🔶 '+r.refund+' refund</span>';
+    if(r.spend) h+='<span class="mem-pill money">💰 ±'+rp(r.spend)+'</span>';
+    if(r.nextDays!==null) h+='<span class="mem-pill">⏳ '+esc(r.nextApp)+': '+(r.nextDays<=0?'hari ini':r.nextDays+' hari lagi')+'</span>';
+    return h;
+  }
 
   window.memRenderList=function(){
-    var q=(($('mem-search')||{}).value||'').trim().toLowerCase(), now=Date.now(), D7=7*86400000;
-    var rows=MEM.filter(function(m){
-      if(q && (m.nama||'').toLowerCase().indexOf(q)<0 && String(m.hp).indexOf(q.replace(/[^\d]/g,'')||'\u0000')<0) return false;
-      if(FILTER==='baru') return m.dibuat && now-Date.parse(m.dibuat)<=D7;
-      if(FILTER==='aktif') return m.login_terakhir && now-Date.parse(m.login_terakhir)<=D7;
-      if(FILTER==='noorder') return !m.pesanan;
-      if(FILTER==='locked') return m.terkunci;
-      return true;
-    });
-    var box=$('mem-list');
+    var rows=filtered(), box=$('mem-list');
+    renderBulk(rows);
     if(!rows.length){ box.innerHTML='<div class="mem-empty">'+(MEM.length?'Tidak ada member yang cocok.':'Belum ada member yang mendaftar.')+'</div>'; return; }
-    box.innerHTML=rows.map(function(m){
+    var show=rows.slice(0,LIMIT);
+    box.innerHTML='<div class="mem-count">Menampilkan '+show.length+' dari '+rows.length+' member</div>'+show.map(function(m){
       var hp=esc(m.hp);
-      return '<div class="mem-row">'+
-        '<div class="mem-top"><div class="mem-av">'+esc((m.nama||'?').charAt(0).toUpperCase())+'</div>'+
-        '<div class="mem-id"><div class="mem-name">'+esc(m.nama||'-')+(m.terkunci?' <span class="mem-tag red">🔒 Terkunci</span>':'')+'</div>'+
-        '<div class="mem-hp">'+hp+'</div></div></div>'+
+      return '<div class="mem-row'+(SEL[m.hp]?' sel':'')+(m.terkunci?' locked':'')+'">'+
+        '<div class="mem-top"><input type="checkbox" class="mem-cb" data-act="sel" data-hp="'+hp+'"'+(SEL[m.hp]?' checked':'')+'>'+
+        '<div class="mem-av" data-act="detail" data-hp="'+hp+'" style="cursor:pointer;">'+esc((m.nama||'?').charAt(0).toUpperCase())+'</div>'+
+        '<div class="mem-id" style="flex:1;"><div class="mem-name">'+esc(m.nama||'-')+tagsOf(m)+'</div>'+
+        '<div class="mem-hp">'+hp+' <button class="mem-copy" data-act="copy" data-hp="'+hp+'" title="Salin nomor">📋</button></div></div></div>'+
         '<div class="mem-meta">'+
-          '<span title="'+esc(full(m.dibuat))+'">📅 Daftar: '+esc(ago(m.dibuat))+'</span>'+
-          '<span title="'+esc(full(m.login_terakhir))+'">🕒 Login: '+esc(ago(m.login_terakhir))+'</span>'+
-          '<span>🛒 '+m.pesanan+' pesanan'+(m.aktif?' · <b style="color:var(--green,#34d399)">'+m.aktif+' aktif</b>':'')+'</span>'+
+          '<span class="mem-pill" title="'+esc(full(m.dibuat))+'">📅 Daftar: '+esc(ago(m.dibuat))+'</span>'+
+          '<span class="mem-pill" title="'+esc(full(m.login_terakhir))+'">🕒 Login: '+esc(ago(m.login_terakhir))+'</span>'+
+          subLine(m)+
         '</div>'+
         '<div class="mem-acts">'+
-          '<button class="rzt2-btn sm" onclick="memReset(\''+hp+'\')">🔑 Reset Password</button>'+
-          '<button class="rzt2-btn sm rzt2-ghost" onclick="memRename(\''+hp+'\')">✏️ Nama</button>'+
+          '<button class="rzt2-btn sm" data-act="detail" data-hp="'+hp+'">👁️ Detail</button>'+
+          '<button class="rzt2-btn sm rzt2-ghost" data-act="reset" data-hp="'+hp+'">🔑 Reset Password</button>'+
           '<a class="rzt2-btn sm rzt2-wa" target="_blank" rel="noopener" href="https://wa.me/'+waNum(m.hp)+'">💬 WA</a>'+
-          (m.terkunci?'<button class="rzt2-btn sm rzt2-ghost" onclick="memUnlock(\''+hp+'\')">🔓 Buka Kunci</button>':'')+
-          '<button class="rzt2-btn sm rzt2-ghost" onclick="memLogout(\''+hp+'\')">🚪 Paksa Keluar</button>'+
-          '<button class="rzt2-btn sm rzt2-ghost mem-del" onclick="memDelete(\''+hp+'\')">🗑️ Hapus</button>'+
+          (m.terkunci?'<button class="rzt2-btn sm rzt2-ghost" data-act="unlock" data-hp="'+hp+'">🔓 Buka Kunci</button>':'')+
         '</div></div>';
-    }).join('');
+    }).join('')+(rows.length>show.length?'<button class="rzt2-btn rzt2-ghost" data-act="more">Tampilkan '+Math.min(STEP,rows.length-show.length)+' lagi</button>':'');
   };
 
+  /* ── event delegasi ── */
+  function onChange(e){
+    var t=e.target; if(!t.dataset) return;
+    if(t.dataset.act==='sel'){ if(t.checked) SEL[t.dataset.hp]=true; else delete SEL[t.dataset.hp]; memRenderList(); }
+    if(t.dataset.act==='selall'){ filtered().forEach(function(m){ if(t.checked) SEL[m.hp]=true; else delete SEL[m.hp]; }); memRenderList(); }
+  }
+  function onClick(e){
+    var el=e.target.closest?e.target.closest('[data-act]'):null; if(!el) return;
+    var a=el.dataset.act, hp=el.dataset.hp;
+    if(a==='sel'||a==='selall') return;
+    if(a==='filter'){ memFilter(el.dataset.v); }
+    else if(a==='more'){ LIMIT+=STEP; memRenderList(); }
+    else if(a==='detail') memDetail(hp);
+    else if(a==='reset') memReset(hp);
+    else if(a==='unlock') memUnlock(hp);
+    else if(a==='copy') copy(hp,'✅ Nomor disalin');
+    else if(a==='b-clear'){ SEL={}; memRenderList(); }
+    else if(a==='b-copy') copy(selected().map(function(m){return m.hp;}).join('\n'),'✅ '+selCount()+' nomor disalin');
+    else if(a==='b-csv') memExport(true);
+    else if(a==='b-wa') memBulkWa();
+    else if(a==='b-unlock') bulkAct('unlock','Buka kunci','Buka kunci login member terpilih');
+    else if(a==='b-logout') bulkAct('logout','Paksa keluar','Paksa keluar member terpilih');
+  }
+  function selected(){ return MEM.filter(function(m){return SEL[m.hp];}); }
+  function copy(txt,ok){
+    try{ navigator.clipboard.writeText(txt).then(function(){note(ok||'✅ Disalin');},function(){note('Salin manual ya');}); }
+    catch(e){ note('Salin manual ya'); }
+  }
   function find(hp){ return MEM.filter(function(m){return m.hp===hp;})[0]||{hp:hp,nama:''}; }
-  function log(a,d){ try{ logActivity(a,d); }catch(e){} }
 
-  /* ── dialog sederhana ── */
-  function dialog(html){
-    var o=document.createElement('div'); o.className='mem-ov';
-    o.innerHTML='<div class="mem-dlg">'+html+'</div>';
+  /* ── dialog ── */
+  function dialog(html,wide){
+    var o=document.createElement('div'); o.className='mem-ov rz-skip';
+    o.innerHTML='<div class="mem-dlg rz-skip'+(wide?' wide':'')+'">'+html+'</div>';
     o.addEventListener('click',function(e){ if(e.target===o) o.remove(); });
     document.body.appendChild(o); return o;
   }
-  window.memClose=function(){ var o=document.querySelector('.mem-ov'); if(o) o.remove(); };
+  window.memClose=function(){ var all=document.querySelectorAll('.mem-ov'); if(all.length) all[all.length-1].remove(); };
+
+  /* ── Detail member ── */
+  var STX={aktif:['🟢','Aktif'],warn:['🟡','Segera habis'],exp:['🔴','Kadaluarsa'],refund:['🔶','Refund']};
+  function fillTpl(t,m,r){
+    var d=r.nextDays;
+    return t.replace(/\{nama\}/g,m.nama||'Kak').replace(/\{app\}/g,r.nextApp||'langganan').replace(/\{tgl\}/g,r.nextEnd?fmtDate(r.nextEnd):'-')
+      .replace(/\{hari\}/g,d===null?'-':String(Math.max(d,0))).replace(/\{link\}/g,location.origin);
+  }
+  window.memDetail=function(hp){
+    var m=find(hp), r=ox(m);
+    var tpls=[
+      ['Sapaan','Halo {nama} 👋, terima kasih sudah jadi member Rizanta Store. Kalau ada kendala di akunnya, kabari kami ya 🙏'],
+      ['Pengingat perpanjang',r.nextApp?'Halo {nama} 👋, langganan {app} kamu berakhir {tgl} ({hari} hari lagi). Mau diperpanjang? Balas chat ini ya 😊 — Rizanta Store':'Halo {nama} 👋, ada yang bisa kami bantu untuk perpanjang langganannya? 😊 — Rizanta Store'],
+      ['Ajak kembali','Halo {nama} 👋, sudah lama tidak mampir nih. Cek produk & promo terbaru Rizanta Store di {link} ya 🎉'],
+      ['Kosong (tulis sendiri)','']
+    ];
+    var ordHtml=!ORD_OK?'<div class="mem-sub">Riwayat pesanan belum bisa dimuat. Coba tekan ↻ Muat.</div>':
+      !r.list.length?'<div class="mem-sub">Belum ada pesanan dengan nomor ini.</div>':
+      r.list.map(function(o){
+        var s=STX[o.key]||['•',''], lab=o.key==='warn'?(Math.max(o.d,0)+' hari lagi'):s[1];
+        return '<div class="mem-ord"><div><b>'+esc(o.app)+'</b><div class="mem-hp">'+esc(o.resi)+' <button class="mem-copy" data-copy="'+esc(o.resi)+'" title="Salin resi">📋</button></div></div>'+
+          '<div style="text-align:right;font-size:11.5px;">'+s[0]+' '+esc(lab)+'<div class="mem-hp">'+(o.key==='refund'?'':'s/d '+esc(fmtDate(o.end)))+'</div></div></div>';
+      }).join('');
+    var o=dialog(
+      '<div class="mem-top"><div class="mem-av">'+esc((m.nama||'?').charAt(0).toUpperCase())+'</div>'+
+      '<div class="mem-id"><div class="mem-name">'+esc(m.nama||'-')+tagsOf(m)+'</div><div class="mem-hp">'+esc(hp)+'</div></div></div>'+
+      '<div class="mem-grid">'+
+        '<div><span>Daftar</span><b>'+esc(full(m.dibuat))+'</b></div>'+
+        '<div><span>Login terakhir</span><b>'+esc(m.login_terakhir?full(m.login_terakhir):'Belum pernah')+'</b></div>'+
+        '<div><span>Total pesanan</span><b>'+cnt(m)+'</b></div>'+
+        '<div><span>Estimasi belanja</span><b>'+(ORD_OK?rp(r.spend):'-')+'</b></div></div>'+
+      '<h5 class="mem-h5">📦 Riwayat pesanan</h5><div class="mem-ords">'+ordHtml+'</div>'+
+      '<h5 class="mem-h5">💬 Kirim pesan WhatsApp</h5>'+
+      '<select class="rzt2-sel" id="mem-tpl">'+tpls.map(function(t,i){return '<option value="'+i+'">'+esc(t[0])+'</option>';}).join('')+'</select>'+
+      '<textarea class="rzt2-ta" id="mem-msg" rows="4" style="margin-top:8px;"></textarea>'+
+      '<a class="rzt2-btn rzt2-wa" id="mem-send" style="text-decoration:none;" target="_blank" rel="noopener">💬 Buka WhatsApp</a>'+
+      '<h5 class="mem-h5">📝 Catatan admin <small style="font-weight:600;color:var(--muted);">('+(srv(m)?'tersimpan di server':'tersimpan di perangkat ini saja')+')</small></h5>'+
+      '<textarea class="rzt2-ta" id="mem-note" rows="2" maxlength="300" placeholder="Misal: sering telat bayar, minta diingatkan H-3…">'+esc(noteOf(m))+'</textarea>'+
+      '<div class="mem-acts" style="margin-top:8px;"><button class="rzt2-btn sm" id="mem-savenote">💾 Simpan catatan</button>'+
+      '<button class="rzt2-btn sm rzt2-ghost" id="mem-vip">'+(vip(m)?'⭐ Hapus VIP':'☆ Tandai VIP')+'</button></div>'+
+      '<h5 class="mem-h5">⚙️ Kelola akun</h5>'+
+      '<div class="mem-acts">'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-d="reset">🔑 Reset Password</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost" data-d="rename">✏️ Ubah Nama</button>'+
+        (m.terkunci?'<button class="rzt2-btn sm rzt2-ghost" data-d="unlock">🔓 Buka Kunci</button>':'')+
+        '<button class="rzt2-btn sm rzt2-ghost" data-d="logout">🚪 Paksa Keluar</button>'+
+        '<button class="rzt2-btn sm rzt2-ghost mem-del" data-d="delete">🗑️ Hapus</button></div>'+
+      '<button class="rzt2-btn rzt2-ghost" style="margin-top:12px;" onclick="memClose()">Tutup</button>',true);
+    function upd(){
+      var ta=o.querySelector('#mem-msg');
+      o.querySelector('#mem-send').href='https://wa.me/'+waNum(hp)+'?text='+encodeURIComponent(ta.value);
+    }
+    function pick(){ var i=+o.querySelector('#mem-tpl').value; o.querySelector('#mem-msg').value=fillTpl(tpls[i][1],m,r); upd(); }
+    o.querySelector('#mem-tpl').onchange=pick;
+    o.querySelector('#mem-msg').oninput=upd;
+    pick();
+    function saveNV(catatan,v,done){
+      if(srv(m)){
+        act({action:'note',hp:hp,catatan:catatan,vip:v}).then(function(r){
+          if(!r||r.status!=='ok') throw new Error((r&&r.message)||'Gagal');
+          memLocalPatch(hp,{catatan:catatan,vip:v}); done();
+        }).catch(function(e){ note('❌ '+(e.message||'Gagal menyimpan')); });
+      }else{
+        var n=NOTES[hp]||(NOTES[hp]={}); n.note=catatan; n.vip=v;
+        if(!n.note&&!n.vip) delete NOTES[hp]; saveNotes(); done();
+      }
+    }
+    o.querySelector('#mem-savenote').onclick=function(){
+      saveNV(o.querySelector('#mem-note').value.trim(),vip(m),function(){ note('✅ Catatan disimpan'); memRenderList(); });
+    };
+    o.querySelector('#mem-vip').onclick=function(){
+      var nv=!vip(m);
+      saveNV(o.querySelector('#mem-note').value.trim(),nv,function(){ memClose(); memRenderAll(); note(nv?'⭐ Ditandai VIP':'VIP dihapus'); });
+    };
+    o.addEventListener('click',function(e){
+      var c=e.target.closest&&e.target.closest('[data-copy]'); if(c){ copy(c.dataset.copy,'✅ Resi disalin'); return; }
+      var d=e.target.closest&&e.target.closest('[data-d]'); if(!d) return;
+      var k=d.dataset.d; memClose();
+      if(k==='reset') memReset(hp); else if(k==='rename') memRename(hp);
+      else if(k==='unlock') memUnlock(hp); else if(k==='logout') memLogout(hp); else if(k==='delete') memDelete(hp);
+    });
+  };
 
   /* ── Reset password ── */
   window.memReset=function(hp){
@@ -18526,10 +18934,8 @@ window.langLogout=logout;
           '<button class="rzt2-btn" id="mem-cp">📋 Salin Password</button>'+
           '<a class="rzt2-btn rzt2-wa" style="text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/'+waNum(hp)+'?text='+encodeURIComponent(wa)+'">💬 Kirim via WhatsApp</a>'+
           '<button class="rzt2-btn rzt2-ghost" onclick="memClose()">Selesai</button>';
-        o.querySelector('#mem-cp').onclick=function(){
-          try{ navigator.clipboard.writeText(np).then(function(){note('✅ Password disalin');}); }catch(e){ note('Salin manual ya'); }
-        };
-        memLocalPatch(hp,{terkunci:false}); memRenderStats(); memRenderList();
+        o.querySelector('#mem-cp').onclick=function(){ copy(np,'✅ Password disalin'); };
+        memLocalPatch(hp,{terkunci:false}); memRenderAll();
       }).catch(function(e){ b.disabled=false; b.textContent='Simpan Password'; msg.innerHTML='<div class="rzt2-err">'+esc(e.message||'Gagal')+'</div>'; });
     };
     setTimeout(function(){ var i=o.querySelector('#mem-newpw'); if(i) i.focus(); },50);
@@ -18568,13 +18974,69 @@ window.langLogout=logout;
       log(logName, (m.nama||'')+' ('+hp+')'); note(okMsg); if(after) after(hp);
     }).catch(function(e){ note('❌ '+(e.message||'Gagal')); });
   }
-  window.memUnlock=function(hp){ quick(hp,'unlock',null,'🔓 Kunci login dibuka','Buka kunci login member',function(h){memLocalPatch(h,{terkunci:false});memRenderStats();memRenderList();}); };
+  window.memUnlock=function(hp){ quick(hp,'unlock',null,'🔓 Kunci login dibuka','Buka kunci login member',function(h){memLocalPatch(h,{terkunci:false});memRenderAll();}); };
   window.memLogout=function(hp){ quick(hp,'logout','Paksa keluar {n} dari semua perangkat? Dia harus login lagi.','🚪 Semua sesi member dikeluarkan','Paksa keluar member'); };
   window.memDelete=function(hp){
     quick(hp,'delete','HAPUS akun member {n}? Akunnya hilang dan dia harus daftar ulang. Data pesanan TIDAK ikut terhapus.','🗑️ Akun member dihapus','Hapus akun member',function(h){
-      MEM=MEM.filter(function(m){return m.hp!==h;}); if(SUM){ SUM.total=MEM.length; SUM.terkunci=MEM.filter(function(m){return m.terkunci;}).length; }
-      memRenderStats(); memRenderList();
+      MEM=MEM.filter(function(m){return m.hp!==h;}); delete SEL[h];
+      if(SUM){ SUM.total=MEM.length; SUM.terkunci=MEM.filter(function(m){return m.terkunci;}).length; }
+      memRenderAll();
     });
+  };
+
+  /* ── Aksi massal ── */
+  function bulkAct(action,label,logName){
+    var list=selected(); if(!list.length) return;
+    if(!confirm(label+' untuk '+list.length+' member terpilih?')) return;
+    var ok=0, fail=0, i=0;
+    note('⏳ Memproses '+list.length+' member…');
+    (function next(){
+      if(i>=list.length){
+        log(logName+' (massal)', ok+' berhasil, '+fail+' gagal');
+        note('✅ '+ok+' berhasil'+(fail?' · ❌ '+fail+' gagal':''));
+        if(action==='unlock') memRenderAll(); return;
+      }
+      var m=list[i++];
+      act({action:action,hp:m.hp}).then(function(r){
+        if(r&&r.status==='ok'){ ok++; if(action==='unlock') memLocalPatch(m.hp,{terkunci:false}); } else fail++;
+      }).catch(function(){ fail++; }).then(next);
+    })();
+  }
+
+  /* ── WA massal: antrean kirim satu-satu (aman dari blokir popup) ── */
+  window.memBulkWa=function(){
+    var list=selected(); if(!list.length) return;
+    var o=dialog('<h4>💬 WA Massal</h4><div class="mem-sub">'+list.length+' member terpilih. Tekan "Kirim" per orang — WhatsApp terbuka dengan pesan yang sudah terisi. Pakai <code>{nama}</code> untuk nama member.</div>'+
+      '<textarea class="rzt2-ta" id="mem-bmsg" rows="4">Halo {nama} 👋, ini info dari Rizanta Store: </textarea>'+
+      '<div class="mem-queue" id="mem-queue">'+list.map(function(m,i){
+        return '<div class="mem-qrow"><div><b>'+esc(m.nama||'-')+'</b><div class="mem-hp">'+esc(m.hp)+'</div></div><button class="rzt2-btn sm rzt2-wa" data-q="'+i+'">Kirim</button></div>';
+      }).join('')+'</div><button class="rzt2-btn rzt2-ghost" onclick="memClose()">Tutup</button>',true);
+    o.querySelector('#mem-queue').addEventListener('click',function(e){
+      var b=e.target.closest&&e.target.closest('[data-q]'); if(!b) return;
+      var m=list[+b.dataset.q], t=o.querySelector('#mem-bmsg').value.replace(/\{nama\}/g,m.nama||'Kak');
+      window.open('https://wa.me/'+waNum(m.hp)+'?text='+encodeURIComponent(t),'_blank','noopener');
+      b.textContent='✓ Terkirim'; b.classList.add('rzt2-ghost');
+    });
+  };
+
+  /* ── Export CSV ── */
+  window.memExport=function(onlySel){
+    var rows=onlySel?selected():filtered();
+    if(!rows.length){ note('Tidak ada data untuk diexport'); return; }
+    var head=['Nama','No HP','Terdaftar','Login Terakhir','Jumlah Pesanan','Aktif','Segera Habis','Kadaluarsa','Est. Belanja','Terkunci','Admin','VIP','Catatan'];
+    var q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
+    var lines=[head.map(q).join(',')];
+    rows.forEach(function(m){
+      var r=ox(m);
+      lines.push([m.nama,'="'+nh(m.hp)+'"',m.dibuat?full(m.dibuat):'',m.login_terakhir?full(m.login_terakhir):'',cnt(m),ORD_OK?r.aktif:(m.aktif||0),ORD_OK?r.warn:'',ORD_OK?r.exp:'',ORD_OK?r.spend:'',m.terkunci?'Ya':'',m.admin?'Ya':'',vip(m)?'Ya':'',noteOf(m)]
+        .map(function(v,i){ return i===1?v:q(v); }).join(','));
+    });
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='member-rizanta-'+new Date().toISOString().slice(0,10)+'.csv';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+    log('Export CSV member', rows.length+' member'); note('⬇️ '+rows.length+' member diexport');
   };
 })();
 </script>
