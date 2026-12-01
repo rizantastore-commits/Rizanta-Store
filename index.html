@@ -7970,6 +7970,7 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
   <div class="footer">
     <div class="footer-brand">Rizanta Store © 2025</div>
     <div class="footer-sub">Terima kasih sudah mampir! 💙</div>
+    <button type="button" id="rz-upd-btn" class="rz-upd-btn" onclick="rzUpdOpen()">🆕 Info Update Website<span class="rz-upd-dot" id="rz-upd-dot" hidden></span></button>
   </div>
 </div>
 
@@ -8208,6 +8209,7 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <button class="admin-tab" id="tabLog" onclick="switchTab('log')">📜 Log</button>
       <button class="admin-tab" id="tabNotif" onclick="switchTab('notif')">🔔 Notif & Klaim</button>
       <button class="admin-tab" id="tabMember" onclick="switchTab('member')">👥 Member</button>
+      <button class="admin-tab" id="tabDeposit" onclick="switchTab('deposit')">💰 Deposit</button>
       <button class="admin-tab" id="tabAutoorder" onclick="switchTab('autoorder')">🤖 Order Otomatis</button>
       <button class="admin-tab" id="tabMaint" onclick="switchTab('maint')">🧰 Maintenance</button>
     </div>
@@ -8756,6 +8758,14 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <div id="memberAdminBox" class="rz-skip"></div>
     </div>
   </div><!-- /tab-member -->
+
+  <!-- Tab: Deposit -->
+  <div id="tab-deposit" class="tab-content">
+    <div class="card d1">
+      <div class="card-heading">💰 Deposit Member</div>
+      <div id="depositAdminBox" class="rz-skip"></div>
+    </div>
+  </div><!-- /tab-deposit -->
 
   <!-- Tab: Order Otomatis -->
   <div id="tab-autoorder" class="tab-content">
@@ -11222,6 +11232,7 @@ function switchTab(tab){
   if(tab==='log') renderAdminLog();
   if(tab==='notif' && window.rzt2AdminRender) rzt2AdminRender();
   if(tab==='member' && window.renderAdminMember) renderAdminMember();
+  if(tab==='deposit' && window.renderAdminDeposit) renderAdminDeposit();
   if(tab==='autoorder' && window.renderAdminAuto) renderAdminAuto();
   if(tab==='maint' && window.renderAdminMaint) renderAdminMaint();
 }
@@ -18400,12 +18411,14 @@ function showGate(mode){
     '<p class="rza-sub">Masuk atau daftar pakai nomor WhatsApp untuk memantau langgananmu.</p></div>'+
     '<div class="rza-host"></div>'+
     '<button type="button" class="rza-skip">Lanjut tanpa akun →</button>'+
-    '<div class="rza-note">Tanpa akun tetap bisa lihat produk &amp; cek resi.</div>';
-  mountAuth(g.querySelector('.rza-host'),function(isNew){hideGate();toastMsg(isNew?'🎉 Akun dibuat! Selamat datang':'✅ Berhasil masuk');refreshMemberPageIfOpen();},mode);
-  g.querySelector('.rza-skip').onclick=function(){ssSet(GUEST,'1');hideGate();};
+    '<div class="rza-note">Tanpa akun tetap bisa lihat produk, cek resi &amp; order via WhatsApp. Bayar Otomatis (QRIS) wajib punya akun.</div>';
+  mountAuth(g.querySelector('.rza-host'),function(isNew){hideGate();toastMsg(isNew?'🎉 Akun dibuat! Selamat datang':'✅ Berhasil masuk');refreshMemberPageIfOpen();try{if(window.rzaOnAuth){var _cb=window.rzaOnAuth;window.rzaOnAuth=null;setTimeout(_cb,300);}}catch(e){}},mode);
+  g.querySelector('.rza-skip').onclick=function(){window.rzaOnAuth=null;ssSet(GUEST,'1');hideGate();};
   g.hidden=false;document.body.style.overflow='hidden';
 }
 function hideGate(){var g=$('rzaGate');g.hidden=true;g.innerHTML='';document.body.style.overflow='';}
+/* dipakai Bayar Otomatis: buka form daftar/masuk, lalu jalankan cb setelah berhasil */
+window.rzaShowGate=function(mode,msg,cb){window.rzaOnAuth=cb||null;showGate(mode||'daftar');if(msg){var sp=$('rzaGate').querySelector('.rza-sub');if(sp)sp.textContent=msg;}};
 
 /* ── Modal kecil ── */
 function modal(html){var m=$('rzaModal');m.innerHTML='<div class="rza-sheet">'+html+'</div>';m.hidden=false;m.onclick=function(e){if(e.target===m)closeModal();};return m;}
@@ -19323,14 +19336,20 @@ function stopPoll(){if(timer){clearInterval(timer);timer=null;}if(cdTimer){clear
 
 function openPay(items,promo,isCart){
   fromCart=!!isCart;var s=sess()||{};
+  if(!s.hp){ /* WAJIB akun member */
+    window.rztAutoClose();
+    if(window.rzaShowGate){window.rzaShowGate('daftar','Bayar Otomatis (QRIS) khusus member. Daftar atau masuk dulu, lalu lanjut bayar.',function(){openPay(items,promo,isCart);});}
+    else if(window.showToast){showToast('Daftar / masuk akun dulu untuk Bayar Otomatis');}
+    return;
+  }
   var est=0;items.forEach(function(i){est+=(parseInt(String(i.price).replace(/[^0-9]/g,''))||0)*i.qty;});
   var rows=items.map(function(i){return '<div><span>'+esc(i.name)+' ×'+i.qty+'</span><span>'+esc(i.price)+'</span></div>';}).join('');
   $('az-body').innerHTML='<h3>⚡ Bayar Otomatis</h3><div class="rzt2-sub">Bayar pakai QRIS, akun langsung dikirim setelah pembayaran terkonfirmasi.</div>'+
    '<div class="rzt2-sum">'+rows+(promo?'<div><span>🎟️ Kode promo</span><span>'+esc(promo)+'</span></div>':'')+'<div class="t"><span>Estimasi</span><span>'+rp(est)+'</span></div></div>'+
    '<div class="rzt2-note">Total final (setelah promo + kode unik) tampil di langkah berikutnya.</div>'+
-   '<label class="rzt2-lbl">Nama</label><input class="rzt2-in" id="az-nama" placeholder="Nama kamu" value="'+esc(s.nama||ls('rzt_cart_name')||'')+'">'+
-   '<label class="rzt2-lbl">Nomor WhatsApp</label><input class="rzt2-in" id="az-hp" inputmode="tel" placeholder="08123456789" value="'+esc(s.hp||'')+'">'+
-   '<div class="rzt2-sub" style="margin-top:6px;">Dipakai untuk riwayat pesanan &amp; notifikasi. Login member dengan nomor yang sama untuk melihat pesananmu.</div>'+
+   '<label class="rzt2-lbl">Nama</label><input class="rzt2-in" id="az-nama" readonly placeholder="Nama kamu" value="'+esc(s.nama||'')+'">'+
+   '<label class="rzt2-lbl">Nomor WhatsApp</label><input class="rzt2-in" id="az-hp" inputmode="tel" readonly placeholder="08123456789" value="'+esc(s.hp||'')+'">'+
+   '<div class="rzt2-sub" style="margin-top:6px;">Pesanan otomatis tersimpan di akun member kamu (tab Member): akun langganan &amp; riwayat transaksi.</div>'+
    '<div id="az-err"></div><button class="rzt2-btn" id="az-go">Lanjut ke QRIS</button>';
   $('az-go').onclick=function(){
     var nama=$('az-nama').value.trim(),hp=$('az-hp').value.trim();
@@ -19339,6 +19358,7 @@ function openPay(items,promo,isCart){
     ls('rzt_cart_name',nama);
     var b=$('az-go');b.disabled=true;b.textContent='⏳ Membuat QRIS…';
     post({sheet:'pay',action:'create',items:items.map(function(i){return {id:i.id,qty:i.qty};}),promo:promo||'',nama:nama,hp:hp,token:(function(){try{return localStorage.getItem('rza_token')||'';}catch(e){return '';}})()}).then(function(r){
+      if(r&&r.needLogin){window.rztAutoClose();if(window.rzaShowGate)window.rzaShowGate('login','Sesi habis. Masuk lagi untuk melanjutkan pembayaran.',function(){openPay(items,promo,isCart);});return;}
       if(!r||r.status!=='ok'){b.disabled=false;b.textContent='Lanjut ke QRIS';$('az-err').innerHTML='<div class="rzt2-err">'+esc((r&&r.message)||'Gagal. Coba lagi atau order via WhatsApp.')+'</div>';return;}
       cur={payId:r.payId,total:r.total,qr:r.qr,qrImg:r.qrImg,expiresAt:r.expiresAt,fromCart:fromCart};
       ls(PEND,JSON.stringify(cur));showQr();
@@ -20488,5 +20508,479 @@ function boot(){
 window.addEventListener('load',function(){setTimeout(boot,2600);});
 })();
 </script>
+
+<style>
+.rz-upd-btn{position:relative;margin:10px auto 0;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface,#fff);color:var(--text,#1a2a52);font:700 12.5px inherit;font-family:inherit;cursor:pointer;}
+.rz-upd-dot{position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid #fff;}
+.rz-upd-day{font-size:11.5px;font-weight:800;letter-spacing:.4px;color:#6b7aa3;margin:16px 0 8px;}
+.rz-upd-it{padding:12px 14px;border-radius:14px;border:1px solid var(--border);margin-bottom:8px;}
+.rz-upd-h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:800;font-size:14px;}
+.rz-upd-chip{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#e0ecff;color:#1d4ed8;}
+.rz-upd-chip.perbaikan{background:#fef3c7;color:#92400e;}
+.rz-upd-chip.peningkatan{background:#dcfce7;color:#166534;}
+.rz-upd-chip.keamanan{background:#fce7f3;color:#9d174d;}
+.rz-upd-ver{font-size:10.5px;font-weight:800;color:#6b7aa3;}
+.rz-upd-it ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.55;}
+.rz-upd-it p{margin:8px 0 0;font-size:13px;line-height:1.55;}
+</style>
+<div class="rzt2-bg" id="rzt2-update" onclick="if(event.target===this)rzt2Close('update')"><div class="rzt2-sheet rz-skip"><button class="rzt2-x" onclick="rzt2Close('update')">✕</button><h3>🆕 Info Update Website</h3><div class="rzt2-sub">Fitur baru &amp; perbaikan yang sudah masuk ke Rizanta Store.</div><div id="rz-upd-body"></div></div></div>
+<script id="rz-changelog-js">
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var SEEN='rz_upd_seen',list=null,TIPE={baru:'🆕 Baru',peningkatan:'✨ Peningkatan',perbaikan:'🛠️ Perbaikan',keamanan:'🔒 Keamanan'};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function ymd(t){t=String(t||'').trim();if(/^\d{4}-\d{2}-\d{2}$/.test(t))return t;var d=new Date(t);if(isNaN(d))return t.slice(0,10);try{return d.toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'});}catch(e){return d.toISOString().slice(0,10);}}
+function tgl(t){var m=String(t).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return esc(t);var b=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return parseInt(m[3])+' '+b[parseInt(m[2])-1]+' '+m[1];}
+function load(){return fetch(CFG.scriptUrl+'?sheet=changelog').then(function(r){return r.json();}).then(function(r){list=Array.isArray(r)?r.map(function(x,i){x.idx=i;x.tgl=ymd(x.tanggal);return x;}):[];return list;});}
+function shown(){return (list||[]).filter(function(x){return String(x.status||'aktif').toLowerCase()==='aktif'&&(x.judul||x.isi);}).sort(function(a,b){return b.tgl.localeCompare(a.tgl)||b.idx-a.idx;});}
+function sig(){var a=shown();return a.length?a[0].tgl+'|'+a[0].judul+'|'+a.length:'';}
+function dot(){var d=$('rz-upd-dot');if(!d)return;var sg=sig();d.hidden=!(sg&&lsGet(SEEN)!==sg);}
+function body(x){var lines=String(x.isi||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  if(lines.length<2&&!/^[-•*]/.test(lines[0]||''))return lines.length?'<p>'+esc(lines[0])+'</p>':'';
+  return '<ul>'+lines.map(function(l){return '<li>'+esc(l.replace(/^[-•*]\s*/,''))+'</li>';}).join('')+'</ul>';}
+function paint(){var a=shown(),box=$('rz-upd-body');if(!box)return;
+  if(!a.length){box.innerHTML='<div class="rzt2-note">Belum ada info update.</div>';return;}
+  var last='',h='';
+  a.forEach(function(x){var tp=String(x.tipe||'baru').toLowerCase();
+    if(x.tgl!==last){h+='<div class="rz-upd-day">'+tgl(x.tgl)+'</div>';last=x.tgl;}
+    h+='<div class="rz-upd-it"><div class="rz-upd-h"><span class="rz-upd-chip '+esc(tp)+'">'+esc(TIPE[tp]||TIPE.baru)+'</span>'+(x.versi?'<span class="rz-upd-ver">'+esc(x.versi)+'</span>':'')+'<span>'+esc(x.judul)+'</span></div>'+body(x)+'</div>';});
+  box.innerHTML=h;}
+window.rzUpdOpen=function(){var e=$('rzt2-update');if(!e)return;e.classList.add('open');document.body.style.overflow='hidden';
+  $('rz-upd-body').innerHTML='<div class="rzt2-note">Memuat…</div>';
+  load().then(function(){paint();lsSet(SEEN,sig());dot();}).catch(function(){$('rz-upd-body').innerHTML='<div class="rzt2-err">Gagal memuat. Coba lagi.</div>';});};
+setTimeout(function(){load().then(dot).catch(function(){});},3000);
+
+/* ── Admin: kelola info update (di tab Notif & Klaim) ── */
+function admPw(){try{return sessionStorage.getItem('rzt_adm_pw')||(window.rztGetAdminPass?window.rztGetAdminPass():'')||'';}catch(e){return '';}}
+function today(){try{return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'});}catch(e){return new Date().toISOString().slice(0,10);}}
+function admPost(b){return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json();});}
+function admSec(){var box=$('rzt2AdminNotif');if(!box||$('rz-upd-adm'))return;
+  var d=document.createElement('div');d.className='rzt2-a-sec';d.id='rz-upd-adm';
+  d.innerHTML='<h4>🆕 Info update website</h4>'+
+   '<div class="rzt2-sub">Catat apa yang baru di website. Tampil ke pelanggan lewat tombol "Info Update Website" di bagian bawah.</div>'+
+   '<input class="rzt2-in" id="rz-u-ver" placeholder="Versi, mis. v24 (opsional)" style="margin-bottom:8px;">'+
+   '<input class="rzt2-in" id="rz-u-jud" placeholder="Judul, mis. Bayar otomatis kini wajib akun member" style="margin-bottom:8px;">'+
+   '<select class="rzt2-sel" id="rz-u-tipe" style="margin-bottom:8px;"><option value="baru">🆕 Baru</option><option value="peningkatan">✨ Peningkatan</option><option value="perbaikan">🛠️ Perbaikan</option><option value="keamanan">🔒 Keamanan</option></select>'+
+   '<textarea class="rzt2-ta" id="rz-u-isi" placeholder="Isi (satu baris = satu poin)" style="min-height:90px;"></textarea>'+
+   '<div id="rz-u-msg"></div><button class="rzt2-btn" onclick="rzUpdAdd()">➕ Tambah info update</button>'+
+   '<div class="rzt2-row" style="justify-content:space-between;margin-top:14px;"><b>Daftar</b><button class="rzt2-btn sm" onclick="rzUpdAdmList()">↻ Muat</button></div><div id="rz-u-list" style="margin-top:8px;"></div>';
+  box.insertBefore(d,box.children[2]||null);}
+window.rzUpdAdmList=function(){var box=$('rz-u-list');if(!box)return;box.innerHTML='<div class="rzt2-note">Memuat…</div>';
+  load().then(function(){var a=(list||[]).slice().sort(function(x,y){return y.tgl.localeCompare(x.tgl)||y.idx-x.idx;});
+    if(!a.length){box.innerHTML='<div class="rzt2-note">Belum ada.</div>';return;}
+    box.innerHTML=a.map(function(x){return '<div class="rzt2-a-row"><b>'+esc(x.judul)+'</b> '+(x.versi?'· '+esc(x.versi):'')+' · '+tgl(x.tgl)+'<br><i>'+esc(x.tipe||'baru')+'</i> · '+esc(x.status||'aktif')+'<div style="margin-top:6px;"><button class="rzt2-btn sm" onclick="rzUpdDel('+x.idx+')">🗑️ Hapus</button></div></div>';}).join('');
+  }).catch(function(){box.innerHTML='<div class="rzt2-err">Gagal memuat.</div>';});};
+window.rzUpdAdd=function(){var pw=admPw(),m=$('rz-u-msg'),j=$('rz-u-jud').value.trim(),i=$('rz-u-isi').value.trim();
+  if(!pw){m.innerHTML='<div class="rzt2-err">Isi password admin dulu (kolom paling atas).</div>';return;}
+  if(!j||!i){m.innerHTML='<div class="rzt2-err">Judul dan isi wajib diisi.</div>';return;}
+  m.innerHTML='<div class="rzt2-note">Menyimpan…</div>';
+  admPost({sheet:'changelog',action:'add',pass:pw,versi:$('rz-u-ver').value.trim(),tanggal:today(),judul:j,isi:i,tipe:$('rz-u-tipe').value,status:'aktif'}).then(function(r){
+    if(!r||r.status!=='ok')throw new Error((r&&r.message)||'Gagal');
+    m.innerHTML='<div class="rzt2-ok">✅ Tersimpan.</div>';$('rz-u-jud').value='';$('rz-u-isi').value='';$('rz-u-ver').value='';rzUpdAdmList();
+  }).catch(function(e){m.innerHTML='<div class="rzt2-err">'+esc(e.message||'Gagal')+'</div>';});};
+window.rzUpdDel=function(idx){var pw=admPw();if(!pw||!confirm('Hapus info update ini?'))return;
+  admPost({sheet:'changelog',action:'delete',pass:pw,idx:idx}).then(function(){rzUpdAdmList();});};
+var _r=window.rzt2AdminRender;
+window.rzt2AdminRender=function(){var x=_r&&_r.apply(this,arguments);admSec();return x;};
+})();
+</script>
+
+<!-- ═══ RIZANTA: Deposit saldo (kartu saldo di Member + halaman top up QRIS + tab admin 💰 Deposit) ═══ -->
+<style>
+/* ── kartu saldo di halaman Member ── */
+html body .rzd-card{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:16px 16px 16px 18px;border-radius:20px;cursor:pointer;
+  background:linear-gradient(165deg,#5B93FF,#1E49AE);border:3px solid #12307A;box-shadow:0 5px 0 #12307A;color:#fff;-webkit-tap-highlight-color:transparent;}
+html body .rzd-card:active{transform:translateY(3px);box-shadow:0 2px 0 #12307A;}
+html body .rzd-card .rzd-lbl{font:800 12px 'Nunito',sans-serif;opacity:.92;color:#fff !important;-webkit-text-fill-color:#fff !important;}
+html body .rzd-card .rzd-amt{font:800 30px/1.15 'Baloo 2','Nunito',sans-serif;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.28);word-break:break-word;}
+html body .rzd-card .rzd-sub{font:700 11.5px/1.4 'Nunito',sans-serif;opacity:.9;color:#fff !important;-webkit-text-fill-color:#fff !important;margin-top:2px;}
+html body .rzd-topup{flex:none;border:2.5px solid #7A4B00;border-radius:14px;padding:10px 14px;font:800 13px 'Baloo 2','Nunito',sans-serif;cursor:pointer;
+  background:linear-gradient(165deg,#FFE53B,#FFB200);color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;box-shadow:0 3px 0 #7A4B00;white-space:nowrap;}
+html body .rzd-topup:active{transform:translateY(2px);box-shadow:0 1px 0 #7A4B00;}
+
+/* ── lembar (sheet) deposit & dialog admin ── */
+.rzd-ov{position:fixed;inset:0;z-index:100002;display:none;align-items:flex-end;justify-content:center;background:rgba(8,20,56,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);}
+.rzd-ov.open{display:flex;}
+html body .rzd-sheet{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;
+  background:#F4F8FF;border:3px solid #12307A;border-bottom:0;color:#0F1B3D;font-family:'Nunito',sans-serif;animation:rzdUp .22s ease-out;}
+@keyframes rzdUp{from{transform:translateY(40px);opacity:0;}to{transform:none;opacity:1;}}
+@media (min-width:560px){.rzd-ov{align-items:center;}html body .rzd-sheet{border-radius:26px;border-bottom:3px solid #12307A;}}
+html body .rzd-sheet *{box-sizing:border-box;}
+html body .rzd-sheet :is(b,span,div,label,p,small){-webkit-text-fill-color:currentColor;}
+.rzd-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.rzd-hd b{font:800 19px 'Baloo 2','Nunito',sans-serif;color:#0F1B3D;}
+.rzd-x{border:2.5px solid #12307A;background:#fff;color:#12307A;width:34px;height:34px;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;}
+.rzd-bal{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:12px;border-radius:16px;color:#fff;
+  background:linear-gradient(165deg,#5B93FF,#1E49AE);border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;}
+.rzd-bal span{font-size:12px;font-weight:800;opacity:.92;}
+.rzd-bal b{font:800 24px 'Baloo 2','Nunito',sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);}
+.rzd-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.rzd-tabs button{flex:1;padding:9px 0;border-radius:12px;border:2.5px solid #12307A;background:#fff;color:#12307A;font:800 13px 'Baloo 2','Nunito',sans-serif;cursor:pointer;}
+.rzd-tabs button.on{background:linear-gradient(180deg,#5B93FF,#2456C9);color:#fff;box-shadow:0 3px 0 #12307A;}
+.rzd-note{font-size:12.5px;font-weight:700;line-height:1.55;color:#4B628F;margin-bottom:10px;}
+.rzd-note.warn{padding:10px 12px;border-radius:14px;background:#FFF1BF;border:2px solid #7A4B00;color:#5C3B00;}
+.rzd-lbl2{display:block;font-size:12px;font-weight:800;margin:12px 0 5px;color:#12307A;}
+.rzd-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.rzd-chips button{padding:11px 4px;border-radius:14px;border:2.5px solid #12307A;background:#fff;color:#12307A;font:800 14px 'Baloo 2','Nunito',sans-serif;cursor:pointer;}
+.rzd-chips button.on{background:linear-gradient(165deg,#FFE53B,#FFB200);border-color:#7A4B00;color:#3B2600;box-shadow:0 3px 0 #7A4B00;}
+html body .rzd-in{width:100%;height:46px;padding:0 12px;border-radius:14px;border:2.5px solid #12307A;background:#fff !important;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;font:800 15px 'Nunito',sans-serif;}
+html body .rzd-in:focus{outline:none;border-color:#FFB200;box-shadow:0 0 0 4px rgba(255,200,40,.35);}
+html body .rzd-in::placeholder{color:#7A8AAE !important;-webkit-text-fill-color:#7A8AAE !important;font-weight:600;}
+.rzd-hint{font-size:11.5px;font-weight:700;line-height:1.5;color:#4B628F;margin:8px 0 12px;}
+html body .rzd-btn{display:block;width:100%;margin-top:10px;padding:13px;border-radius:15px;border:2.5px solid #12307A;cursor:pointer;font:800 15px 'Baloo 2','Nunito',sans-serif;
+  background:linear-gradient(180deg,#5B93FF,#2456C9);color:#fff !important;-webkit-text-fill-color:#fff !important;box-shadow:0 4px 0 #12307A;text-shadow:0 1px 0 rgba(0,0,0,.3);}
+html body .rzd-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #12307A;}
+html body .rzd-btn:disabled{opacity:.55;}
+html body .rzd-btn.g{background:#fff;color:#12307A !important;-webkit-text-fill-color:#12307A !important;text-shadow:none;}
+html body .rzd-btn.ok{background:linear-gradient(180deg,#34D17A,#15803D);border-color:#0B4F25;box-shadow:0 4px 0 #0B4F25;}
+html body .rzd-btn.r{background:linear-gradient(180deg,#F87171,#B91C1C);border-color:#7F1D1D;box-shadow:0 4px 0 #7F1D1D;}
+.rzd-err{margin-top:8px;padding:9px 12px;border-radius:12px;background:#FEE2E2;border:2px solid #7F1D1D;color:#7F1D1D;font-size:12.5px;font-weight:800;}
+.rzd-okbox{padding:16px 12px;text-align:center;border-radius:18px;background:#DDF8E8;border:2.5px solid #0B4F25;color:#0B4F25;}
+.rzd-okbox b{display:block;font:800 20px 'Baloo 2','Nunito',sans-serif;margin-bottom:4px;}
+.rzd-total{text-align:center;font:800 32px 'Baloo 2','Nunito',sans-serif;color:#12307A;margin:6px 0 0;}
+.rzd-cd{text-align:center;font-size:12.5px;font-weight:800;color:#B91C1C;margin-bottom:8px;}
+.rzd-qr{display:flex;justify-content:center;margin:6px 0 10px;}
+.rzd-qr canvas,.rzd-qr img{width:100%;max-width:280px;height:auto;border-radius:14px;border:3px solid #12307A;background:#fff;}
+.rzd-li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;background:#fff;border:2px solid rgba(18,48,122,.28);}
+.rzd-li .l{min-width:0;}
+.rzd-li .t{font-size:13px;font-weight:800;color:#0F1B3D;}
+.rzd-li .d{font-size:11px;font-weight:700;color:#4B628F;overflow-wrap:anywhere;}
+.rzd-li .r{flex:none;text-align:right;}
+.rzd-li .r b{display:block;font:800 14px 'Baloo 2','Nunito',sans-serif;}
+.rzd-li .r b.p{color:#15803D;}.rzd-li .r b.m{color:#B91C1C;}
+.rzd-li .r small{font-size:10.5px;font-weight:700;color:#4B628F;}
+.rzd-empty{padding:26px 10px;text-align:center;font-size:13px;font-weight:700;color:#4B628F;}
+
+/* ── admin ── */
+.rzd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;}
+.rzd-stat{padding:12px 8px 10px;border-radius:16px;text-align:center;color:#fff;background:linear-gradient(165deg,#818CF8,#3730A3);border:2.5px solid #1E1B6E;box-shadow:0 4px 0 #1E1B6E;}
+.rzd-stat.g{background:linear-gradient(165deg,#34D17A,#15803D);border-color:#0B4F25;box-shadow:0 4px 0 #0B4F25;}
+.rzd-stat.o{background:linear-gradient(165deg,#FBA24A,#C2610C);border-color:#7A3A06;box-shadow:0 4px 0 #7A3A06;}
+.rzd-stat b{display:block;font:800 19px 'Baloo 2','Nunito',sans-serif;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.28);word-break:break-word;}
+.rzd-stat span{font-size:11px;font-weight:800;color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:.95;}
+.rzd-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.rzd-bar .rzd-in{flex:1 1 180px;min-width:0;}
+.rzd-bar .rzd-btn{width:auto;margin:0;padding:0 14px;height:46px;font-size:13px;}
+.rzd-count{display:inline-block;margin:0 0 10px;padding:4px 12px;border-radius:99px;font-size:11.5px;font-weight:800;background:#DCE8FF;color:#12307A;border:2px solid #12307A;}
+html body .rzd-row{margin-bottom:12px;padding:13px;border-radius:18px;background:linear-gradient(180deg,#FFFFFF,#E4EDFF);border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;color:#0F1B3D;}
+.rzd-row .top{display:flex;align-items:center;gap:10px;}
+.rzd-row .av{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 17px 'Baloo 2',sans-serif;color:#3B2600;background:linear-gradient(165deg,#FFE53B,#FFB200);border:2.5px solid #7A4B00;}
+.rzd-row .nm{font-size:14.5px;font-weight:800;color:#0F1B3D;line-height:1.3;overflow-wrap:anywhere;}
+.rzd-row .hp{font-size:12px;font-weight:700;color:#4B628F;}
+.rzd-row .sd{margin-left:auto;flex:none;padding:4px 11px;border-radius:99px;font:800 13px 'Baloo 2','Nunito',sans-serif;background:#E3E5FF;border:2px solid #1E1B6E;color:#1E1B6E;}
+.rzd-row .sd.z{background:#EEF1F8;border-color:#8DA2C8;color:#4B628F;}
+.rzd-row .acts{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:2px dashed rgba(18,48,122,.3);}
+.rzd-row .acts button{flex:1;padding:8px 6px;border-radius:12px;font:800 12px 'Baloo 2','Nunito',sans-serif;cursor:pointer;border:2.5px solid #12307A;background:#fff;color:#12307A;}
+.rzd-row .acts button.p{background:linear-gradient(180deg,#34D17A,#15803D);border-color:#0B4F25;color:#fff;}
+.rzd-row .acts button.m{background:linear-gradient(180deg,#F87171,#B91C1C);border-color:#7F1D1D;color:#fff;}
+.rzd-who{display:flex;flex-direction:column;margin-bottom:10px;}
+.rzd-who b{font-size:15px;font-weight:800;color:#0F1B3D;}.rzd-who span{font-size:12px;font-weight:700;color:#4B628F;}
+.rzd-prev{margin-top:10px;font-size:12.5px;font-weight:800;color:#12307A;}
+.rzd-chk{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;font-weight:800;color:#12307A;}
+.rzd-loading{padding:22px;text-align:center;font-weight:800;opacity:.85;}
+@media (prefers-reduced-motion:reduce){html body .rzd-sheet{animation:none;}}
+</style>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function rp(n){return 'Rp '+(Number(n)||0).toLocaleString('id-ID');}
+function num(v){return parseInt(String(v==null?'':v).replace(/[^0-9]/g,''))||0;}
+function toast(m){try{showToast(m);}catch(e){}}
+function tok(){try{return localStorage.getItem('rza_token')||'';}catch(e){return '';}}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function tgl(iso){var t=Date.parse(iso);return isNaN(t)?'-':new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});}
+function jget(p){var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k]);}).join('&');return fetch(CFG.scriptUrl+'?'+q).then(function(r){return r.json();});}
+function jpost(b){return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.text();}).then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('Balasan server bukan JSON');}});}
+function fmtIn(el){var n=num(el.value);el.value=n?n.toLocaleString('id-ID'):'';}
+var JENIS={topup:'Top up QRIS',tambah:'Ditambah admin',kurang:'Dikurangi admin',bayar:'Pembayaran',refund:'Pengembalian dana'};
+
+/* ═════════ MEMBER ═════════ */
+var S={saldo:null,riwayat:[],min:10000,max:2000000,kreditTotal:false,err:'',at:0,tk:''};
+var cur=null,timer=null,cdTimer=null,busy=false,PEND='rzd_pend',tab='topup',pick=0;
+
+function loadMe(cb){
+  var t=tok();if(!t){S.saldo=null;paintCard();return;}
+  jget({sheet:'deposit',action:'me',token:t}).then(function(r){
+    if(r&&r.error==='auth'){S.saldo=null;S.err='auth';}
+    else if(r&&typeof r.saldo==='number'){S.saldo=r.saldo;S.riwayat=r.riwayat||[];S.min=r.min||S.min;S.max=r.max||S.max;S.kreditTotal=!!r.kreditTotal;S.err='';}
+    else S.err='server';
+    S.at=Date.now();paintCard();paintBal();if(cb)cb();
+  }).catch(function(){S.err='net';S.at=Date.now();paintCard();if(cb)cb();});
+}
+function paintCard(){
+  var c=$('rzdCard');if(!c)return;
+  var amt=S.saldo!=null?rp(S.saldo):(S.err?'—':'Memuat…');
+  var sub=S.err==='server'?'Fitur deposit belum aktif di server.':S.err==='net'?'Gagal memuat. Tap untuk coba lagi.':S.err==='auth'?'Sesi habis, masuk ulang.':
+    (S.saldo===0?'Saldo masih kosong — top up pakai QRIS':'Tap untuk top up atau lihat riwayat');
+  c.innerHTML='<div><div class="rzd-lbl">💰 Saldo Deposit</div><div class="rzd-amt">'+E(amt)+'</div><div class="rzd-sub">'+E(sub)+'</div></div><button type="button" class="rzd-topup">＋ Top Up</button>';
+}
+function inject(){
+  var dash=$('langPage-dashboard');if(!dash)return;
+  var old=$('rzdCard');if(old)old.remove();
+  var t=tok();if(S.tk!==t){S.saldo=null;S.riwayat=[];S.tk=t;}
+  var c=document.createElement('div');c.id='rzdCard';c.className='rzd-card rz-skip';c.setAttribute('data-t',t.slice(-16));
+  c.onclick=function(){openSheet('topup');};
+  var st=dash.querySelector('.lm-stats');
+  if(st)dash.insertBefore(c,st);else dash.appendChild(c);
+  paintCard();
+}
+setInterval(function(){
+  var dash=$('langPage-dashboard'),c=$('rzdCard'),t=tok();
+  if(!t){if(c)c.remove();S.saldo=null;S.tk='';return;}
+  if(!dash||dash.style.display==='none'||!dash.offsetParent)return;
+  if(!c||c.getAttribute('data-t')!==t.slice(-16)){inject();loadMe();}
+  else if(!document.hidden&&Date.now()-S.at>30000)loadMe();
+},1200);
+
+function ov(){
+  var o=$('rzdOv');if(o)return o;
+  o=document.createElement('div');o.id='rzdOv';o.className='rzd-ov rz-skip';
+  o.onclick=function(e){if(e.target===o)closeSheet();};
+  document.body.appendChild(o);return o;
+}
+function openSheet(t){
+  if(!tok()){
+    if(window.rzaShowGate)window.rzaShowGate('login','Masuk dulu untuk melihat & top up saldo deposit.',function(){openSheet(t);});
+    return;
+  }
+  tab=t||'topup';
+  var o=ov();
+  o.innerHTML='<div class="rzd-sheet"><div class="rzd-hd"><b>💰 Deposit Saldo</b><button type="button" class="rzd-x" aria-label="Tutup">✕</button></div>'+
+    '<div class="rzd-bal"><span>Saldo kamu</span><b id="rzdBal">…</b></div>'+
+    '<div class="rzd-tabs"><button type="button" data-t="topup">Top Up</button><button type="button" data-t="riwayat">Riwayat</button></div><div id="rzdBody"></div></div>';
+  o.querySelector('.rzd-x').onclick=closeSheet;
+  [].forEach.call(o.querySelectorAll('.rzd-tabs button'),function(b){b.onclick=function(){tab=b.getAttribute('data-t');render();loadMe(render);};});
+  o.classList.add('open');document.body.style.overflow='hidden';
+  paintBal();render();loadMe(render);
+}
+function closeSheet(){
+  stopPoll();var o=$('rzdOv');if(o){o.classList.remove('open');o.innerHTML='';}
+  document.body.style.overflow='';loadMe();
+}
+window.rzdOpen=openSheet;
+function paintBal(){var b=$('rzdBal');if(b)b.textContent=S.saldo!=null?rp(S.saldo):(S.err?'—':'…');}
+function stopPoll(){if(timer){clearInterval(timer);timer=null;}if(cdTimer){clearInterval(cdTimer);cdTimer=null;}}
+function pending(){
+  var p=null;try{p=JSON.parse(lsGet(PEND)||'null');}catch(e){p=null;}
+  if(!p||!p.payId||p.tk!==tok().slice(-16)||Date.now()>p.expiresAt+20*60000){lsSet(PEND,null);return null;}
+  return p;
+}
+function render(){
+  var body=$('rzdBody');if(!body)return;stopPoll();
+  [].forEach.call(document.querySelectorAll('#rzdOv .rzd-tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===tab);});
+  paintBal();
+  if(tab==='riwayat')return viewRiwayat(body);
+  var p=pending();
+  if(p&&Date.now()<p.expiresAt){cur=p;return resume();}
+  viewTopup(body);
+}
+function resume(){
+  jget({sheet:'pay',action:'status',id:cur.payId}).then(function(r){
+    if(!r||r.status!=='ok'){showQr();return;}
+    if(r.state==='selesai')return done();
+    if(r.state==='pending'&&Date.now()<cur.expiresAt)return showQr();
+    lsSet(PEND,null);cur=null;viewTopup($('rzdBody'));
+  }).catch(function(){showQr();});
+  var b=$('rzdBody');if(b)b.innerHTML='<div class="rzd-empty">⏳ Memeriksa pembayaran sebelumnya…</div>';
+}
+function viewTopup(body){
+  if(S.err==='server'){body.innerHTML='<div class="rzd-note warn">Fitur deposit belum aktif di server. Admin perlu memasang <b>Deposit.gs</b> lalu Deploy → New version.</div>';return;}
+  var presets=[20000,50000,100000,200000,500000,1000000].filter(function(v){return v>=S.min&&v<=S.max;});
+  body.innerHTML=(S.saldo===0?'<div class="rzd-note warn">Saldo kamu masih <b>Rp 0</b>. Top up sekali lewat QRIS — saldo tersimpan di akun membermu.</div>':'<div class="rzd-note">Pilih nominal top up:</div>')+
+   '<div class="rzd-chips">'+presets.map(function(v){return '<button type="button" data-v="'+v+'"'+(v===pick?' class="on"':'')+'>'+(v>=1000000?'1 jt':(v/1000)+'rb')+'</button>';}).join('')+'</div>'+
+   '<label class="rzd-lbl2" for="rzdAmtIn">Atau ketik nominal lain</label>'+
+   '<input class="rzd-in" id="rzdAmtIn" inputmode="numeric" autocomplete="off" placeholder="Minimal '+rp(S.min)+'" value="'+(pick?pick.toLocaleString('id-ID'):'')+'">'+
+   '<div class="rzd-hint">Minimal '+rp(S.min)+' · maksimal '+rp(S.max)+'. Bayar pakai QRIS (semua e-wallet &amp; m-banking). Saldo masuk otomatis setelah pembayaran terdeteksi.'+
+   (S.kreditTotal?'':' Total bayar bisa ada kode unik beberapa rupiah — saldo yang masuk sesuai nominal top up.')+'</div>'+
+   '<div id="rzdErr"></div><button type="button" class="rzd-btn" id="rzdGo">Lanjut ke QRIS</button>';
+  var inp=$('rzdAmtIn');
+  inp.oninput=function(){fmtIn(inp);pick=num(inp.value);[].forEach.call(body.querySelectorAll('.rzd-chips button'),function(b){b.classList.toggle('on',num(b.getAttribute('data-v'))===pick);});};
+  [].forEach.call(body.querySelectorAll('.rzd-chips button'),function(b){b.onclick=function(){pick=num(b.getAttribute('data-v'));inp.value=pick.toLocaleString('id-ID');inp.oninput();};});
+  $('rzdGo').onclick=go;
+}
+function err(m){var e=$('rzdErr');if(e)e.innerHTML=m?'<div class="rzd-err">'+E(m)+'</div>':'';}
+function go(){
+  var a=num($('rzdAmtIn').value);
+  if(a<S.min)return err('Minimal top up '+rp(S.min));
+  if(a>S.max)return err('Maksimal sekali top up '+rp(S.max));
+  err('');var b=$('rzdGo');b.disabled=true;b.textContent='⏳ Membuat QRIS…';
+  jpost({sheet:'deposit',action:'create',token:tok(),amount:a}).then(function(r){
+    if(r&&r.needLogin){closeSheet();if(window.rzaShowGate)window.rzaShowGate('login','Sesi habis. Masuk lagi untuk melanjutkan top up.',function(){openSheet('topup');});return;}
+    if(!r||r.status!=='ok'){b.disabled=false;b.textContent='Lanjut ke QRIS';err((r&&r.message)||'Gagal membuat QRIS. Coba lagi.');return;}
+    cur={payId:r.payId,total:r.total,base:r.base||a,qr:r.qr,qrImg:r.qrImg,expiresAt:r.expiresAt,tk:tok().slice(-16)};
+    lsSet(PEND,JSON.stringify(cur));showQr();
+  }).catch(function(){b.disabled=false;b.textContent='Lanjut ke QRIS';err('Koneksi bermasalah. Coba lagi.');});
+}
+function showQr(){
+  stopPoll();var body=$('rzdBody');if(!body||!cur)return;
+  body.innerHTML='<div class="rzd-note">Buka e-wallet / m-banking, scan QRIS. Bayar <b>tepat sesuai nominal</b> di bawah'+(S.kreditTotal?'':' (sudah termasuk kode unik)')+'.</div>'+
+   '<div class="rzd-total">'+rp(cur.total)+'</div><div class="rzd-cd" id="rzdCd"></div><div class="rzd-qr" id="rzdQr"></div>'+
+   '<div class="rzd-note" id="rzdSt" style="text-align:center">⏳ Menunggu pembayaran… halaman ini otomatis berubah saat lunas.</div>'+
+   '<button type="button" class="rzd-btn g" id="rzdSave">💾 Simpan gambar QR</button>'+
+   '<button type="button" class="rzd-btn g" id="rzdChk">🔄 Saya sudah bayar — cek status</button>';
+  var box=$('rzdQr');
+  if(cur.qr&&String(cur.qr).indexOf('img:')!==0&&typeof qrcode==='function'){
+    try{var q=qrcode(0,'M');q.addData(cur.qr);q.make();var n=q.getModuleCount(),qt=3,tot=n+qt*2,cell=Math.max(3,Math.floor(480/tot)),px=cell*tot;
+      var cv=document.createElement('canvas');cv.width=cv.height=px;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,px,px);c.fillStyle='#000';
+      for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))c.fillRect((k+qt)*cell,(r+qt)*cell,cell,cell);box.appendChild(cv);}
+    catch(e){box.innerHTML='<div class="rzd-err">QR gagal dibuat. Hubungi admin.</div>';}
+  }else if(cur.qrImg){var im=document.createElement('img');im.src=cur.qrImg;im.alt='QRIS';box.appendChild(im);}
+  $('rzdSave').onclick=function(){
+    var cv=document.querySelector('#rzdQr canvas');if(!cv){toast('Tekan lama gambar QR untuk menyimpan');return;}
+    var a=document.createElement('a');a.download='QRIS-Deposit-'+cur.total+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+  };
+  $('rzdChk').onclick=function(){check(true);};
+  tick();cdTimer=setInterval(tick,1000);timer=setInterval(function(){check(false);},4000);
+}
+function tick(){var e=$('rzdCd');if(!e||!cur)return;var s=Math.max(0,Math.round((cur.expiresAt-Date.now())/1000));e.textContent=s>0?'Berlaku '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Waktu habis';}
+function check(manual){
+  if(!cur||busy)return;busy=true;
+  jget({sheet:'pay',action:'status',id:cur.payId}).then(function(r){
+    busy=false;
+    if(!r||r.status!=='ok'){if(manual)toast((r&&r.message)||'Gagal cek status');return;}
+    if(r.state==='selesai')return done();
+    if(r.state==='expired'||r.state==='dibatalkan'){
+      stopPoll();lsSet(PEND,null);var id=cur.payId;cur=null;
+      $('rzdBody').innerHTML='<div class="rzd-note warn">⌛ QRIS sudah kedaluwarsa. Kalau kamu sudah terlanjur membayar, hubungi admin lewat WhatsApp dengan bukti bayar.</div>'+
+       '<button type="button" class="rzd-btn" id="rzdAgain">Buat QRIS baru</button>'+
+       '<button type="button" class="rzd-btn ok" id="rzdWa">💬 Hubungi Admin</button>';
+      $('rzdAgain').onclick=function(){render();};
+      $('rzdWa').onclick=function(){window.open('https://wa.me/6289529101513?text='+encodeURIComponent('Halo admin, top up deposit saya '+id+' kedaluwarsa, tapi saya sudah bayar.'),'_blank');};
+      return;
+    }
+    if(r.state==='perlu_cek'){stopPoll();$('rzdSt').textContent='⚠️ Pembayaran terdeteksi tapi saldo belum masuk. Hubungi admin dengan kode: '+cur.payId;return;}
+    if(manual)toast('Belum terdeteksi, tunggu sebentar lagi…');
+  }).catch(function(){busy=false;});
+}
+function done(){
+  stopPoll();var amt=cur?cur.base:0;lsSet(PEND,null);cur=null;
+  var body=$('rzdBody');if(!body)return;
+  body.innerHTML='<div class="rzd-okbox"><b>✅ Top up berhasil!</b>Saldo '+(amt?'+'+rp(amt)+' ':'')+'sudah masuk ke akunmu.</div>'+
+   '<button type="button" class="rzd-btn" id="rzdFin">Selesai</button><button type="button" class="rzd-btn g" id="rzdHist">Lihat riwayat saldo</button>';
+  $('rzdFin').onclick=closeSheet;$('rzdHist').onclick=function(){tab='riwayat';render();};
+  toast('✅ Top up berhasil');loadMe(function(){paintBal();});
+}
+function viewRiwayat(body){
+  var r=S.riwayat||[];
+  if(S.saldo==null&&!S.err){body.innerHTML='<div class="rzd-empty">⏳ Memuat…</div>';return;}
+  if(!r.length){body.innerHTML='<div class="rzd-empty">Belum ada mutasi saldo.<br>Top up pertamamu akan muncul di sini.</div>';return;}
+  body.innerHTML=r.map(function(x){
+    var p=x.jumlah>0;
+    return '<div class="rzd-li"><div class="l"><div class="t">'+E(JENIS[x.jenis]||x.jenis)+'</div><div class="d">'+tgl(x.waktu)+(x.catatan&&x.catatan!=='Top up QRIS'?' · '+E(x.catatan):'')+'</div></div>'+
+      '<div class="r"><b class="'+(p?'p':'m')+'">'+(p?'+':'−')+rp(Math.abs(x.jumlah))+'</b><small>Saldo '+rp(x.saldo_akhir)+'</small></div></div>';
+  }).join('');
+}
+
+/* ═════════ ADMIN: tab 💰 Deposit ═════════ */
+var A={members:[],sum:null,q:'',all:false};
+function pass(){try{return (window.rztGetAdminPass&&window.rztGetAdminPass())||sessionStorage.getItem('rzt_adm_pw')||'';}catch(e){return '';}}
+function apost(action,body){return jpost(Object.assign({sheet:'deposit_admin',action:action,pass:pass()},body||{}));}
+function aBox(){return $('depositAdminBox');}
+window.renderAdminDeposit=function(){
+  var box=aBox();if(!box)return;
+  if(!A.members.length)box.innerHTML='<div class="rzd-loading">⏳ Memuat…</div>';
+  apost('list').then(function(r){
+    if(!r||r.status!=='ok'||!Array.isArray(r.members)){
+      box.innerHTML='<div class="rzd-err">'+E(r&&r.message==='Unauthorized'?'Password admin belum diisi / salah. Login admin ulang.':(r&&r.message)||'Server belum mendukung deposit. Pasang Deposit.gs + edit Code.gs, lalu Deploy → New version.')+'</div>'+
+       '<button type="button" class="rzd-btn g" style="width:auto;padding:10px 16px" onclick="renderAdminDeposit()">↻ Coba lagi</button>';return;
+    }
+    A.members=r.members;A.sum=r.summary;aDraw();
+  }).catch(function(e){box.innerHTML='<div class="rzd-err">'+E(e.message||'Koneksi gagal')+'</div><button type="button" class="rzd-btn g" style="width:auto;padding:10px 16px" onclick="renderAdminDeposit()">↻ Coba lagi</button>';});
+};
+function aDraw(){
+  var box=aBox();if(!box)return;var s=A.sum||{};
+  var focus=document.activeElement&&document.activeElement.id==='rzdQ';
+  box.innerHTML='<div class="rzd-stats"><div class="rzd-stat"><b>'+rp(s.total)+'</b><span>💰 Total saldo member</span></div>'+
+    '<div class="rzd-stat g"><b>'+(s.bersaldo||0)+'</b><span>👤 Member bersaldo</span></div>'+
+    '<div class="rzd-stat o"><b>'+rp(s.topup30)+'</b><span>📥 Top up 30 hari</span></div></div>'+
+   '<div class="rzd-bar"><input class="rzd-in" id="rzdQ" placeholder="Cari nama / nomor WA…" value="'+E(A.q)+'">'+
+   '<button type="button" class="rzd-btn g" id="rzdLogAll">📜 Mutasi</button><button type="button" class="rzd-btn g" id="rzdReload">↻</button></div><div id="rzdList"></div>';
+  $('rzdQ').oninput=function(){A.q=this.value;aList();};
+  $('rzdReload').onclick=function(){renderAdminDeposit();};
+  $('rzdLogAll').onclick=function(){aHistory('','Semua member');};
+  aList();if(focus){var q=$('rzdQ');q.focus();q.setSelectionRange(q.value.length,q.value.length);}
+}
+function aList(){
+  var el=$('rzdList');if(!el)return;
+  var q=A.q.trim().toLowerCase(),qd=q.replace(/[^\d]/g,'');
+  var f=A.members.filter(function(m){return !q||m.nama.toLowerCase().indexOf(q)>-1||(qd&&m.hp.indexOf(qd)>-1);});
+  var LIM=60,show=A.all||q?f:f.slice(0,LIM);
+  var h='<span class="rzd-count">'+f.length+' member</span>';
+  if(!f.length)h+='<div class="rzd-empty" style="color:inherit">Tidak ada member yang cocok.</div>';
+  show.forEach(function(m){
+    h+='<div class="rzd-row" data-hp="'+E(m.hp)+'"><div class="top"><div class="av">'+E((m.nama||'?').charAt(0).toUpperCase())+'</div>'+
+      '<div style="min-width:0"><div class="nm">'+E(m.nama)+'</div><div class="hp">📱 '+E(m.hp)+'</div></div><div class="sd'+(m.saldo>0?'':' z')+'">'+rp(m.saldo)+'</div></div>'+
+      '<div class="acts"><button type="button" class="p" data-a="tambah">＋ Tambah</button><button type="button" class="m" data-a="kurang">− Kurangi</button><button type="button" data-a="log">📜 Riwayat</button></div></div>';
+  });
+  if(!A.all&&!q&&f.length>LIM)h+='<button type="button" class="rzd-btn g" id="rzdMore">Tampilkan semua ('+f.length+')</button>';
+  el.innerHTML=h;
+  var mb=$('rzdMore');if(mb)mb.onclick=function(){A.all=true;aList();};
+  [].forEach.call(el.querySelectorAll('.rzd-row'),function(row){
+    var m=A.members.filter(function(x){return x.hp===row.getAttribute('data-hp');})[0];
+    [].forEach.call(row.querySelectorAll('[data-a]'),function(b){b.onclick=function(){
+      var a=b.getAttribute('data-a');if(a==='log')aHistory(m.hp,m.nama);else aAdjust(m,a);
+    };});
+  });
+}
+function aOv(){
+  var o=$('rzdAdm');if(!o){o=document.createElement('div');o.id='rzdAdm';o.className='rzd-ov rz-skip';o.onclick=function(e){if(e.target===o)aClose();};document.body.appendChild(o);}
+  return o;
+}
+function aClose(){var o=$('rzdAdm');if(o){o.classList.remove('open');o.innerHTML='';}document.body.style.overflow='';}
+function aAdjust(m,mode){
+  var o=aOv(),tambah=mode==='tambah';
+  o.innerHTML='<div class="rzd-sheet"><div class="rzd-hd"><b>'+(tambah?'＋ Tambah saldo':'− Kurangi saldo')+'</b><button type="button" class="rzd-x">✕</button></div>'+
+   '<div class="rzd-who"><b>'+E(m.nama)+'</b><span>📱 '+E(m.hp)+'</span></div>'+
+   '<div class="rzd-bal"><span>Saldo sekarang</span><b>'+rp(m.saldo)+'</b></div>'+
+   '<label class="rzd-lbl2" for="rzdAA">Jumlah (Rp)</label><input class="rzd-in" id="rzdAA" inputmode="numeric" autocomplete="off" placeholder="0">'+
+   '<div class="rzd-chips" style="margin-top:8px">'+[10000,25000,50000,100000,250000,500000].map(function(v){return '<button type="button" data-v="'+v+'">'+(v/1000)+'rb</button>';}).join('')+'</div>'+
+   '<label class="rzd-lbl2" for="rzdAN">Catatan (tampil ke member di riwayat)</label><input class="rzd-in" id="rzdAN" maxlength="200" placeholder="'+(tambah?'mis. Bonus / refund order RS-…':'mis. Koreksi / pembelian manual')+'">'+
+   '<label class="rzd-chk"><input type="checkbox" id="rzdAF" checked> Kirim notifikasi ke member</label>'+
+   '<div class="rzd-prev" id="rzdAP"></div><div id="rzdAE"></div>'+
+   '<button type="button" class="rzd-btn '+(tambah?'ok':'r')+'" id="rzdAG">'+(tambah?'Tambah saldo':'Kurangi saldo')+'</button></div>';
+  o.classList.add('open');document.body.style.overflow='hidden';
+  o.querySelector('.rzd-x').onclick=aClose;
+  var inp=$('rzdAA');
+  function prev(){var v=num(inp.value),n=m.saldo+(tambah?v:-v);$('rzdAP').textContent=v?'Saldo setelah: '+rp(n)+(n<0?' ⚠️ tidak cukup':''):'';}
+  inp.oninput=function(){fmtIn(inp);prev();};
+  [].forEach.call(o.querySelectorAll('.rzd-chips button'),function(b){b.onclick=function(){inp.value=num(b.getAttribute('data-v')).toLocaleString('id-ID');prev();};});
+  $('rzdAG').onclick=function(){
+    var v=num(inp.value),e=$('rzdAE');e.innerHTML='';
+    if(v<1){e.innerHTML='<div class="rzd-err">Isi jumlah dulu.</div>';return;}
+    if(!tambah&&v>m.saldo){e.innerHTML='<div class="rzd-err">Saldo member tidak cukup ('+rp(m.saldo)+').</div>';return;}
+    if(!confirm((tambah?'Tambah ':'Kurangi ')+rp(v)+' saldo '+m.nama+'?'))return;
+    var b=$('rzdAG');b.disabled=true;b.textContent='⏳ Menyimpan…';
+    apost('adjust',{hp:m.hp,mode:mode,jumlah:v,catatan:$('rzdAN').value.trim(),notif:$('rzdAF').checked}).then(function(r){
+      if(!r||r.status!=='ok'){b.disabled=false;b.textContent=tambah?'Tambah saldo':'Kurangi saldo';e.innerHTML='<div class="rzd-err">'+E((r&&r.message)||'Gagal')+'</div>';return;}
+      toast('✅ Saldo '+m.nama+' sekarang '+rp(r.saldo));aClose();
+      m.saldo=r.saldo;renderAdminDeposit();
+    }).catch(function(x){b.disabled=false;b.textContent=tambah?'Tambah saldo':'Kurangi saldo';e.innerHTML='<div class="rzd-err">'+E(x.message||'Koneksi gagal')+'</div>';});
+  };
+  setTimeout(function(){inp.focus();},50);
+}
+function aHistory(hp,nama){
+  var o=aOv();
+  o.innerHTML='<div class="rzd-sheet"><div class="rzd-hd"><b>📜 Mutasi saldo</b><button type="button" class="rzd-x">✕</button></div><div class="rzd-who"><b>'+E(nama)+'</b>'+(hp?'<span>📱 '+E(hp)+'</span>':'<span>100 mutasi terbaru</span>')+'</div><div id="rzdHB"><div class="rzd-empty">⏳ Memuat…</div></div></div>';
+  o.classList.add('open');document.body.style.overflow='hidden';o.querySelector('.rzd-x').onclick=aClose;
+  var names={};A.members.forEach(function(m){names[m.hp]=m.nama;});
+  apost('log',{hp:hp,limit:100}).then(function(r){
+    var b=$('rzdHB');if(!b)return;
+    if(!r||r.status!=='ok'){b.innerHTML='<div class="rzd-err">'+E((r&&r.message)||'Gagal memuat')+'</div>';return;}
+    if(!r.log.length){b.innerHTML='<div class="rzd-empty">Belum ada mutasi.</div>';return;}
+    b.innerHTML=r.log.map(function(x){var p=x.jumlah>0;
+      return '<div class="rzd-li"><div class="l"><div class="t">'+E(JENIS[x.jenis]||x.jenis)+(hp?'':' · '+E(names[x.hp]||x.hp))+'</div><div class="d">'+tgl(x.waktu)+(x.oleh?' · '+E(x.oleh):'')+(x.catatan?' · '+E(x.catatan):'')+(x.ref?' · '+E(x.ref):'')+'</div></div>'+
+        '<div class="r"><b class="'+(p?'p':'m')+'">'+(p?'+':'−')+rp(Math.abs(x.jumlah))+'</b><small>Saldo '+rp(x.saldo_akhir)+'</small></div></div>';}).join('');
+  }).catch(function(e){var b=$('rzdHB');if(b)b.innerHTML='<div class="rzd-err">'+E(e.message||'Koneksi gagal')+'</div>';});
+}
+})();
+</script>
+
 </body>
 </html>
