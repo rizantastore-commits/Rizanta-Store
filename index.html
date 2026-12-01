@@ -9565,6 +9565,7 @@ async function cekResi(){
           ${o.email?`<div class="acc-row"><span class="acc-key">Email / Akun</span><span class="acc-val">${o.email} <button class="copy-btn" onclick="copyTxt('${o.email}')">📋</button></span></div>`:''}
           ${o.password?`<div class="acc-row"><span class="acc-key">Password</span><span class="acc-val" id="passVal">••••••••<button class="copy-btn" onclick="copyTxt('${o.password}')">📋</button><button class="copy-btn" onclick="togglePass(this,'${o.password}')">👁️</button></span></div>`:''}
           ${o.catatan?`<div class="acc-row"><span class="acc-key">Catatan</span><span class="acc-val">${o.catatan}</span></div>`:''}
+          ${o.snk?`<div class="acc-row" style="display:block;"><span class="acc-key" style="display:block;margin-bottom:4px;">📜 Deskripsi / S&amp;K</span><span class="acc-val" style="display:block;white-space:pre-wrap;text-align:left;line-height:1.55;">${String(o.snk).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</span></div>`:''}
         </div>`:''}
         <button class="btn btn-outline" style="font-size:13px;margin-bottom:8px;" onclick="rzt2KlaimOpen('${o.resi}','${String(o.app||o.aplikasi||'').replace(/['"]/g,'')}')">🛠️ Klaim Garansi / Lapor Masalah</button>
         <button class="btn btn-outline" style="font-size:13px;" onclick="if(window._rztCd){clearInterval(window._rztCd);window._rztCd=null;}document.getElementById('resultArea').classList.add('hidden');document.getElementById('resiInput').value='';">🔄 Cek Resi Lain</button>
@@ -18418,7 +18419,7 @@ function mapOrder(o){
   if(o.refund)status='expired';
   return {app:E(o.app||'Langganan'),resi:E(o.resi||'-'),resiFull:E(o.resi||'-'),mulai:E(mulai),selesai:E(selesai),
     catatan:E(o.catatan||'')+(o.refund?' (Refund)':''),harga:o.harga?'Rp '+Number(o.harga).toLocaleString('id-ID'):'',sisaHari:sisa,totalHari:total,status:status,
-    email:E(o.email||''),password:E(o.password||''),terkunci:!!o.terkunci};
+    email:E(o.email||''),password:E(o.password||''),snk:E(o.snk||''),terkunci:!!o.terkunci};
 }
 function paintProfile(){
   var dash=$('langPage-dashboard');if(!dash||!prof)return;
@@ -19275,10 +19276,11 @@ function cp(text){window.__azCopy.push(text);return '<button class="az-cp" oncli
 
 /* ── daftar produk yang pakai order otomatis ── */
 var autoCfg=null;
+var autoQty={};
 var cfgAt=0;
 function loadCfg(force){
   if(autoCfg&&!force&&Date.now()-cfgAt<20000)return Promise.resolve(autoCfg);
-  return get({sheet:'autoproduk',_:Date.now()}).then(function(l){var c={};(Array.isArray(l)?l:[]).forEach(function(x){c[String(x.produk_id).trim()]=1;});autoCfg=c;cfgAt=Date.now();return c;}).catch(function(){return autoCfg||{};});
+  return get({sheet:'autoproduk',_:Date.now()}).then(function(l){var c={},q={};(Array.isArray(l)?l:[]).forEach(function(x){var k=String(x.produk_id).trim();c[k]=1;q[k]=(x.stok_auto===undefined||x.stok_auto===null)?null:(parseInt(x.stok_auto)||0);});autoCfg=c;autoQty=q;cfgAt=Date.now();return c;}).catch(function(){return autoCfg||{};});
 }
 loadCfg();
 
@@ -19288,7 +19290,9 @@ function pmRender(){
   var p=(typeof _pmCurrentProd!=='undefined')?_pmCurrentProd:null;if(!p)return;
   loadCfg(true).then(function(c){
     if(p!==_pmCurrentProd||!c[String(p.id).trim()])return;
-    var st=parseInt(p.stok);if(!isNaN(st)&&st<=0)return;
+    var qa=autoQty[String(p.id).trim()];
+    if(qa===null||qa===undefined){var st=parseInt(p.stok);if(!isNaN(st)&&st<=0)return;}
+    else if(qa<=0){box.innerHTML='<div class="az-hint az-wa">📲 Stok akun otomatis lagi kosong — tapi tetap bisa order lewat <b>WhatsApp</b> ya (tombol di bawah).</div>';return;}
     box.innerHTML='<button class="az-btn" onclick="rztAutoBuyNow()"><span class="az-bolt">⚡</span><span class="az-t">Bayar Otomatis</span><span class="az-tag">QRIS</span></button><div class="az-hint">✨ Akun langsung dikirim otomatis setelah bayar</div>';
   });
 }
@@ -19304,7 +19308,7 @@ window.rztAutoBuyNow=function(){
 window.rztAutoCartBtn=function(cart,promo){
   if(!autoCfg||!cart||!cart.length)return '';
   loadCfg();
-  for(var i=0;i<cart.length;i++)if(!autoCfg[String(cart[i].id).trim()])return '';
+  for(var i=0;i<cart.length;i++){var _k=String(cart[i].id).trim();if(!autoCfg[_k])return '';var _q=autoQty[_k];if(_q!==null&&_q!==undefined&&_q<cart[i].qty)return '';}
   var n=0;cart.forEach(function(c){n+=c.qty;});if(n>5)return '<div class="rzt2-note">Order otomatis maksimal 5 akun per transaksi.</div>';
   window.__azCart={items:cart.map(function(c){return {id:c.id,name:c.name,price:c.priceStr||rp(c.price),qty:c.qty};}),promo:promo?promo.kode:''};
   return '<button class="rzt2-btn az-btn az-cart" onclick="rztAutoFromCart()"><span class="az-bolt">⚡</span><span class="az-t">Bayar Otomatis</span><span class="az-tag">QRIS</span></button>';
@@ -19386,7 +19390,7 @@ function done(r){
      '<div class="az-kv"><span>Resi</span><span>'+esc(o.resi)+'</span>'+cp(o.resi)+'</div>'+
      '<div class="az-kv"><span>Email</span><span>'+esc(o.email)+'</span>'+cp(o.email)+'</div>'+
      '<div class="az-kv"><span>Password</span><span>'+esc(o.password)+'</span>'+cp(o.password)+'</div>'+
-     (o.catatan?'<div class="az-kv"><span>Catatan</span><span>'+esc(String(o.catatan).replace(/\s*\|?\s*Auto-order PAY\w+/,''))+'</span></div>':'')+
+     (o.snk?'<div class="az-kv az-snk"><span>S&amp;K</span><span class="az-snk-t">'+esc(o.snk).replace(/\n/g,'<br>')+'</span></div>':'')+(o.catatan?'<div class="az-kv"><span>Catatan</span><span>'+esc(String(o.catatan).replace(/\s*\|?\s*Auto-order PAY\w+/,''))+'</span></div>':'')+
      '<div class="az-kv"><span>Aktif</span><span>'+esc(o.mulai)+' → '+esc(o.selesai)+'</span></div></div>';
   }).join('');
   $('az-body').innerHTML='<h3>✅ Pembayaran berhasil!</h3><div class="rzt2-sub">Ini akun langgananmu. <b>Screenshot / salin sekarang.</b> Kamu juga bisa membukanya lagi lewat menu Cek Resi memakai kode resi.</div>'+cards+
@@ -19480,8 +19484,11 @@ function draw(){
       '<label class="aza-sw"><input type="checkbox" id="azA'+i+'"'+(p.aktif?' checked':'')+'><span class="aza-sw-t"></span><span class="aza-sw-l">Otomatis</span></label></div>'+
       '<div class="aza-pills">'+pill('g','Tersedia',p.tersedia)+pill('y','Ditahan',p.hold)+pill('b','Terjual',p.terjual)+'</div>'+
       '<div class="aza-form"><label class="aza-dur">Durasi <input type="number" class="aza-in num" id="azD'+i+'" value="'+p.durasi+'" min="1"> hari</label>'+
+      '<label class="aza-dur" title="Stok yang tampil & bisa dipesan via WhatsApp saat stok akun otomatis habis">Stok bawaan (WA) <input type="number" class="aza-in num" id="azB'+i+'" value="'+esc(p.dasar)+'" min="0" placeholder="mis. 999"></label>'+
       '<button class="aza-btn aza-sm" onclick="rztAzSave('+i+')">💾 Simpan</button><button class="aza-btn aza-sm aza-btn-g" onclick="rztAzToggle('+i+')">＋ Stok</button></div>'+
       '<div id="azS'+i+'" class="aza-stock" style="display:none"><textarea class="aza-ta" id="azT'+i+'" placeholder="Satu akun per baris:&#10;email|password|catatan (opsional)&#10;contoh: user@mail.com|rahasia123|Profil 2 PIN 1234"></textarea>'+
+      '<div class="aza-lbl" style="margin-top:8px;">📜 Deskripsi / S&amp;K akun (opsional — tampil ke pelanggan setelah bayar)</div><textarea class="aza-ta" id="azK'+i+'" placeholder="Contoh:&#10;• Jangan ganti email &amp; password&#10;• 1 akun untuk 1 perangkat&#10;• Garansi 30 hari, klaim lewat menu Cek Resi"></textarea>'+
+      '<button class="aza-btn aza-sm aza-btn-y" onclick="rztAzBulk('+i+')">📝 Terapkan S&amp;K ke semua akun tersedia</button> '+
       '<button class="aza-btn aza-sm aza-btn-ok" onclick="rztAzAdd('+i+')">Tambahkan</button></div></div>';
   }).join('')+'</div>';
 
@@ -19517,16 +19524,26 @@ function drawList(){
   h+=list.length?'<div class="aza-list">'+list.map(function(s){
     return '<div class="aza-acc"><div class="aza-acc-main"><div class="aza-name">'+esc(nm[s.produk_id]||s.produk_id)+'</div>'+
       '<div class="aza-cred"><code>'+esc(s.email)+'</code><code>'+esc(s.password)+'</code></div>'+
-      (s.catatan?'<div class="aza-meta">📝 '+esc(s.catatan)+'</div>':'')+(s.resi?'<div class="aza-meta">Resi: '+esc(s.resi)+'</div>':'')+'</div>'+
-      '<div class="aza-acc-side">'+badge(s.status)+(s.status==='tersedia'?'<button class="aza-mini r" onclick="rztAzDel(\''+esc(s.id)+'\')">Hapus</button>':'')+'</div></div>';
+      (s.catatan?'<div class="aza-meta">📝 '+esc(s.catatan)+'</div>':'')+(s.deskripsi?'<div class="aza-meta aza-snk">📜 '+esc(s.deskripsi).replace(/\n/g,'<br>')+'</div>':'')+(s.resi?'<div class="aza-meta">Resi: '+esc(s.resi)+'</div>':'')+'</div>'+
+      '<div class="aza-acc-side">'+badge(s.status)+'<button class="aza-mini" onclick="rztAzEditDesk(\''+esc(s.id)+'\')">📜 S&amp;K</button>'+(s.status==='tersedia'?'<button class="aza-mini r" onclick="rztAzDel(\''+esc(s.id)+'\')">Hapus</button>':'')+'</div></div>';
   }).join('')+'</div>'+(all.length>100?'<div class="aza-more">Menampilkan 100 dari '+all.length+' akun — persempit dengan filter.</div>':''):'<div class="aza-empty">Tidak ada akun pada filter ini.</div>';
   w.innerHTML=h;
 }
 
 window.rztAzFil=function(k,v){fil[k]=v;drawList();};
 window.rztAzToggle=function(i){var e=$('azS'+i);e.style.display=e.style.display==='none'?'block':'none';};
-window.rztAzSave=function(i){var p=ov.produk[i];adm({action:'set_auto',produk_id:p.id,aktif:$('azA'+i).checked,durasi:$('azD'+i).value}).then(function(r){tst(r.status==='ok'?'✅ Tersimpan':'❌ '+(r.message||'Gagal'));if(r.status==='ok'){autoCfg=null;loadCfg();renderAdminAuto();}}).catch(function(e){tst('❌ '+e.message);});};
-window.rztAzAdd=function(i){var p=ov.produk[i],t=$('azT'+i).value;if(!t.trim())return;adm({action:'add_stock',produk_id:p.id,lines:t}).then(function(r){tst(r.status==='ok'?'✅ '+r.ditambah+' akun ditambah'+(r.duplikat?' ('+r.duplikat+' duplikat dilewati)':''):'❌ '+(r.message||'Gagal'));if(r.status==='ok'){try{clearProdCache();}catch(e){}renderAdminAuto();}}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzSave=function(i){var p=ov.produk[i];adm({action:'set_auto',produk_id:p.id,aktif:$('azA'+i).checked,durasi:$('azD'+i).value,stok_dasar:$('azB'+i).value}).then(function(r){tst(r.status==='ok'?'✅ Tersimpan':'❌ '+(r.message||'Gagal'));if(r.status==='ok'){autoCfg=null;loadCfg();renderAdminAuto();}}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzAdd=function(i){var p=ov.produk[i],t=$('azT'+i).value;if(!t.trim())return;adm({action:'add_stock',produk_id:p.id,lines:t,deskripsi:($('azK'+i)||{}).value||''}).then(function(r){tst(r.status==='ok'?'✅ '+r.ditambah+' akun ditambah'+(r.duplikat?' ('+r.duplikat+' duplikat dilewati)':''):'❌ '+(r.message||'Gagal'));if(r.status==='ok'){try{clearProdCache();}catch(e){}renderAdminAuto();}}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzBulk=function(i){var p=ov.produk[i],t=($('azK'+i)||{}).value||'';if(!t.trim()){tst('Isi dulu kolom Deskripsi / S&K');return;}if(!confirm('Terapkan S&K ini ke SEMUA akun tersedia untuk '+p.nama+'? (menimpa S&K lama)'))return;adm({action:'bulk_desk',produk_id:p.id,deskripsi:t,scope:'tersedia'}).then(function(r){tst(r.status==='ok'?'✅ '+r.jumlah+' akun diperbarui':'❌ '+(r.message||'Gagal'));if(r.status==='ok')renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzEditDesk=function(id){
+  var s=(ov.stok||[]).filter(function(x){return x.id===id;})[0];if(!s)return;
+  var d=document.createElement('div');d.className='rzt-lpdlg rz-skip';
+  d.innerHTML='<div class="bx rz-skip"><h4>📜 Deskripsi / S&amp;K akun</h4><p>'+esc(s.email)+(s.status==='terjual'?' · sudah terjual (pelanggan akan melihat versi terbaru)':'')+'</p><textarea id="rztDeskTa" maxlength="1500" placeholder="Tulis S&amp;K / catatan penggunaan untuk pelanggan…"></textarea><div class="row"><button class="aza-btn aza-btn-g" id="rztDeskX" type="button">Batal</button><button class="aza-btn aza-btn-ok" id="rztDeskS" type="button">💾 Simpan</button></div></div>';
+  document.body.appendChild(d);var ta=d.querySelector('#rztDeskTa');ta.value=s.deskripsi||'';ta.focus();
+  d.querySelector('#rztDeskX').onclick=function(){d.remove();};
+  d.onclick=function(e){if(e.target===d)d.remove();};
+  d.querySelector('#rztDeskS').onclick=function(){var b=this;b.disabled=true;adm({action:'edit_stock',id:id,deskripsi:ta.value}).then(function(r){if(r.status==='ok'){s.deskripsi=ta.value.trim();tst('✅ S&K tersimpan');d.remove();drawList();}else{b.disabled=false;tst('❌ '+(r.message||'Gagal'));}}).catch(function(e){b.disabled=false;tst('❌ '+e.message);});};
+};
 window.rztAzDel=function(id){if(!confirm('Hapus akun ini dari stok?'))return;adm({action:'del_stock',id:id}).then(function(r){tst(r.status==='ok'?'🗑️ Dihapus':'❌ '+(r.message||'Gagal'));renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
 window.rztAzPay=function(a,id){adm({action:a,pay_id:id}).then(function(r){tst(r.status==='ok'?'✅ '+(r.state||'Berhasil'):'❌ '+(r.message||'Gagal'));renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
 window.rztAzSetup=function(){adm({action:'setup'}).then(function(r){tst(r.status==='ok'?'✅ Sinkron otomatis aktif':'❌ Gagal');renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
@@ -19628,7 +19645,8 @@ window.rzMemCreds=function(o){
   if(!o.email&&!o.password)return '';
   return '<div class="rzx-box"><div class="rzx-row"><span>Resi</span><b>'+o.resiFull+'</b><button class="rzx-cp" data-rzcp="'+o.resiFull+'">Salin</button></div>'+
    (o.email?'<div class="rzx-row"><span>Email</span><b>'+o.email+'</b><button class="rzx-cp" data-rzcp="'+o.email+'">Salin</button></div>':'')+
-   (o.password?'<div class="rzx-row"><span>Password</span><b>'+o.password+'</b><button class="rzx-cp" data-rzcp="'+o.password+'">Salin</button></div>':'')+'</div>';
+   (o.password?'<div class="rzx-row"><span>Password</span><b>'+o.password+'</b><button class="rzx-cp" data-rzcp="'+o.password+'">Salin</button></div>':'')+'</div>'+
+   (o.snk?'<div class="rzx-snk"><b>📜 Deskripsi / S&amp;K</b><div>'+String(o.snk).replace(/\n/g,'<br>')+'</div></div>':'');
 };
 
 /* ══════════ ADMIN: tab Maintenance ══════════ */
@@ -20231,5 +20249,244 @@ html body #page-member .moc-expired-overlay{opacity:.5;}
 }
 
 </style>
+<style id="rzt-snk-style">
+html body #rzt2-autopay .az-hint.az-wa{margin-top:0;}
+.az-hint.az-wa{padding:9px 12px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.45;background:#FFF4C2;border:2.5px solid #7A4B00;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-align:left;}
+.az-hint.az-wa b{color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;}
+.az-kv.az-snk{display:block;}
+.az-kv.az-snk>span:first-child{display:block;margin-bottom:3px;}
+.az-snk-t{display:block;white-space:normal;line-height:1.55;text-align:left;}
+html body #tab-autoorder .aza-snk{white-space:normal;line-height:1.5;padding:6px 9px;border-radius:9px;background:#FFF4C2;border:2px solid rgba(122,75,0,.55);color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;font-weight:600;}
+.rzx-snk{margin-top:8px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.55;font-weight:600;background:#FFF4C2;border:2.5px solid #7A4B00;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;}
+.rzx-snk b{display:block;margin-bottom:3px;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;}
+</style>
+<!-- ═══════════ TUTORIAL PERTAMA KALI (low-poly) ═══════════ -->
+<style id="rzt-tour-style">
+:root{--rzt-tr-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='72'%3E%3Cpath d='M0 0L60 0L30 36Z' fill='%23fff' fill-opacity='.55'/%3E%3Cpath d='M60 0L120 0L90 36Z' fill='%2388AEEF' fill-opacity='.16'/%3E%3Cpath d='M0 36L30 36L0 72Z' fill='%2388AEEF' fill-opacity='.18'/%3E%3Cpath d='M30 36L90 36L60 72Z' fill='%23fff' fill-opacity='.5'/%3E%3Cpath d='M90 36L120 36L120 72Z' fill='%2388AEEF' fill-opacity='.2'/%3E%3C/svg%3E");}
+#rzt-tour{position:fixed;inset:0;z-index:2147483200;display:none;font-family:'Plus Jakarta Sans',system-ui,sans-serif;}
+#rzt-tour.on{display:block;}
+#rzt-tour .tr-shield{position:absolute;inset:0;background:transparent;}
+#rzt-tour .tr-dim{position:absolute;inset:0;background:rgba(8,18,56,.78);transition:opacity .25s;}
+#rzt-tour .tr-hole{position:absolute;border-radius:16px;border:3px solid #FFD000;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(8,18,56,.78),0 0 0 3px #12307A,0 0 22px 4px rgba(255,208,0,.55);
+  transition:top .3s cubic-bezier(.3,.8,.3,1),left .3s cubic-bezier(.3,.8,.3,1),width .3s,height .3s;animation:rzt-trpulse 1.6s ease-in-out infinite;}
+#rzt-tour.nohole .tr-hole{display:none;}
+#rzt-tour:not(.nohole) .tr-dim{display:none;}
+@keyframes rzt-trpulse{50%{box-shadow:0 0 0 9999px rgba(8,18,56,.78),0 0 0 3px #12307A,0 0 34px 10px rgba(255,208,0,.8);}}
+#rzt-tour .tr-ptr{position:absolute;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(18,48,122,.7));animation:rzt-trbob .8s ease-in-out infinite;}
+@keyframes rzt-trbob{50%{transform:translateY(7px);}}
+#rzt-tour .tr-pop{position:absolute;width:min(344px,calc(100vw - 24px));box-sizing:border-box;padding:0 0 14px;border-radius:20px 20px 20px 5px;overflow:hidden;
+  background:var(--rzt-tr-pat) 0 0/120px 72px,linear-gradient(180deg,#FFFFFF 0%,#D6E4FF 100%);
+  border:3px solid #12307A;box-shadow:0 6px 0 #12307A,0 16px 34px rgba(8,18,56,.5);animation:rzt-trin .28s ease;}
+@keyframes rzt-trin{from{opacity:0;transform:translateY(12px) scale(.97);}}
+#rzt-tour .tr-head{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:3px solid #12307A;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#4A86F5,#1E49AE);}
+#rzt-tour .tr-ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);border:2.5px solid #7A4B00;box-shadow:0 3px 0 #7A4B00;}
+#rzt-tour .tr-step{font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#FFE680 !important;-webkit-text-fill-color:#FFE680 !important;}
+#rzt-tour .tr-title{font-size:15.5px;font-weight:800;line-height:1.25;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 1px 0 rgba(10,30,90,.55);}
+#rzt-tour .tr-body{padding:13px 15px 4px;font-size:13px;line-height:1.55;font-weight:600;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+#rzt-tour .tr-body b{color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-weight:800;}
+#rzt-tour .tr-body .tr-tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:11.5px;font-weight:800;margin:0 1px;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFC400);border:2px solid #7A4B00;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;}
+#rzt-tour .tr-dots{display:flex;gap:5px;justify-content:center;padding:8px 14px 2px;flex-wrap:wrap;}
+#rzt-tour .tr-dots i{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:#fff;border:2px solid #12307A;}
+#rzt-tour .tr-dots i.on{background:#FFD000;border-color:#7A4B00;}
+#rzt-tour .tr-dots i.done{background:#7FB0FF;}
+#rzt-tour .tr-btns{display:flex;gap:8px;padding:10px 14px 0;}
+#rzt-tour .tr-b{flex:1;padding:10px 8px;border-radius:13px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;border:2.5px solid #12307A;
+  background:var(--rzt-tr-pat) 0 0/120px 72px,linear-gradient(180deg,#FFFFFF,#D6E4FF);color:#12307A !important;-webkit-text-fill-color:#12307A !important;box-shadow:0 4px 0 #12307A;transition:transform .12s,box-shadow .12s;}
+#rzt-tour .tr-b:active{transform:translateY(3px);box-shadow:0 1px 0 #12307A;}
+#rzt-tour .tr-b.pri{flex:1.5;background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B 0%,#FFD000 50%,#FFB200 100%);
+  border-color:#7A4B00;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #7A4B00;}
+#rzt-tour .tr-b.pri:active{box-shadow:0 1px 0 #7A4B00;}
+#rzt-tour .tr-skip{display:block;margin:9px auto 0;background:none;border:none;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
+  color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;text-decoration:underline;}
+#rzt-tour .tr-b[hidden]{display:none;}
+/* tombol "Tutorial" di Pengaturan */
+.rzt-tr-replay{margin-top:4px;width:100%;padding:11px 14px;border-radius:14px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
+  border:2.5px solid #7A4B00;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B 0%,#FFD000 50%,#FFB200 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #7A4B00;}
+.rzt-tr-replay:active{transform:translateY(3px);box-shadow:0 1px 0 #7A4B00;}
+/* dialog kecil low-poly (edit S&K akun di panel admin) */
+.rzt-lpdlg{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,18,56,.7);}
+.rzt-lpdlg .bx{width:min(440px,100%);padding:16px;border-radius:20px 20px 20px 5px;background:var(--rzt-tr-pat) 0 0/120px 72px,linear-gradient(180deg,#FFFFFF,#D6E4FF);border:3px solid #12307A;box-shadow:0 6px 0 #12307A;}
+.rzt-lpdlg h4{margin:0 0 4px;font-size:15px;font-weight:800;color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+.rzt-lpdlg p{margin:0 0 9px;font-size:12px;font-weight:600;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+.rzt-lpdlg textarea{width:100%;min-height:150px;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2.5px solid #12307A;background:#fff;font-family:inherit;font-size:13px;line-height:1.5;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;resize:vertical;outline:none;}
+.rzt-lpdlg .row{display:flex;gap:8px;margin-top:11px;}
+@media (prefers-reduced-motion:reduce){#rzt-tour .tr-hole,#rzt-tour .tr-ptr,#rzt-tour .tr-pop{animation:none !important;transition:none !important;}}
+</style>
+<div id="rzt-tour" aria-live="polite" role="dialog" aria-label="Tutorial penggunaan">
+  <div class="tr-dim"></div>
+  <div class="tr-shield"></div>
+  <div class="tr-hole"></div>
+  <div class="tr-ptr" id="rztTrPtr">👆</div>
+  <div class="tr-pop rz-skip" id="rztTrPop">
+    <div class="tr-head"><div class="tr-ic" id="rztTrIc">🐼</div><div><div class="tr-step" id="rztTrStep"></div><div class="tr-title" id="rztTrTitle"></div></div></div>
+    <div class="tr-body" id="rztTrBody"></div>
+    <div class="tr-dots" id="rztTrDots"></div>
+    <div class="tr-btns"><button class="tr-b" id="rztTrBack" type="button">◀ Kembali</button><button class="tr-b pri" id="rztTrNext" type="button">Lanjut ▶</button></div>
+    <button class="tr-skip" id="rztTrSkip" type="button">Lewati tutorial</button>
+  </div>
+</div>
+<script id="rzt-tour-js">
+(function(){
+'use strict';
+var KEY='rzt_tour_v1', root=document.getElementById('rzt-tour');
+if(!root)return;
+var hole=root.querySelector('.tr-hole'), card=document.getElementById('rztTrPop'), ptr=document.getElementById('rztTrPtr');
+var $=function(id){return document.getElementById(id);};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){}return null;}
+function pg(id){try{if(!document.getElementById(id).classList.contains('active'))goPage(id);}catch(e){}}
+
+var NAV={home:['#snav-home','#nav-home'],produk:['#snav-produk','#nav-produk'],cek:['#snav-cek','#nav-cek'],faq:['#snav-faq','#nav-faq'],member:['#snav-cek-langganan','#nav-cek-langganan']};
+var STEPS=[
+ {ic:'🐼',t:'Selamat datang di Rizanta Store!',page:'page-home',
+  b:'Yuk kenalan sama web ini dulu, cuma <b>±1 menit</b>. Aku tunjukin <b>tombol apa ada di mana</b>, tab demi tab.<br>Kamu bisa <span class="tr-tag">Lewati</span> kapan saja.'},
+ {ic:'🏠',t:'Tab Beranda',page:'page-home',sel:NAV.home,
+  b:'Tombol <b>Beranda</b> = halaman utama. Di sini ada profil toko, <b>banner promo</b>, video, dan <b>testimoni</b> pelanggan.'},
+ {ic:'✨',t:'Profil & promo',page:'page-home',sel:['#rztHero'],
+  b:'Ini kartu profil toko. Scroll ke bawah buat lihat <b>banner promo</b>, <b>video</b>, dan <b>ulasan &amp; foto testimoni</b> dari pembeli lain.'},
+ {ic:'🛍️',t:'Tab Produk',page:'page-home',sel:NAV.produk,
+  b:'Tekan tombol <b>Produk</b> buat lihat semua aplikasi premium yang dijual: Netflix, Spotify, Canva, dan lainnya.'},
+ {ic:'🔎',t:'Cari produk',page:'page-produk',sel:['#sfInput','#sfWrap'],
+  b:'Ketik nama aplikasi di kolom ini, hasilnya langsung muncul. Tombol <b>✕</b> di ujung buat menghapus pencarian.'},
+ {ic:'🏷️',t:'Filter kategori',page:'page-produk',sel:['#sfCats'],
+  b:'Geser chip kategori ini buat menyaring produk. Di sebelahnya ada tombol <b>urutkan</b> (termurah / termahal / terbaru).'},
+ {ic:'📦',t:'Kartu produk',page:'page-produk',sel:['#produkContainer > *:first-child','#produkContainer'],
+  b:'<b>Ketuk kartu</b> buat buka detail: harga, fitur, <b>stok</b>, dan kolom <b>kode promo</b>.<br>Ada 2 cara order: <span class="tr-tag">⚡ Bayar Otomatis</span> lewat QRIS (akun langsung dikirim) atau <span class="tr-tag">💬 Order via WhatsApp</span>.'},
+ {ic:'🛒',t:'Keranjang',page:'page-produk',sel:['#rzt2-fab'],optional:true,
+  b:'Tombol bulat ini <b>keranjang belanja</b>. Isinya bisa kamu checkout sekaligus (maks. 5 akun per transaksi otomatis).'},
+ {ic:'🔍',t:'Tab Cek Resi',page:'page-produk',sel:NAV.cek,
+  b:'Tombol tengah ini buat <b>mengecek langganan</b> yang sudah kamu beli: sisa hari, email &amp; password akun.'},
+ {ic:'🔑',t:'Masukkan kode resi',page:'page-cek',sel:['#resiInput'],
+  b:'Tempel <b>kode resi</b> dari admin (atau dari halaman sukses bayar) di kolom ini. Lupa resi? Pakai tab <b>Member</b>, nanti aku tunjukin.'},
+ {ic:'🚀',t:'Tombol Cek',page:'page-cek',sel:['#cekBtn'],
+  b:'Tekan <span class="tr-tag">Cek</span> → muncul <b>hitung mundur masa aktif</b>, detail akun, dan tombol <b>🛠️ Klaim Garansi</b> kalau ada masalah.'},
+ {ic:'🤖',t:'Tab Tanya Bot',page:'page-cek',sel:NAV.faq,
+  b:'Bingung? Tombol <b>Tanya Bot</b> buka asisten pintar yang menjawab soal harga, garansi, refund, dan cara order.'},
+ {ic:'💬',t:'Ketik pertanyaanmu',page:'page-faq',sel:['#faqInput','#faqQuick'],
+  b:'Ketik pertanyaan di sini, atau pilih <b>pertanyaan cepat</b> di atasnya. Kalau bot belum bisa jawab, hubungi admin via WhatsApp.'},
+ {ic:'🎫',t:'Tab Member',page:'page-faq',sel:NAV.member,
+  b:'Tombol <b>Member</b> = akun pribadimu. Daftar &amp; masuk pakai <b>nomor WhatsApp + password</b>.'},
+ {ic:'👤',t:'Daftar / masuk Member',page:'page-langganan',fn:function(){try{goLanggananPage();}catch(e){pg('page-langganan');}},sel:['#langPage-form','#langPage-dashboard','#page-langganan'],
+  b:'Setelah masuk, semua <b>pesanan, akun, riwayat transaksi</b>, dan <b>pengingat masa aktif</b> tampil rapi di sini — nggak perlu hafal resi lagi.'},
+ {ic:'🎉',t:'Selesai! Siap belanja',page:'page-home',
+  b:'Itu dia semua tab-nya. Mau ulang tutorial? Buka <b>Pengaturan → 🎓 Ulangi Tutorial</b>.<br>Selamat berbelanja di <b>Rizanta Store</b> 🐼💙'}
+];
+
+var list=[],idx=0,active=false,curEl=null;
+function vis(el){if(!el)return false;var r=el.getBoundingClientRect();if(r.width<4||r.height<4)return false;var cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden';}
+function find(sels){if(!sels)return null;for(var i=0;i<sels.length;i++){var e=document.querySelector(sels[i]);if(vis(e))return e;}return null;}
+function build(){list=[];STEPS.forEach(function(s){list.push(s);});}
+function dots(){var h='';for(var i=0;i<list.length;i++)h+='<i class="'+(i===idx?'on':(i<idx?'done':''))+'"></i>';$('rztTrDots').innerHTML=h;}
+
+function place(){
+  if(!active)return;
+  var s=list[idx],el=curEl,vw=window.innerWidth,vh=window.innerHeight,m=12;
+  card.style.left=card.style.top=card.style.bottom='auto';
+  var cw=card.offsetWidth,ch=card.offsetHeight;
+  if(!el){root.classList.add('nohole');ptr.style.display='none';
+    card.style.left=Math.max(m,(vw-cw)/2)+'px';card.style.top=Math.max(m,(vh-ch)/2)+'px';return;}
+  root.classList.remove('nohole');
+  var r=el.getBoundingClientRect(),pad=6;
+  var top=r.top-pad,left=r.left-pad,w=r.width+pad*2,h=r.height+pad*2;
+  // elemen yang sangat tinggi: sorot sebatas layar
+  if(h>vh-40){top=Math.max(8,top);h=Math.min(h,vh-16);}
+  hole.style.top=top+'px';hole.style.left=left+'px';hole.style.width=w+'px';hole.style.height=h+'px';
+  var cx=r.left+r.width/2,cy=r.top+r.height/2,x,y,below=cy<vh/2;
+  if(r.right<320&&vw>760){            // menu samping (desktop)
+    x=r.right+22;y=Math.min(Math.max(m,r.top-6),vh-ch-m);
+    ptr.textContent='👈';ptr.style.left=(r.right+pad+2)+'px';ptr.style.top=(cy-15)+'px';
+  }else if(below){
+    x=Math.min(Math.max(m,cx-cw/2),vw-cw-m);y=Math.min(top+h+46,vh-ch-m);
+    ptr.textContent='👆';ptr.style.left=(cx-15)+'px';ptr.style.top=(top+h+6)+'px';
+  }else{
+    x=Math.min(Math.max(m,cx-cw/2),vw-cw-m);y=Math.max(m,top-ch-46);
+    ptr.textContent='👇';ptr.style.left=(cx-15)+'px';ptr.style.top=(top-40)+'px';
+  }
+  ptr.style.display='block';
+  card.style.left=x+'px';card.style.top=y+'px';
+}
+
+function show(){
+  var s=list[idx];
+  if(s.fn){try{s.fn();}catch(e){}}else if(s.page)pg(s.page);
+  $('rztTrIc').textContent=s.ic||'🐼';
+  $('rztTrStep').textContent='Langkah '+(idx+1)+' / '+list.length;
+  $('rztTrTitle').textContent=s.t;
+  $('rztTrBody').innerHTML=s.b;
+  $('rztTrBack').hidden=idx===0;
+  $('rztTrNext').textContent=idx===list.length-1?'Mulai belanja 🎉':(idx===0?'Mulai tutorial ▶':'Lanjut ▶');
+  $('rztTrSkip').style.display=idx===list.length-1?'none':'block';
+  dots();
+  curEl=null;ptr.style.display='none';
+  // beri waktu halaman berpindah & dirender, lalu sorot
+  setTimeout(function(){
+    if(!active)return;
+    if(s.sel){
+      curEl=find(s.sel);
+      if(!curEl&&s.optional){ if(dir>=0&&idx<list.length-1){idx++;} else if(dir<0&&idx>0){idx--;} show(); return; }
+      if(curEl){var r=curEl.getBoundingClientRect();if(r.top<70||r.bottom>window.innerHeight-90){try{curEl.scrollIntoView({block:'center',behavior:'auto'});}catch(e){}}}
+    }
+    place();
+  },s.page?260:30);
+}
+var dir=1;
+function go(n){dir=n>=idx?1:-1;idx=Math.max(0,Math.min(list.length-1,n));show();}
+function next(){ if(idx>=list.length-1){finish();return;} dir=1;idx++;show(); }
+function back(){ if(idx>0){dir=-1;idx--;show();} }
+function finish(){
+  ls(KEY,'done');active=false;root.classList.remove('on','nohole');document.body.style.overflow=window.__rztTrOv||'';
+  window.removeEventListener('resize',place);window.removeEventListener('scroll',place,true);
+  try{window.scrollTo({top:0});}catch(e){}
+}
+function start(force){
+  if(active)return;
+  build();idx=0;dir=1;active=true;
+  window.__rztTrOv=document.body.style.overflow;document.body.style.overflow='hidden';
+  var ik=$('iklanOverlay');if(ik&&!ik.classList.contains('hidden'))ik.classList.add('hidden');
+  root.classList.add('on');
+  window.addEventListener('resize',place);window.addEventListener('scroll',place,true);
+  show();
+}
+$('rztTrNext').onclick=next;$('rztTrBack').onclick=back;$('rztTrSkip').onclick=finish;
+document.addEventListener('keydown',function(e){if(!active)return;if(e.key==='Escape')finish();else if(e.key==='ArrowRight'||e.key==='Enter')next();else if(e.key==='ArrowLeft')back();});
+window.rztTourStart=function(){start(true);};
+window.rztTourReset=function(){try{localStorage.removeItem(KEY);}catch(e){}};
+
+/* tombol "Ulangi Tutorial" di halaman Pengaturan */
+(function(){
+  var sec=null;document.querySelectorAll('#page-settings .sett-section').forEach(function(s){var t=s.querySelector('.sett-section-title');if(t&&/tampilan/i.test(t.textContent))sec=s;});
+  if(!sec)return;
+  var b=document.createElement('button');b.type='button';b.className='rzt-tr-replay';b.textContent='🎓 Ulangi Tutorial';
+  b.onclick=function(){try{goPage('page-home');}catch(e){}setTimeout(window.rztTourStart,350);};
+  sec.appendChild(b);
+})();
+
+/* otomatis jalan sekali untuk pengunjung baru */
+function eligible(){
+  if(ls(KEY))return false;
+  try{
+    if(/[?&]resi=/.test(location.search))return false;                 // datang dari notifikasi/link resi
+    if(ls('rzt_pay_pending'))return false;                             // ada pembayaran berjalan
+    if(window.rztGetAdminPass&&window.rztGetAdminPass())return false;  // admin tidak perlu tutorial
+  }catch(e){}
+  return true;
+}
+var tries=0;
+function boot(){
+  if(!eligible()||active)return;
+  var ik=$('iklanOverlay');
+  var blocked=(ik&&!ik.classList.contains('hidden'))||document.querySelector('#rzaGate:not([hidden])');
+  if(blocked&&tries++<900){setTimeout(boot,800);return;}     // tunggu gate login / popup iklan ditutup dulu
+  if(blocked)return;
+  var home=$('page-home');if(!home||!home.classList.contains('active'))return;
+  start(false);
+}
+window.addEventListener('load',function(){setTimeout(boot,2600);});
+})();
+</script>
 </body>
 </html>
