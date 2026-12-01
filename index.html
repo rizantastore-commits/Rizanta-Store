@@ -7817,12 +7817,12 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
     </div>
     <div class="stat-card d2">
       <div style="font-size:20px;margin-bottom:5px;">✅</div>
-      <div class="stat-number" style="color:var(--green)!important;-webkit-text-fill-color:var(--green)!important;" id="mStatAktif">-</div>
+      <div class="stat-number" id="mStatAktif">-</div>
       <div class="stat-label">Aktif</div>
     </div>
     <div class="stat-card d3">
       <div style="font-size:20px;margin-bottom:5px;">⏳</div>
-      <div class="stat-number" style="color:var(--yellow)!important;-webkit-text-fill-color:var(--yellow)!important;" id="mStatSisa">-</div>
+      <div class="stat-number" id="mStatSisa">-</div>
       <div class="stat-label">Hari Tersisa</div>
     </div>
   </div>
@@ -8208,6 +8208,8 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <button class="admin-tab" id="tabLog" onclick="switchTab('log')">📜 Log</button>
       <button class="admin-tab" id="tabNotif" onclick="switchTab('notif')">🔔 Notif & Klaim</button>
       <button class="admin-tab" id="tabMember" onclick="switchTab('member')">👥 Member</button>
+      <button class="admin-tab" id="tabAutoorder" onclick="switchTab('autoorder')">🤖 Order Otomatis</button>
+      <button class="admin-tab" id="tabMaint" onclick="switchTab('maint')">🧰 Maintenance</button>
     </div>
     <button class="admin-tabs-arrow" id="adminTabNext" onclick="scrollAdminTabs(1)" aria-label="Geser kanan">&#8250;</button>
   </div>
@@ -8754,6 +8756,22 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <div id="memberAdminBox" class="rz-skip"></div>
     </div>
   </div><!-- /tab-member -->
+
+  <!-- Tab: Order Otomatis -->
+  <div id="tab-autoorder" class="tab-content">
+    <div class="card d1">
+      <div class="card-heading">🤖 Order Otomatis (QRIS Casaku)</div>
+      <div id="autoAdminBox" class="rz-skip"></div>
+    </div>
+  </div><!-- /tab-autoorder -->
+
+  <!-- Tab: Maintenance -->
+  <div id="tab-maint" class="tab-content">
+    <div class="card d1">
+      <div class="card-heading">🧰 Maintenance</div>
+      <div id="maintBox" class="rz-skip"></div>
+    </div>
+  </div><!-- /tab-maint -->
 
   <!-- Tab: Log Aktivitas -->
   <div id="tab-log" class="tab-content">
@@ -11203,6 +11221,8 @@ function switchTab(tab){
   if(tab==='log') renderAdminLog();
   if(tab==='notif' && window.rzt2AdminRender) rzt2AdminRender();
   if(tab==='member' && window.renderAdminMember) renderAdminMember();
+  if(tab==='autoorder' && window.renderAdminAuto) renderAdminAuto();
+  if(tab==='maint' && window.renderAdminMaint) renderAdminMaint();
 }
 
 /* ══════════════════════════════════════
@@ -12672,6 +12692,7 @@ document.addEventListener('keydown', function(e){
         <button class="prod-order-btn" id="pmOrderBtn">
           💬 Order via WhatsApp
         </button>
+        <div id="rztAutoBuy"></div>
         <div id="rztPmExtra"></div>
       </div>
     </div>
@@ -14051,7 +14072,7 @@ async function _langRenderDashboard(){
   // Order list
   const list = document.getElementById('langOrderList');
   if(!list) return;
-  if(orders.length===0){ list.innerHTML='<div class="lm-empty">Belum ada order ditemukan.</div>'; return; }
+  if(orders.length===0){ list.innerHTML='<div class="lm-empty">Belum ada order ditemukan.</div>'+(window.rzMemExtra&&window.RZ_TRX?window.rzMemExtra():''); return; }
 
   // Fallback emoji jika produk tidak ada gambar
   const appEmojiMap = {
@@ -14103,8 +14124,9 @@ async function _langRenderDashboard(){
         ${o.harga?`<div class="lm-box"><span>💰 Harga</span><b>${o.harga}</b></div>`:''}
         ${o.catatan?`<div class="lm-box"><span>📝 Catatan</span><b>${o.catatan}</b></div>`:''}
       </div>
+      ${window.rzMemCreds&&o.resiFull?window.rzMemCreds(o):''}
     </div>`;
-  }).join('');
+  }).join('') + (window.rzMemExtra&&window.RZ_TRX?window.rzMemExtra():'');
 }
 
 /* ── Render dashboard member ── */
@@ -14191,7 +14213,7 @@ async function renderMemberDashboard(){
     const expiredOverlay = o.status === 'expired'
       ? `<div class="moc-expired-overlay">⛔</div>` : '';
 
-    return `<div class="member-order-card" style="animation-delay:${i*0.07}s;">
+    return `<div class="member-order-card rz-skip" style="animation-delay:${i*0.07}s;">
       ${expiredOverlay}
       <div class="moc-head">
         <div class="moc-icon" style="overflow:hidden;padding:0;">${iconHtml}</div>
@@ -17474,6 +17496,7 @@ function cartHtml(msg){
   '<div id="rzt2-vmsg">'+(msg||'')+'</div>'+
   '<div class="rzt2-sum"><div><span>Subtotal</span><span>'+rp(c.sub)+'</span></div>'+(c.disc?'<div style="color:#15803d;"><span>Diskon ('+esc(cartPromo.kode)+')</span><span>− '+rp(c.disc)+'</span></div>':'')+'<div class="t"><span>Total</span><span>'+rp(c.total)+'</span></div></div>'+
   '<label class="rzt2-lbl">Nama kamu</label><input class="rzt2-in" id="rzt2-cname" placeholder="Nama (opsional)" value="'+esc(nm)+'">'+
+  (window.rztAutoCartBtn?window.rztAutoCartBtn(cart,cartPromo):'')+
   '<button class="rzt2-btn rzt2-wa" onclick="rzt2Checkout()">💬 Checkout via WhatsApp</button>'+
   '<div style="text-align:center;"><button class="rzt2-link" onclick="rzt2CartClear()">Kosongkan keranjang</button></div>';
 }
@@ -17486,6 +17509,7 @@ window.rzt2Qty=function(ix,d){
   if(q<=0)cart.splice(ix,1);else it.qty=q;
   cartPromo=null;saveCart();renderCart();
 };
+window.rztCartReset=function(){cart=[];cartPromo=null;saveCart();};
 window.rzt2CartClear=function(){if(!confirm('Kosongkan keranjang?'))return;cart=[];cartPromo=null;saveCart();window.rzt2Close('cart');};
 window.rzt2Voucher=async function(){
   var kode=(($('rzt2-vc')||{}).value||'').trim().toUpperCase();
@@ -18392,8 +18416,9 @@ function mapOrder(o){
   if(selesai){var e=new Date(selesai+'T23:59:59');if(!isNaN(e)){sisa=Math.ceil((e-new Date())/86400000);status=sisa<0?'expired':sisa<=7?'warn':'aktif';}}
   if(mulai&&selesai){var m=new Date(mulai),s=new Date(selesai);if(!isNaN(m)&&!isNaN(s))total=Math.ceil((s-m)/86400000);}
   if(o.refund)status='expired';
-  return {app:E(o.app||'Langganan'),resi:E(o.resi||'-'),mulai:E(mulai),selesai:E(selesai),
-    catatan:E(o.catatan||'')+(o.refund?' (Refund)':''),harga:'',sisaHari:sisa,totalHari:total,status:status};
+  return {app:E(o.app||'Langganan'),resi:E(o.resi||'-'),resiFull:E(o.resi||'-'),mulai:E(mulai),selesai:E(selesai),
+    catatan:E(o.catatan||'')+(o.refund?' (Refund)':''),harga:o.harga?'Rp '+Number(o.harga).toLocaleString('id-ID'):'',sisaHari:sisa,totalHari:total,status:status,
+    email:E(o.email||''),password:E(o.password||''),terkunci:!!o.terkunci};
 }
 function paintProfile(){
   var dash=$('langPage-dashboard');if(!dash||!prof)return;
@@ -18415,6 +18440,7 @@ function loadMe(){
     if(!r||!r.member)throw new Error('bad');
     prof={nama:r.member.nama,hp:r.member.hp,admin:!!r.member.admin};lsSet(PROF,JSON.stringify(prof));applyAdminUi();
     var orders=(r.orders||[]).map(mapOrder);
+    window.RZ_TRX=r.transaksi||[];window.RZ_LOCK=r.terkunci||0;
     LANG_SESSION={nama:prof.nama,hp:prof.hp,orders:orders};
     try{MEMBER_SESSION={nama:prof.nama,hp:prof.hp,orders:orders};}catch(e){}
     paintProfile();_langShowDashboard();
@@ -18422,6 +18448,7 @@ function loadMe(){
     if(list)list.innerHTML='<div class="lm-empty">Gagal memuat data. Tarik ke bawah / buka lagi untuk mencoba ulang.</div>';
   });
 }
+window.rzReloadMe=function(){loadMe();};
 function renderMemberPage(){
   var f=$('langPage-form'),d=$('langPage-dashboard');if(!f||!d)return;
   if(logged()){
@@ -19041,5 +19068,1168 @@ window.applyAdminUi=applyAdminUi;
 })();
 </script>
 
+<!-- ═══════════ ORDER OTOMATIS (QRIS Casaku) ═══════════ -->
+<style id="rzt-auto-css">
+.az-btn{width:100%;margin-top:10px;padding:14px;border:0;border-radius:16px;font-weight:800;font-size:14px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#2F6BEA,#4A7BE0);box-shadow:0 4px 18px rgba(47,107,234,.35);font-family:inherit;}
+.az-hint{text-align:center;font-size:11.5px;color:var(--muted,#6b7a99);margin-top:6px;}
+.az-qr{display:flex;justify-content:center;margin:12px 0 6px;}
+.az-qr canvas,.az-qr img{width:240px;max-width:100%;height:auto;border-radius:14px;background:#fff;padding:8px;box-shadow:0 2px 14px rgba(0,0,0,.12);}
+.az-total{text-align:center;font-size:26px;font-weight:800;letter-spacing:.3px;margin:6px 0 2px;}
+.az-cd{text-align:center;font-size:13px;color:var(--muted,#6b7a99);}
+.az-acc{border:1px solid var(--rzt2-line,rgba(47,107,234,.25));border-radius:14px;padding:12px;margin-top:10px;font-size:13px;}
+.az-acc b{font-size:14px;}
+.az-kv{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;word-break:break-all;}
+.az-kv span:first-child{color:var(--muted,#6b7a99);font-size:12px;min-width:64px;}
+.az-cp{border:1px solid var(--rzt2-line,rgba(47,107,234,.3));background:transparent;color:#2F6BEA;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;}
+</style>
+
+<div class="rzt2-bg" id="rzt2-autopay" onclick="if(event.target===this)rztAutoClose()">
+  <div class="rzt2-sheet rz-skip" style="max-height:92vh;overflow:auto;">
+    <button class="rzt2-x" onclick="rztAutoClose()">✕</button>
+    <div id="az-body"></div>
+  </div>
+</div>
+
+<style id="rzt-auto-admin-lowpoly">
+/* ═══ TAB ORDER OTOMATIS (panel admin) — low-poly rapi, seragam dengan tab Member ═══ */
+html body #tab-autoorder .card-heading:not(#gb){
+  display:inline-block;padding:7px 16px;margin-bottom:14px;border-radius:12px 12px 12px 3px;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;
+  text-shadow:0 1px 0 rgba(10,30,90,.4);}
+html body #tab-autoorder #autoAdminBox{--n:#12307A;--ink:#0F1B3D;--mute:#4B628F;font-family:'Plus Jakarta Sans',sans-serif;}
+html body #tab-autoorder #autoAdminBox *{box-sizing:border-box;}
+
+/* kotak keterangan */
+html body #tab-autoorder .aza-intro{margin:0 0 16px;padding:12px 14px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.6;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+html body #tab-autoorder .aza-intro b{color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+
+/* kartu ringkasan */
+html body #tab-autoorder .aza-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:6px;}
+html body #tab-autoorder .aza-stat{--g:linear-gradient(165deg,#5B93FF,#1E49AE);--b:#12307A;position:relative;padding:12px 6px 10px;border-radius:16px;text-align:center;
+  background:var(--lp-neu) 0 0/180px 108px,var(--g) !important;border:2.5px solid var(--b);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--b);}
+html body #tab-autoorder .aza-stat.g{--g:linear-gradient(165deg,#34D17A,#15803D);--b:#0B4F25;}
+html body #tab-autoorder .aza-stat.y{--g:linear-gradient(165deg,#FFE53B,#FFB200);--b:#7A4B00;}
+html body #tab-autoorder .aza-stat.p{--g:linear-gradient(165deg,#A78BFA,#5B21B6);--b:#34106E;}
+html body #tab-autoorder .aza-stat :is(.i,.n,.l){display:block;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.28);}
+html body #tab-autoorder .aza-stat.y :is(.i,.n,.l){color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:0 1px 0 rgba(255,255,255,.5);}
+html body #tab-autoorder .aza-stat .i{font-size:18px;line-height:1.2;}
+html body #tab-autoorder .aza-stat .n{font-size:22px;font-weight:800;line-height:1.2;}
+html body #tab-autoorder .aza-stat .l{font-size:10.5px;font-weight:800;opacity:.95;margin-top:1px;}
+
+/* judul bagian: pita kuning low-poly */
+html body #tab-autoorder .aza-sec{margin:24px 0 12px;}
+html body #tab-autoorder .aza-ribbon{display:inline-block;padding:6px 14px;border-radius:10px 10px 10px 3px;font-size:13px;font-weight:800;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;border:2.5px solid #7A4B00;box-shadow:0 3px 0 #7A4B00;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:0 1px 0 rgba(255,255,255,.45);}
+html body #tab-autoorder .aza-secsub{margin-top:9px;font-size:12px;font-weight:600;line-height:1.55;color:#EAF1FF !important;-webkit-text-fill-color:#EAF1FF !important;text-shadow:0 1px 0 rgba(10,30,90,.45);}
+
+/* panel */
+html body #tab-autoorder .aza-panel{padding:14px;border-radius:18px;margin-bottom:12px;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;}
+html body #tab-autoorder .aza-panel.aza-bad{background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFF5F5,#FEE2E2) !important;border-color:#7F1D1D;box-shadow:0 4px 0 #7F1D1D;}
+html body #tab-autoorder .aza-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+html body #tab-autoorder .aza-meta{font-size:11.5px;font-weight:700;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;margin-top:3px;word-break:break-word;}
+html body #tab-autoorder .aza-errtxt{margin-top:8px;font-size:12.5px;font-weight:700;line-height:1.5;color:#7F1D1D !important;-webkit-text-fill-color:#7F1D1D !important;}
+html body #tab-autoorder .aza-lbl{font-size:11px;font-weight:800;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.4px;}
+html body #tab-autoorder .aza-note{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;line-height:1.5;color:#12307A !important;-webkit-text-fill-color:#12307A !important;background:#fff;border:2px dashed rgba(18,48,122,.45);}
+
+/* tile status integrasi */
+html body #tab-autoorder .aza-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px;}
+html body #tab-autoorder .aza-tile{padding:9px 11px;border-radius:13px;background:#fff;border:2px solid rgba(18,48,122,.55);min-width:0;}
+html body #tab-autoorder .aza-tile .tl{display:block;font-size:10.5px;font-weight:800;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+html body #tab-autoorder .aza-tile b{display:block;margin-top:2px;font-size:13px;font-weight:800;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;word-break:break-word;}
+html body #tab-autoorder .aza-tile.ok{background:#DDF8E8;border-color:#0B4F25;}
+html body #tab-autoorder .aza-tile.ok b{color:#0B4F25 !important;-webkit-text-fill-color:#0B4F25 !important;}
+html body #tab-autoorder .aza-tile.bad{background:#FEE2E2;border-color:#7F1D1D;}
+html body #tab-autoorder .aza-tile.bad b{color:#7F1D1D !important;-webkit-text-fill-color:#7F1D1D !important;}
+html body #tab-autoorder .aza-tile.warn{background:#FFF1BF;border-color:#7A4B00;}
+html body #tab-autoorder .aza-tile.warn b{color:#6B4200 !important;-webkit-text-fill-color:#6B4200 !important;}
+
+/* URL webhook */
+html body #tab-autoorder .aza-hook{display:flex;align-items:stretch;gap:8px;}
+html body #tab-autoorder .aza-code{flex:1;min-width:0;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid #12307A;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;font-weight:600;line-height:1.45;word-break:break-all;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+
+/* tombol */
+html body #tab-autoorder .aza-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+html body #tab-autoorder .aza-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:12px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(180deg,#5B93FF,#2456C9) !important;color:#fff !important;-webkit-text-fill-color:#fff !important;
+  border:2.5px solid #12307A !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 #12307A !important;text-shadow:0 1px 0 rgba(10,30,90,.45);
+  transition:transform .12s,box-shadow .12s,filter .15s;width:auto;margin:0;}
+html body #tab-autoorder .aza-btn.aza-btn-y{background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;border-color:#7A4B00 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 #7A4B00 !important;text-shadow:0 1px 0 rgba(255,255,255,.45);}
+html body #tab-autoorder .aza-btn.aza-btn-g{background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;box-shadow:0 3px 0 #12307A !important;text-shadow:none;}
+html body #tab-autoorder .aza-btn.aza-btn-ok{background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D) !important;border-color:#0B4F25 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 #0B4F25 !important;}
+html body #tab-autoorder .aza-btn.aza-btn-r{background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#F87171,#B91C1C) !important;border-color:#7F1D1D !important;box-shadow:0 3px 0 #7F1D1D !important;}
+html body #tab-autoorder .aza-btn.aza-sm{padding:7px 12px;font-size:11.5px;}
+html body #tab-autoorder .aza-btn:hover{filter:brightness(1.06);transform:translateY(-1px);}
+html body #tab-autoorder .aza-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #12307A !important;}
+html body #tab-autoorder .aza-btn:disabled{opacity:.55;}
+html body #tab-autoorder .aza-mini{padding:3px 10px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:800;background:#fff !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;border:1.5px solid #12307A !important;}
+html body #tab-autoorder .aza-mini:hover{background:#FFE680 !important;}
+html body #tab-autoorder .aza-mini.r{color:#7F1D1D !important;-webkit-text-fill-color:#7F1D1D !important;border-color:#7F1D1D !important;}
+
+/* input */
+html body #tab-autoorder :is(.aza-in,.aza-ta){background:#fff !important;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;border:2.5px solid #12307A !important;border-radius:12px !important;font-family:inherit;font-weight:700;
+  box-shadow:inset 0 2px 0 rgba(18,48,122,.08),0 3px 0 #12307A !important;outline:none;margin:0;}
+html body #tab-autoorder .aza-in{height:38px;padding:0 10px !important;font-size:13px;}
+html body #tab-autoorder .aza-in.num{width:74px;text-align:center;}
+html body #tab-autoorder .aza-in.full{width:100%;height:42px;}
+html body #tab-autoorder .aza-ta{display:block;width:100%;min-height:96px;padding:10px !important;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;font-weight:600;resize:vertical;}
+html body #tab-autoorder :is(.aza-in,.aza-ta):focus{border-color:#FFB200 !important;box-shadow:0 0 0 4px rgba(255,200,40,.35),0 3px 0 #12307A !important;}
+html body #tab-autoorder :is(.aza-in,.aza-ta)::placeholder{color:#7A8AAE !important;-webkit-text-fill-color:#7A8AAE !important;font-weight:500;opacity:1;}
+
+/* kartu produk */
+html body #tab-autoorder .aza-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;align-items:start;}
+html body #tab-autoorder .aza-prod{padding:14px;border-radius:18px;color:#0F1B3D !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;transition:transform .15s,box-shadow .15s;}
+html body #tab-autoorder .aza-prod.on{border-color:#0B4F25;box-shadow:0 4px 0 #0B4F25;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E3F8EC) !important;}
+html body #tab-autoorder .aza-prod:hover{transform:translateY(-2px);}
+html body #tab-autoorder .aza-prod-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+html body #tab-autoorder .aza-name{font-size:14px;font-weight:800;line-height:1.35;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;word-break:break-word;}
+html body #tab-autoorder .aza-price{margin-top:2px;font-size:12.5px;font-weight:800;color:#2456C9 !important;-webkit-text-fill-color:#2456C9 !important;}
+html body #tab-autoorder .aza-pills{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0;}
+html body #tab-autoorder .aza-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+html body #tab-autoorder .aza-dur{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#12307A !important;-webkit-text-fill-color:#12307A !important;margin:0;}
+html body #tab-autoorder .aza-stock{margin-top:12px;padding-top:12px;border-top:2px dashed rgba(18,48,122,.3);}
+html body #tab-autoorder .aza-stock .aza-btn{margin-top:8px;}
+
+/* saklar Otomatis */
+html body #tab-autoorder .aza-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex-shrink:0;margin:0;}
+html body #tab-autoorder .aza-sw input{position:absolute;opacity:0;width:0;height:0;}
+html body #tab-autoorder .aza-sw-t{position:relative;width:46px;height:26px;border-radius:99px;background:#C5D2EE;border:2.5px solid #12307A;box-shadow:0 2px 0 #12307A;transition:background .15s;}
+html body #tab-autoorder .aza-sw-t::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;border:2px solid #12307A;transition:transform .15s;}
+html body #tab-autoorder .aza-sw input:checked + .aza-sw-t{background:linear-gradient(180deg,#34D17A,#15803D);}
+html body #tab-autoorder .aza-sw input:checked + .aza-sw-t::after{transform:translateX(20px);}
+html body #tab-autoorder .aza-sw input:focus-visible + .aza-sw-t{outline:3px solid rgba(255,200,40,.7);}
+html body #tab-autoorder .aza-sw-l{font-size:10px;font-weight:800;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+
+/* pil & badge */
+html body #tab-autoorder .aza-pill,html body #tab-autoorder .aza-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;line-height:1.3;border:1.5px solid #12307A;background:#DCE8FF;color:#12307A !important;-webkit-text-fill-color:#12307A !important;white-space:nowrap;}
+html body #tab-autoorder :is(.aza-pill,.aza-badge).g{background:#DDF8E8;border-color:#0B4F25;color:#0B4F25 !important;-webkit-text-fill-color:#0B4F25 !important;}
+html body #tab-autoorder :is(.aza-pill,.aza-badge).y{background:#FFF1BF;border-color:#7A4B00;color:#6B4200 !important;-webkit-text-fill-color:#6B4200 !important;}
+html body #tab-autoorder :is(.aza-pill,.aza-badge).r{background:#FEE2E2;border-color:#7F1D1D;color:#7F1D1D !important;-webkit-text-fill-color:#7F1D1D !important;}
+html body #tab-autoorder :is(.aza-pill,.aza-badge).b{background:#DCE8FF;border-color:#12307A;color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+
+/* filter daftar akun */
+html body #tab-autoorder .aza-bar{display:flex;flex-direction:column;gap:10px;padding:12px;margin-bottom:12px;border-radius:18px;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#F4F8FF,#DCE8FF) !important;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;}
+html body #tab-autoorder .aza-chips{display:flex;flex-wrap:wrap;gap:7px;}
+html body #tab-autoorder .aza-chip{padding:6px 12px;border-radius:99px;font-family:inherit;font-weight:800;font-size:11.5px;cursor:pointer;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;color:#12307A !important;-webkit-text-fill-color:#12307A !important;border:2px solid #12307A !important;box-shadow:0 3px 0 #12307A !important;margin:0;}
+html body #tab-autoorder .aza-chip.on{background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;border-color:#7A4B00 !important;box-shadow:0 3px 0 #7A4B00 !important;}
+html body #tab-autoorder .aza-chip:active{transform:translateY(2px);box-shadow:0 1px 0 #12307A !important;}
+html body #tab-autoorder .aza-chip b{margin-left:3px;padding:0 6px;border-radius:99px;background:rgba(18,48,122,.14);}
+
+/* baris akun & transaksi */
+html body #tab-autoorder .aza-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start;}
+html body #tab-autoorder :is(.aza-acc,.aza-tx){padding:12px;border-radius:16px;color:#0F1B3D !important;background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;min-width:0;}
+html body #tab-autoorder .aza-acc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+html body #tab-autoorder .aza-acc-main{min-width:0;flex:1;}
+html body #tab-autoorder .aza-acc-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0;}
+html body #tab-autoorder .aza-cred{display:flex;flex-direction:column;gap:5px;margin-top:7px;}
+html body #tab-autoorder .aza-cred code{display:block;padding:4px 8px;border-radius:8px;background:#EEF3FF;border:1.5px solid rgba(18,48,122,.4);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;font-weight:600;word-break:break-all;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+html body #tab-autoorder .aza-tx .aza-acts{margin-top:10px;padding-top:10px;border-top:2px dashed rgba(18,48,122,.3);}
+html body #tab-autoorder .aza-tx .aza-name{font-size:13.5px;}
+html body #tab-autoorder .aza-empty{padding:24px 12px;border-radius:16px;text-align:center;font-weight:700;font-size:12.5px;color:#12307A !important;-webkit-text-fill-color:#12307A !important;background:rgba(255,255,255,.78);border:2.5px dashed rgba(18,48,122,.45);}
+html body #tab-autoorder .aza-more{margin-top:10px;text-align:center;font-size:11.5px;font-weight:700;color:#EAF1FF !important;-webkit-text-fill-color:#EAF1FF !important;}
+html body #tab-autoorder .aza-loading{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;margin-bottom:12px;border-radius:14px;font-size:12.5px;font-weight:800;color:#12307A !important;-webkit-text-fill-color:#12307A !important;background:#fff;border:2px dashed rgba(18,48,122,.45);}
+
+/* hasil tes */
+html body #tab-autoorder .aza-steps{display:flex;flex-direction:column;gap:7px;margin-top:12px;}
+html body #tab-autoorder .aza-step{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:12px;background:#fff;border:2px solid rgba(18,48,122,.5);font-size:12.5px;line-height:1.45;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+html body #tab-autoorder .aza-step.ok{background:#DDF8E8;border-color:#0B4F25;}
+html body #tab-autoorder .aza-step.bad{background:#FEE2E2;border-color:#7F1D1D;}
+html body #tab-autoorder .aza-step .ic{flex-shrink:0;font-size:15px;line-height:1.2;}
+html body #tab-autoorder .aza-step b{font-weight:800;color:inherit !important;-webkit-text-fill-color:inherit !important;}
+html body #tab-autoorder .aza-step .dt{display:block;font-weight:600;word-break:break-word;}
+html body #tab-autoorder .aza-det{margin-top:10px;}
+html body #tab-autoorder .aza-det summary{cursor:pointer;font-size:12px;font-weight:800;color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+html body #tab-autoorder .aza-raw{margin-top:8px;}
+html body #tab-autoorder .aza-raw b{display:block;font-size:11px;font-weight:800;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;margin-bottom:3px;}
+html body #tab-autoorder .aza-raw code{display:block;padding:8px 10px;border-radius:10px;background:#0F1B3D;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#D6E4FF !important;-webkit-text-fill-color:#D6E4FF !important;}
+@media(max-width:480px){
+  html body #tab-autoorder .aza-grid,html body #tab-autoorder .aza-list{grid-template-columns:1fr;}
+  html body #tab-autoorder .aza-hook{flex-direction:column;}
+  html body #tab-autoorder .aza-hook .aza-btn{width:100%;}
+  html body #tab-autoorder .aza-acts .aza-btn{flex:1 1 auto;}
+}
+</style>
+
+<script id="rzt-auto-js">
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var rp=function(n){return 'Rp '+(Number(n)||0).toLocaleString('id-ID');};
+var PEND='rzt_pay_pending';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function post(b){return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json();});}
+function get(p){return fetch(CFG.scriptUrl+'?'+new URLSearchParams(p).toString()).then(function(r){return r.json();});}
+function sess(){try{return (typeof MEMBER_SESSION!=='undefined')?MEMBER_SESSION:null;}catch(e){return null;}}
+function copy(t){try{navigator.clipboard.writeText(t);if(window.showToast)showToast('✅ Tersalin');}catch(e){prompt('Salin:',t);}}
+window.rztAutoCopy=function(i){copy(window.__azCopy[i]);};
+window.__azCopy=[];
+function cp(text){window.__azCopy.push(text);return '<button class="az-cp" onclick="rztAutoCopy('+(window.__azCopy.length-1)+')">Salin</button>';}
+
+/* ── daftar produk yang pakai order otomatis ── */
+var autoCfg=null;
+var cfgAt=0;
+function loadCfg(force){
+  if(autoCfg&&!force&&Date.now()-cfgAt<20000)return Promise.resolve(autoCfg);
+  return get({sheet:'autoproduk',_:Date.now()}).then(function(l){var c={};(Array.isArray(l)?l:[]).forEach(function(x){c[String(x.produk_id).trim()]=1;});autoCfg=c;cfgAt=Date.now();return c;}).catch(function(){return autoCfg||{};});
+}
+loadCfg();
+
+/* ── tombol di detail produk ── */
+function pmRender(){
+  var box=$('rztAutoBuy');if(!box)return;box.innerHTML='';
+  var p=(typeof _pmCurrentProd!=='undefined')?_pmCurrentProd:null;if(!p)return;
+  loadCfg(true).then(function(c){
+    if(p!==_pmCurrentProd||!c[String(p.id).trim()])return;
+    var st=parseInt(p.stok);if(!isNaN(st)&&st<=0)return;
+    box.innerHTML='<button class="az-btn" onclick="rztAutoBuyNow()"><span class="az-bolt">⚡</span><span class="az-t">Bayar Otomatis</span><span class="az-tag">QRIS</span></button><div class="az-hint">✨ Akun langsung dikirim otomatis setelah bayar</div>';
+  });
+}
+var _o=window.openProdModal;
+if(typeof _o==='function'){window.openProdModal=function(){var r=_o.apply(this,arguments);Promise.resolve(r).then(pmRender);return r;};}
+window.rztAutoBuyNow=function(){
+  var p=_pmCurrentProd;if(!p)return;
+  var promo=(typeof _appliedPromo!=='undefined'&&_appliedPromo)?_appliedPromo.kode:'';
+  closeProdModal();
+  openPay([{id:p.id,name:p.name,price:p.price,qty:1}],promo,false);
+};
+/* ── tombol di keranjang (dipanggil dari cartHtml) ── */
+window.rztAutoCartBtn=function(cart,promo){
+  if(!autoCfg||!cart||!cart.length)return '';
+  loadCfg();
+  for(var i=0;i<cart.length;i++)if(!autoCfg[String(cart[i].id).trim()])return '';
+  var n=0;cart.forEach(function(c){n+=c.qty;});if(n>5)return '<div class="rzt2-note">Order otomatis maksimal 5 akun per transaksi.</div>';
+  window.__azCart={items:cart.map(function(c){return {id:c.id,name:c.name,price:c.priceStr||rp(c.price),qty:c.qty};}),promo:promo?promo.kode:''};
+  return '<button class="rzt2-btn az-btn az-cart" onclick="rztAutoFromCart()"><span class="az-bolt">⚡</span><span class="az-t">Bayar Otomatis</span><span class="az-tag">QRIS</span></button>';
+};
+window.rztAutoFromCart=function(){var c=window.__azCart;if(!c)return;if(window.rzt2Close)rzt2Close('cart');openPay(c.items,c.promo,true);};
+
+/* ── modal ── */
+function openM(){var e=$('rzt2-autopay');if(e){e.classList.add('open');document.body.style.overflow='hidden';}}
+window.rztAutoClose=function(){var e=$('rzt2-autopay');if(e)e.classList.remove('open');document.body.style.overflow='';stopPoll();};
+var cur=null,timer=null,cdTimer=null,fromCart=false;
+function stopPoll(){if(timer){clearInterval(timer);timer=null;}if(cdTimer){clearInterval(cdTimer);cdTimer=null;}}
+
+function openPay(items,promo,isCart){
+  fromCart=!!isCart;var s=sess()||{};
+  var est=0;items.forEach(function(i){est+=(parseInt(String(i.price).replace(/[^0-9]/g,''))||0)*i.qty;});
+  var rows=items.map(function(i){return '<div><span>'+esc(i.name)+' ×'+i.qty+'</span><span>'+esc(i.price)+'</span></div>';}).join('');
+  $('az-body').innerHTML='<h3>⚡ Bayar Otomatis</h3><div class="rzt2-sub">Bayar pakai QRIS, akun langsung dikirim setelah pembayaran terkonfirmasi.</div>'+
+   '<div class="rzt2-sum">'+rows+(promo?'<div><span>🎟️ Kode promo</span><span>'+esc(promo)+'</span></div>':'')+'<div class="t"><span>Estimasi</span><span>'+rp(est)+'</span></div></div>'+
+   '<div class="rzt2-note">Total final (setelah promo + kode unik) tampil di langkah berikutnya.</div>'+
+   '<label class="rzt2-lbl">Nama</label><input class="rzt2-in" id="az-nama" placeholder="Nama kamu" value="'+esc(s.nama||ls('rzt_cart_name')||'')+'">'+
+   '<label class="rzt2-lbl">Nomor WhatsApp</label><input class="rzt2-in" id="az-hp" inputmode="tel" placeholder="08123456789" value="'+esc(s.hp||'')+'">'+
+   '<div class="rzt2-sub" style="margin-top:6px;">Dipakai untuk riwayat pesanan &amp; notifikasi. Login member dengan nomor yang sama untuk melihat pesananmu.</div>'+
+   '<div id="az-err"></div><button class="rzt2-btn" id="az-go">Lanjut ke QRIS</button>';
+  $('az-go').onclick=function(){
+    var nama=$('az-nama').value.trim(),hp=$('az-hp').value.trim();
+    if(nama.length<2){$('az-err').innerHTML='<div class="rzt2-err">Isi nama dulu.</div>';return;}
+    if(!/^(\+?62|0)8\d{7,13}$/.test(hp.replace(/[\s\-]/g,''))){$('az-err').innerHTML='<div class="rzt2-err">Nomor WhatsApp tidak valid.</div>';return;}
+    ls('rzt_cart_name',nama);
+    var b=$('az-go');b.disabled=true;b.textContent='⏳ Membuat QRIS…';
+    post({sheet:'pay',action:'create',items:items.map(function(i){return {id:i.id,qty:i.qty};}),promo:promo||'',nama:nama,hp:hp,token:(function(){try{return localStorage.getItem('rza_token')||'';}catch(e){return '';}})()}).then(function(r){
+      if(!r||r.status!=='ok'){b.disabled=false;b.textContent='Lanjut ke QRIS';$('az-err').innerHTML='<div class="rzt2-err">'+esc((r&&r.message)||'Gagal. Coba lagi atau order via WhatsApp.')+'</div>';return;}
+      cur={payId:r.payId,total:r.total,qr:r.qr,qrImg:r.qrImg,expiresAt:r.expiresAt,fromCart:fromCart};
+      ls(PEND,JSON.stringify(cur));showQr();
+    }).catch(function(){b.disabled=false;b.textContent='Lanjut ke QRIS';$('az-err').innerHTML='<div class="rzt2-err">Koneksi bermasalah. Coba lagi.</div>';});
+  };
+  openM();
+}
+
+function showQr(){
+  stopPoll();
+  $('az-body').innerHTML='<h3>Scan &amp; Bayar</h3><div class="rzt2-sub">Buka e-wallet / m-banking, scan QRIS. Bayar <b>tepat sesuai nominal</b> di bawah (sudah termasuk kode unik).</div>'+
+   '<div class="az-total">'+rp(cur.total)+'</div><div class="az-cd" id="az-cd"></div>'+
+   '<div class="az-qr" id="az-qr"></div>'+
+   '<div id="az-st" class="rzt2-note" style="text-align:center;">⏳ Menunggu pembayaran… halaman ini otomatis berubah saat lunas.</div>'+
+   '<button class="rzt2-btn rzt2-ghost" onclick="rztAutoSaveQr()">💾 Simpan gambar QR</button>'+
+   '<button class="rzt2-btn rzt2-ghost" onclick="rztAutoCheck()">🔄 Saya sudah bayar — cek status</button>';
+  var box=$('az-qr');
+  if(cur.qr&&String(cur.qr).indexOf('img:')!==0){
+    try{var q=qrcode(0,'M');q.addData(cur.qr);q.make();var n=q.getModuleCount(),qt=3,tot=n+qt*2,cell=Math.max(3,Math.floor(480/tot)),px=cell*tot;
+      var cv=document.createElement('canvas');cv.width=cv.height=px;var c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,px,px);c.fillStyle='#000';
+      for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))c.fillRect((k+qt)*cell,(r+qt)*cell,cell,cell);box.appendChild(cv);}catch(e){box.innerHTML='<div class="rzt2-err">QR gagal dibuat. Hubungi admin.</div>';}
+  }else if(cur.qrImg){var im=document.createElement('img');im.src=cur.qrImg;box.appendChild(im);}
+  openM();
+  tickCd();cdTimer=setInterval(tickCd,1000);
+  timer=setInterval(function(){check(false);},4000);
+}
+function tickCd(){var e=$('az-cd');if(!e||!cur)return;var s=Math.max(0,Math.round((cur.expiresAt-Date.now())/1000));e.textContent='Berlaku '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)e.textContent='Waktu habis';}
+window.rztAutoSaveQr=function(){
+  var cv=document.querySelector('#az-qr canvas');if(!cv){if(window.showToast)showToast('Tekan lama gambar QR untuk menyimpan');return;}
+  var a=document.createElement('a');a.download='QRIS-Rizanta-'+cur.total+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+};
+window.rztAutoCheck=function(){check(true);};
+var busy=false;
+function check(manual){
+  if(!cur||busy)return;busy=true;
+  get({sheet:'pay',action:'status',id:cur.payId}).then(function(r){
+    busy=false;if(!r||r.status!=='ok'){if(manual&&window.showToast)showToast((r&&r.message)||'Gagal cek status');return;}
+    if(r.state==='selesai')return done(r);
+    if(r.state==='expired'||r.state==='dibatalkan'){stopPoll();ls(PEND,null);$('az-body').innerHTML='<h3>⌛ Pembayaran kedaluwarsa</h3><div class="rzt2-sub">QRIS sudah tidak berlaku dan stok dilepas. Kalau kamu sudah terlanjur membayar, hubungi admin lewat WhatsApp dengan bukti bayar.</div><button class="rzt2-btn" onclick="rztAutoClose()">Tutup</button><button class="rzt2-btn rzt2-wa" onclick="window.open(\'https://wa.me/6289529101513?text=\'+encodeURIComponent(\'Halo admin, pembayaran saya '+esc(cur.payId)+' kedaluwarsa, tapi saya sudah bayar.\'),\'_blank\')">💬 Hubungi Admin</button>';return;}
+    if(manual&&window.showToast)showToast('Belum terdeteksi, tunggu sebentar lagi…');
+  }).catch(function(){busy=false;});
+}
+function done(r){
+  stopPoll();try{clearProdCache();}catch(e){}
+  if(cur&&cur.fromCart&&window.rztCartReset)try{rztCartReset();}catch(e){}
+  window.__azCopy=[];
+  var cards=(r.orders||[]).map(function(o){
+    return '<div class="az-acc"><b>'+esc(o.app)+'</b>'+
+     '<div class="az-kv"><span>Resi</span><span>'+esc(o.resi)+'</span>'+cp(o.resi)+'</div>'+
+     '<div class="az-kv"><span>Email</span><span>'+esc(o.email)+'</span>'+cp(o.email)+'</div>'+
+     '<div class="az-kv"><span>Password</span><span>'+esc(o.password)+'</span>'+cp(o.password)+'</div>'+
+     (o.catatan?'<div class="az-kv"><span>Catatan</span><span>'+esc(String(o.catatan).replace(/\s*\|?\s*Auto-order PAY\w+/,''))+'</span></div>':'')+
+     '<div class="az-kv"><span>Aktif</span><span>'+esc(o.mulai)+' → '+esc(o.selesai)+'</span></div></div>';
+  }).join('');
+  $('az-body').innerHTML='<h3>✅ Pembayaran berhasil!</h3><div class="rzt2-sub">Ini akun langgananmu. <b>Screenshot / salin sekarang.</b> Kamu juga bisa membukanya lagi lewat menu Cek Resi memakai kode resi.</div>'+cards+
+   '<button class="rzt2-btn" onclick="rztAutoFinish()">Selesai</button>';
+}
+window.rztAutoFinish=function(){ls(PEND,null);rztAutoClose();try{goPage('page-cek');}catch(e){}};
+
+/* ── lanjutkan kalau halaman dimuat ulang saat masih ada pembayaran berjalan ── */
+setTimeout(function(){
+  var p;try{p=JSON.parse(ls(PEND)||'null');}catch(e){p=null;}
+  if(!p||!p.payId)return;
+  if(Date.now()>p.expiresAt+20*60000){ls(PEND,null);return;}
+  cur=p;get({sheet:'pay',action:'status',id:p.payId}).then(function(r){
+    if(!r||r.status!=='ok'){return;}
+    if(r.state==='selesai'){openM();done(r);}
+    else if(r.state==='pending'&&Date.now()<p.expiresAt){showQr();}
+    else ls(PEND,null);
+  }).catch(function(){});
+},1800);
+
+/* ═════════ ADMIN: tab 🤖 Order Otomatis ═════════ */
+var ov=null,fil={p:'',s:'tersedia'};
+function adm(b){
+  var ctl=(typeof AbortController!=='undefined')?new AbortController():null,tm=ctl?setTimeout(function(){ctl.abort();},40000):null;
+  return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(Object.assign({sheet:'autoadmin',pass:(window.rztGetAdminPass?rztGetAdminPass():'')},b)),signal:ctl?ctl.signal:undefined})
+    .then(function(r){return r.text();})
+    .then(function(t){if(tm)clearTimeout(tm);try{return JSON.parse(t);}catch(e){throw new Error('Balasan server bukan JSON: '+String(t).replace(/<[^>]+>/g,' ').trim().slice(0,160));}})
+    .catch(function(e){if(tm)clearTimeout(tm);throw e;});
+}
+function tst(m){if(window.showToast)showToast(m);}
+function num(v){return parseInt(String(v==null?'':v).replace(/[^0-9]/g,''))||0;}
+function fmtTime(t){try{var d=new Date(t);return isNaN(d)?String(t).slice(0,16).replace('T',' '):d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return String(t).slice(0,16);}}
+var _azReq=0;
+function azFail(msg){var box=$('autoAdminBox');if(box)box.innerHTML='<div class="aza-panel aza-bad"><b>Gagal memuat tab ini.</b><div class="aza-errtxt">'+esc(msg)+'</div><div class="aza-acts"><button class="aza-btn" onclick="renderAdminAuto()">↻ Coba lagi</button></div></div>';}
+window.renderAdminAuto=function(){
+  var box=$('autoAdminBox');if(!box)return;var my=++_azReq;
+  if(!ov)box.innerHTML='<div class="aza-loading"><span class="spinner"></span> Memuat…</div>';
+  else if(!$('az-loading')){var d=document.createElement('div');d.id='az-loading';d.className='aza-loading';d.textContent='⏳ Memperbarui data…';box.insertBefore(d,box.firstChild);}
+  adm({action:'overview'}).then(function(r){
+    if(my!==_azReq)return;
+    if(!r||r.status!=='ok'){azFail((r&&r.message)||'Server tidak membalas dengan benar.'+(r&&r.message==='Unauthorized'?' Login admin ulang.':''));return;}
+    ov=r;try{draw();}catch(e){azFail('Tampilan error: '+e.message);}
+  }).catch(function(e){if(my!==_azReq)return;azFail(e&&e.name==='AbortError'?'Server terlalu lama membalas (lebih dari 40 detik). Coba lagi sebentar.':(e&&e.message)||'Koneksi bermasalah.');});
+};
+
+/* ── potongan HTML kecil ── */
+var BCLS={tersedia:'g',hold:'y',terjual:'b',pending:'y',selesai:'g',expired:'r',dibatalkan:'r',perlu_cek:'r'};
+var BTXT={hold:'ditahan',perlu_cek:'perlu cek'};
+function badge(st){return '<span class="aza-badge '+(BCLS[st]||'b')+'">'+esc(BTXT[st]||st||'-')+'</span>';}
+function pill(c,l,n){return '<span class="aza-pill '+c+'">'+l+' <b>'+n+'</b></span>';}
+function stat(c,ic,l,n){return '<div class="aza-stat '+c+'"><span class="i">'+ic+'</span><span class="n">'+n+'</span><span class="l">'+l+'</span></div>';}
+function tile(k,l,v){return '<div class="aza-tile '+(k||'')+'"><span class="tl">'+l+'</span><b>'+v+'</b></div>';}
+function sec(ic,t,sub){return '<div class="aza-sec"><span class="aza-ribbon">'+ic+' '+t+'</span>'+(sub?'<div class="aza-secsub">'+sub+'</div>':'')+'</div>';}
+function stepsHtml(steps){return '<div class="aza-steps">'+steps.map(function(s){return '<div class="aza-step '+(s.ok?'ok':'bad')+'"><span class="ic">'+(s.ok?'✅':'❌')+'</span><span><b>'+esc(s.name)+'</b><span class="dt">'+s.detail+'</span></span></div>';}).join('')+'</div>';}
+function rawHtml(tried){return (tried&&tried.length)?'<details class="aza-det"><summary>Balasan mentah dari Casaku</summary>'+tried.map(function(t){return '<div class="aza-raw"><b>'+esc(t.ep)+' · HTTP '+esc(t.code)+'</b><code>'+esc(t.body||'(kosong)')+'</code></div>';}).join('')+'</details>':'';}
+
+function errHtml(){
+  var le=ov&&ov.lastError;if(!le)return '';
+  return '<div class="aza-panel aza-bad"><div class="aza-row"><b>⚠️ Error terakhir saat membuat QRIS</b><button class="aza-mini r" onclick="rztAzClearErr()">Tutup</button></div>'+
+    '<div class="aza-meta">'+esc(fmtTime(le.t))+(le.code?' · HTTP '+esc(le.code):'')+'</div><div class="aza-errtxt">'+esc(le.hint||'')+'</div>'+rawHtml(le.tried)+'</div>';
+}
+
+function draw(){
+  window.__azCopy=[];
+  var P=ov.props||{},h='';
+  var tot={t:0,h:0,s:0};ov.produk.forEach(function(p){tot.t+=p.tersedia;tot.h+=p.hold;tot.s+=p.terjual;});
+  var pend=(ov.payments||[]).filter(function(t){return t.status==='pending'||t.status==='perlu_cek';}).length;
+  var hook=CFG.scriptUrl+'?sheet=casaku_hook';
+
+  h+='<div class="aza-intro">Jual akun <b>otomatis lewat QRIS Casaku</b>: pelanggan bayar → akun langsung terkirim. Urutan setup: <b>1)</b> cek integrasi &amp; tes QRIS, <b>2)</b> aktifkan produk lalu isi stok akun, <b>3)</b> pantau transaksi di bawah.</div>';
+  h+='<div class="aza-stats">'+stat('g','📦','Stok tersedia',tot.t)+stat('y','⏳','Ditahan',tot.h)+stat('b','✅','Terjual',tot.s)+stat('p','💳','Menunggu bayar',pend)+'</div>';
+
+  /* ── integrasi ── */
+  h+=sec('🔌','Integrasi Casaku');
+  h+='<div class="aza-panel"><div class="aza-tiles">'+
+    tile(P.license?'ok':'bad','License Key',P.license?'✓ Terisi':'✗ Belum diisi')+
+    tile(P.qr?'ok':'bad','QR ID',P.qr?'✓ Terisi':'✗ Belum diisi')+
+    tile('','Package',esc(P.packages||'-'))+
+    tile(ov.trigger?'ok':'warn','Sinkron 5 menit',ov.trigger?'✓ Aktif':'Belum aktif')+'</div>'+
+    '<div class="aza-lbl">Webhook URL (tempel di dashboard Casaku)</div>'+
+    '<div class="aza-hook"><div class="aza-code">'+esc(hook)+'</div>'+cp(hook).replace('az-cp','aza-btn aza-sm aza-btn-g')+'</div>'+
+    '<div class="aza-acts"><button class="aza-btn" onclick="rztAzTest()">🔌 Tes koneksi</button><button class="aza-btn aza-btn-y" onclick="rztAzProbe()">🧪 Tes buat QRIS</button>'+
+    (ov.trigger?'':'<button class="aza-btn aza-btn-ok" onclick="rztAzSetup()">⏱️ Aktifkan sinkron</button>')+
+    '<button class="aza-btn aza-btn-g" onclick="renderAdminAuto()">↻ Refresh</button></div><div id="az-test"></div></div>';
+  h+='<div id="azErr">'+errHtml()+'</div>';
+
+  /* ── produk & stok ── */
+  h+=sec('🛍️','Produk &amp; stok akun','Nyalakan saklar <b>Otomatis</b> untuk produk yang dijual otomatis, isi durasi (hari), lalu tambah stok akun. Produk yang mati tetap order via WhatsApp.');
+  h+='<div class="aza-grid">'+ov.produk.map(function(p,i){
+    return '<div class="aza-prod'+(p.aktif?' on':'')+'"><div class="aza-prod-h"><div><div class="aza-name">'+esc(p.nama)+'</div><div class="aza-price">'+rp(num(p.harga))+'</div></div>'+
+      '<label class="aza-sw"><input type="checkbox" id="azA'+i+'"'+(p.aktif?' checked':'')+'><span class="aza-sw-t"></span><span class="aza-sw-l">Otomatis</span></label></div>'+
+      '<div class="aza-pills">'+pill('g','Tersedia',p.tersedia)+pill('y','Ditahan',p.hold)+pill('b','Terjual',p.terjual)+'</div>'+
+      '<div class="aza-form"><label class="aza-dur">Durasi <input type="number" class="aza-in num" id="azD'+i+'" value="'+p.durasi+'" min="1"> hari</label>'+
+      '<button class="aza-btn aza-sm" onclick="rztAzSave('+i+')">💾 Simpan</button><button class="aza-btn aza-sm aza-btn-g" onclick="rztAzToggle('+i+')">＋ Stok</button></div>'+
+      '<div id="azS'+i+'" class="aza-stock" style="display:none"><textarea class="aza-ta" id="azT'+i+'" placeholder="Satu akun per baris:&#10;email|password|catatan (opsional)&#10;contoh: user@mail.com|rahasia123|Profil 2 PIN 1234"></textarea>'+
+      '<button class="aza-btn aza-sm aza-btn-ok" onclick="rztAzAdd('+i+')">Tambahkan</button></div></div>';
+  }).join('')+'</div>';
+
+  /* ── daftar akun ── */
+  h+=sec('📦','Daftar akun');
+  h+='<div id="azListWrap"></div>';
+
+  /* ── transaksi ── */
+  h+=sec('💰','Transaksi terbaru');
+  h+=(ov.payments&&ov.payments.length)?'<div class="aza-list">'+ov.payments.map(function(t){
+    var pe=(t.status==='pending'||t.status==='perlu_cek');
+    var act=pe?'<div class="aza-acts"><button class="aza-btn aza-sm aza-btn-g" onclick="rztAzPay(\'recheck\',\''+esc(t.pay_id)+'\')">🔄 Cek ulang</button><button class="aza-btn aza-sm aza-btn-ok" onclick="if(confirm(\'Yakin uang SUDAH masuk? Akun akan dikirim ke pelanggan.\'))rztAzPay(\'fulfill\',\''+esc(t.pay_id)+'\')">✅ Proses manual</button><button class="aza-btn aza-sm aza-btn-r" onclick="if(confirm(\'Batalkan transaksi ini?\'))rztAzPay(\'cancel\',\''+esc(t.pay_id)+'\')">✕ Batalkan</button></div>':'';
+    return '<div class="aza-tx"><div class="aza-row"><div class="aza-name">'+esc(t.nama)+' · '+rp(t.total)+'</div>'+badge(t.status)+'</div>'+
+      '<div class="aza-meta">'+esc(fmtTime(t.tanggal))+' · '+esc(t.hp)+(t.promo?' · 🎟️ '+esc(t.promo):'')+'</div>'+
+      (t.resi?'<div class="aza-meta">Resi: '+esc(t.resi)+'</div>':'')+(t.catatan?'<div class="aza-errtxt">'+esc(t.catatan)+'</div>':'')+act+'</div>';
+  }).join('')+'</div>':'<div class="aza-empty">Belum ada transaksi.</div>';
+
+  $('autoAdminBox').innerHTML=h;
+  drawList();
+}
+
+/* daftar akun dirender terpisah supaya ganti filter tidak mengosongkan isian lain */
+function drawList(){
+  var w=$('azListWrap');if(!w||!ov)return;
+  var nm={};ov.produk.forEach(function(p){nm[p.id]=p.nama;});
+  var base=ov.stok.filter(function(s){return !fil.p||s.produk_id===fil.p;});
+  var cnt={'':base.length,tersedia:0,hold:0,terjual:0};base.forEach(function(s){if(cnt[s.status]!==undefined)cnt[s.status]++;});
+  var pOpt='<option value="">Semua produk</option>'+ov.produk.map(function(p){return '<option value="'+esc(p.id)+'"'+(fil.p===p.id?' selected':'')+'>'+esc(p.nama)+'</option>';}).join('');
+  var chips=[['tersedia','Tersedia'],['hold','Ditahan'],['terjual','Terjual'],['','Semua']].map(function(c){
+    return '<button class="aza-chip'+(fil.s===c[0]?' on':'')+'" onclick="rztAzFil(\'s\',\''+c[0]+'\')">'+c[1]+' <b>'+cnt[c[0]]+'</b></button>';}).join('');
+  var all=base.filter(function(s){return !fil.s||s.status===fil.s;}),list=all.slice(0,100);
+  var h='<div class="aza-bar"><select class="aza-in full" onchange="rztAzFil(\'p\',this.value)">'+pOpt+'</select><div class="aza-chips">'+chips+'</div></div>';
+  h+=list.length?'<div class="aza-list">'+list.map(function(s){
+    return '<div class="aza-acc"><div class="aza-acc-main"><div class="aza-name">'+esc(nm[s.produk_id]||s.produk_id)+'</div>'+
+      '<div class="aza-cred"><code>'+esc(s.email)+'</code><code>'+esc(s.password)+'</code></div>'+
+      (s.catatan?'<div class="aza-meta">📝 '+esc(s.catatan)+'</div>':'')+(s.resi?'<div class="aza-meta">Resi: '+esc(s.resi)+'</div>':'')+'</div>'+
+      '<div class="aza-acc-side">'+badge(s.status)+(s.status==='tersedia'?'<button class="aza-mini r" onclick="rztAzDel(\''+esc(s.id)+'\')">Hapus</button>':'')+'</div></div>';
+  }).join('')+'</div>'+(all.length>100?'<div class="aza-more">Menampilkan 100 dari '+all.length+' akun — persempit dengan filter.</div>':''):'<div class="aza-empty">Tidak ada akun pada filter ini.</div>';
+  w.innerHTML=h;
+}
+
+window.rztAzFil=function(k,v){fil[k]=v;drawList();};
+window.rztAzToggle=function(i){var e=$('azS'+i);e.style.display=e.style.display==='none'?'block':'none';};
+window.rztAzSave=function(i){var p=ov.produk[i];adm({action:'set_auto',produk_id:p.id,aktif:$('azA'+i).checked,durasi:$('azD'+i).value}).then(function(r){tst(r.status==='ok'?'✅ Tersimpan':'❌ '+(r.message||'Gagal'));if(r.status==='ok'){autoCfg=null;loadCfg();renderAdminAuto();}}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzAdd=function(i){var p=ov.produk[i],t=$('azT'+i).value;if(!t.trim())return;adm({action:'add_stock',produk_id:p.id,lines:t}).then(function(r){tst(r.status==='ok'?'✅ '+r.ditambah+' akun ditambah'+(r.duplikat?' ('+r.duplikat+' duplikat dilewati)':''):'❌ '+(r.message||'Gagal'));if(r.status==='ok'){try{clearProdCache();}catch(e){}renderAdminAuto();}}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzDel=function(id){if(!confirm('Hapus akun ini dari stok?'))return;adm({action:'del_stock',id:id}).then(function(r){tst(r.status==='ok'?'🗑️ Dihapus':'❌ '+(r.message||'Gagal'));renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzPay=function(a,id){adm({action:a,pay_id:id}).then(function(r){tst(r.status==='ok'?'✅ '+(r.state||'Berhasil'):'❌ '+(r.message||'Gagal'));renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzSetup=function(){adm({action:'setup'}).then(function(r){tst(r.status==='ok'?'✅ Sinkron otomatis aktif':'❌ Gagal');renderAdminAuto();}).catch(function(e){tst('❌ '+e.message);});};
+window.rztAzClearErr=function(){adm({action:'clear_error'}).then(function(){if(ov)ov.lastError=null;var e=$('azErr');if(e)e.innerHTML='';}).catch(function(){});};
+
+/* Tes koneksi: lisensi + HP listener */
+window.rztAzTest=function(){
+  var e=$('az-test');e.innerHTML='<div class="aza-note">⏳ Menghubungi Casaku…</div>';
+  adm({action:'test'}).then(function(r){
+    if(r.error){e.innerHTML=stepsHtml([{ok:false,name:'Koneksi ke Casaku',detail:esc(r.error)}]);return;}
+    var p=r.profile||{},st=[];
+    if(p.error)st.push({ok:false,name:'License Key',detail:'Ditolak Casaku ('+esc(p.error)+'). Cek CASAKU_LICENSE_KEY.'});
+    else st.push({ok:true,name:'License Key diterima',detail:'Toko <b>'+esc(p.storeName||p.name||'-')+'</b> · VIP '+(p.vipstatus?'aktif':'tidak aktif')+(p.maxgenerateqris?' · maks '+esc(p.maxgenerateqris)+' QR aktif bersamaan':'')});
+    st.push(r.device===true?{ok:true,name:'HP listener ONLINE',detail:'Aplikasi Casaku di HP siap mendeteksi pembayaran.'}
+      :r.device===false?{ok:false,name:'HP listener OFFLINE',detail:'Buka aplikasi Casaku di HP penerima. Kalau "Wajibkan Aplikasi Aktif" menyala, QRIS tidak bisa dibuat.'}
+      :{ok:true,name:'HP listener',detail:'Status tidak terbaca ('+esc(r.deviceRaw||'-')+')'});
+    e.innerHTML=stepsHtml(st);
+  }).catch(function(x){e.innerHTML=stepsHtml([{ok:false,name:'Gagal',detail:esc(x.message||'Pastikan Otomatis.gs versi terbaru sudah di-deploy.')}]);});
+};
+/* Tes buat QRIS: bikin QR Rp1.000 sungguhan lalu langsung dibatalkan */
+window.rztAzProbe=function(){
+  var e=$('az-test');e.innerHTML='<div class="aza-note">⏳ Membuat QRIS percobaan (Rp 1.000) lalu membatalkannya… bisa 5–15 detik.</div>';
+  adm({action:'probe'}).then(function(r){
+    if(r.status!=='ok'){e.innerHTML=stepsHtml([{ok:false,name:'Tes gagal',detail:esc(r.message||'Aksi tidak dikenal — deploy ulang Otomatis.gs versi terbaru.')}]);return;}
+    var bad=(r.steps||[]).some(function(s){return !s.ok;});
+    e.innerHTML=stepsHtml((r.steps||[]).map(function(s){return {ok:s.ok,name:s.name,detail:esc(s.detail)};}))+(bad?rawHtml(r.tried):'');
+    if(!bad){tst('✅ QRIS bisa dibuat');adm({action:'overview'}).then(function(o){if(o&&o.status==='ok'){ov=o;var x=$('azErr');if(x)x.innerHTML=errHtml();}}).catch(function(){});}
+  }).catch(function(x){e.innerHTML=stepsHtml([{ok:false,name:'Gagal',detail:esc(x.message||'Koneksi bermasalah')}]);});
+};
+})();
+</script>
+
+<!-- ═══ RIZANTA: Riwayat member (resi/akun/transaksi) + Maintenance admin ═══ -->
+<style>
+.rzx-box{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(30,73,174,.07);border:1px solid rgba(30,73,174,.25);font-size:12.5px;line-height:1.6;color:inherit}
+.rzx-row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:3px 0;word-break:break-all}
+.rzx-row span{opacity:.7;flex:none}.rzx-row b{flex:1;text-align:right}
+.rzx-cp{flex:none;border:0;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;background:#1E49AE;color:#fff;cursor:pointer}
+.rzx-lock{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.5);font-size:12.5px;line-height:1.5}
+.rzx-sec{margin:22px 0 10px;font-weight:800;font-size:15px}
+.rzx-trx{margin-bottom:10px;padding:12px;border-radius:16px;background:rgba(30,73,174,.06);border:1px solid rgba(30,73,174,.2);font-size:12.5px}
+.rzx-btn{display:inline-block;border:0;border-radius:12px;padding:9px 14px;font-weight:800;font-size:12.5px;cursor:pointer;background:#1E49AE;color:#fff;margin:3px 4px 3px 0}
+.rzx-btn.g{background:rgba(30,73,174,.12);color:#1E49AE}.rzx-btn.r{background:#B91C1C}.rzx-btn.ok{background:#15803D}
+.rzx-in{width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(30,73,174,.3);background:transparent;color:inherit;font:inherit;font-size:13px;margin:3px 0 8px}
+.rzx-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(30,73,174,.14)}
+.rzx-chip.ok{background:rgba(21,128,61,.18);color:#15803D}.rzx-chip.bad{background:rgba(185,28,28,.16);color:#B91C1C}.rzx-chip.w{background:rgba(217,119,6,.18);color:#B45309}
+.rzx-card{margin:0 0 12px;padding:14px;border-radius:18px;border:1px solid rgba(30,73,174,.25);background:rgba(255,255,255,.04)}
+.rzx-h{font-weight:800;font-size:14px;margin:0 0 6px}
+.rzx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.rzx-st{padding:10px;border-radius:14px;text-align:center;background:rgba(30,73,174,.1)}.rzx-st b{display:block;font-size:20px}
+.rzx-st small{font-size:11px;opacity:.8}
+</style>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function rp(n){return 'Rp '+(Number(n)||0).toLocaleString('id-ID');}
+function toast(m){try{showToast(m);}catch(e){alert(m);}}
+function copy(t){try{navigator.clipboard.writeText(t);toast('📋 Disalin');}catch(e){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('📋 Disalin');}catch(x){}a.remove();}}
+function tgl(iso){var t=Date.parse(iso);return isNaN(t)?'-':new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-rzcp]');if(b){e.preventDefault();copy(b.getAttribute('data-rzcp'));}});
+
+/* ══════════ MEMBER: tambahan di bawah daftar langganan ══════════ */
+window.rzMemExtra=function(){
+  var h='<div class="rzx-sec">🔗 Hubungkan pesanan lama</div>'+
+   '<div class="rzx-lock rzx-info">Email &amp; password akun hanya tampil untuk pesanan yang sudah terverifikasi. Pesanan yang kamu bayar saat login otomatis terhubung. Untuk pesanan lama, masukkan kode resi miliknya.'+
+   '<div class="rzx-inline" style="margin-top:12px"><input class="rzx-in" id="rzxResi" placeholder="Contoh: RS-2611-AB12CD" style="text-transform:uppercase">'+
+   '<button class="rzx-btn" id="rzxLinkBtn" type="button">Hubungkan</button></div><div id="rzxLinkMsg" style="font-size:12px;font-weight:700;margin-top:6px"></div></div>';
+  var t=window.RZ_TRX||[];
+  h+='<div class="rzx-sec">🧾 Riwayat Transaksi</div>';
+  if(!t.length)h+='<div class="rzx-trx" style="opacity:.8">Belum ada transaksi terverifikasi.</div>';
+  t.forEach(function(x){
+    h+='<div class="rzx-trx"><div class="rzx-row"><b style="text-align:left">'+E(x.pay_id)+'</b><span class="rzx-chip '+(x.status==='selesai'?'ok':'w')+'">'+E(x.status)+'</span></div>'+
+      '<div style="opacity:.7;margin-bottom:6px">'+tgl(x.tanggal)+'</div>'+
+      (x.items||[]).map(function(i){return '<div class="rzx-row"><span>'+E(i.nama)+' ×'+i.qty+'</span><b>'+rp(i.harga*i.qty)+'</b></div>';}).join('')+
+      (x.diskon?'<div class="rzx-row"><span>Diskon'+(x.promo?' ('+E(x.promo)+')':'')+'</span><b>-'+rp(x.diskon)+'</b></div>':'')+
+      '<div class="rzx-row"><span>Total bayar</span><b>'+rp(x.total)+'</b></div>'+
+      ((x.resi||[]).length?'<div class="rzx-row"><span>Resi</span><b>'+(x.resi||[]).map(E).join(', ')+'</b><button class="rzx-cp" data-rzcp="'+E((x.resi||[]).join(', '))+'">Salin</button></div>':'')+'</div>';
+  });
+  setTimeout(function(){
+    var b=$('rzxLinkBtn');if(!b)return;
+    b.onclick=function(){
+      var v=($('rzxResi').value||'').trim(),m=$('rzxLinkMsg');
+      if(v.length<5){m.textContent='Isi kode resi dulu.';return;}
+      b.disabled=true;m.textContent='⏳ Memeriksa…';
+      fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify({sheet:'member',action:'link',token:localStorage.getItem('rza_token'),resi:v})})
+       .then(function(r){return r.json();}).then(function(r){
+         b.disabled=false;
+         if(r&&r.status==='ok'){m.textContent='✅ Terhubung: '+(r.app||'');toast('✅ Pesanan terhubung');if(window.rzReloadMe)window.rzReloadMe();}
+         else m.textContent='❌ '+((r&&r.message)||'Gagal');
+       }).catch(function(){b.disabled=false;m.textContent='❌ Tidak bisa terhubung ke server.';});
+    };
+  },0);
+  return '<div class="rz-skip">'+h+'</div>';
+};
+window.rzMemCreds=function(o){
+  if(o.terkunci)return '<div class="rzx-lock">🔒 Email &amp; password disembunyikan sampai pesanan ini diverifikasi. Hubungkan lewat kode resi di bawah.</div>';
+  if(!o.email&&!o.password)return '';
+  return '<div class="rzx-box"><div class="rzx-row"><span>Resi</span><b>'+o.resiFull+'</b><button class="rzx-cp" data-rzcp="'+o.resiFull+'">Salin</button></div>'+
+   (o.email?'<div class="rzx-row"><span>Email</span><b>'+o.email+'</b><button class="rzx-cp" data-rzcp="'+o.email+'">Salin</button></div>':'')+
+   (o.password?'<div class="rzx-row"><span>Password</span><b>'+o.password+'</b><button class="rzx-cp" data-rzcp="'+o.password+'">Salin</button></div>':'')+'</div>';
+};
+
+/* ══════════ ADMIN: tab Maintenance ══════════ */
+function pw(){try{return (window.rztGetAdminPass&&window.rztGetAdminPass())||sessionStorage.getItem('rzt_adm_pw')||'';}catch(e){return '';}}
+function api(action,body){
+  body=body||{};body.sheet='maint';body.action=action;body.pass=pw();
+  return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(body)}).then(function(r){return r.json();});
+}
+var box;
+window.renderAdminMaint=function(){
+  box=$('maintBox');if(!box)return;
+  box.innerHTML=
+   '<div class="rzx-card"><div class="rzx-h">🔎 Cek resi / cari pelanggan</div>'+
+   '<div class="rzx-inline"><input class="rzx-in" id="mtQ" placeholder="Resi, nama, nomor WA, email, atau nama aplikasi"><button class="rzx-btn" id="mtGo" type="button">Cari</button></div><div id="mtRes"></div></div>'+
+   '<div class="rzx-card"><div class="rzx-h">🩺 Kesehatan sistem</div><button class="rzx-btn" id="mtHealth" type="button">Cek sekarang</button><div id="mtHealthRes"></div></div>'+
+   '<div class="rzx-card"><div class="rzx-h">🛠️ Alat</div><div class="rzx-tools">'+
+   '<button class="rzx-btn g" data-mt="setup_triggers">⏱️ Aktifkan trigger</button>'+
+   '<button class="rzx-btn g" data-mt="run_sync">🔄 Sinkron pembayaran</button>'+
+   '<button class="rzx-btn g" data-mt="run_reminder">🔔 Jalankan pengingat</button>'+
+   '<button class="rzx-btn g" data-mt="rapikan">🧹 Rapikan data</button></div>'+
+   '<div class="rzx-sub">🔔 Tes notifikasi push</div><div class="rzx-inline"><input class="rzx-in" id="mtPushHp" placeholder="Nomor WA untuk tes notifikasi (08…)" inputmode="tel"><button class="rzx-btn g" id="mtPush" type="button">Kirim tes push</button></div>'+
+   '<div id="mtToolRes"></div></div>'+
+   '<div class="rzx-card"><div class="rzx-h">🔑 Ganti password admin</div>'+
+   '<input class="rzx-in" id="mtOld" type="password" placeholder="Password lama" autocomplete="off">'+
+   '<input class="rzx-in" id="mtNew" type="password" placeholder="Password baru (10–100 karakter)" autocomplete="new-password">'+
+   '<button class="rzx-btn" id="mtPw" type="button">Ganti password</button></div>';
+  $('mtGo').onclick=search;
+  $('mtQ').onkeydown=function(e){if(e.key==='Enter')search();};
+  $('mtHealth').onclick=health;
+  box.querySelectorAll('[data-mt]').forEach(function(b){b.onclick=function(){
+    var a=b.getAttribute('data-mt');if(a==='rapikan'&&!confirm('Hapus data lama (visitor >1 hari, transaksi expired >30 hari)?'))return;
+    b.disabled=true;api(a).then(function(r){b.disabled=false;$('mtToolRes').textContent=r.status==='ok'?'✅ Selesai'+(r.hasil?' · '+JSON.stringify(r.hasil):''):'❌ '+(r.message||'Gagal');}).catch(function(){b.disabled=false;$('mtToolRes').textContent='❌ Koneksi gagal';});
+  };});
+  $('mtPush').onclick=function(){api('test_push',{hp:$('mtPushHp').value}).then(function(r){$('mtToolRes').textContent=r.status==='ok'&&r.ok!==false?'✅ Terkirim ke OneSignal (penerima: '+(r.recipients==null?'?':r.recipients)+')':'❌ '+(r.message||r.error||'Gagal');});};
+  $('mtPw').onclick=function(){
+    api('change_pass',{old:$('mtOld').value,password:$('mtNew').value}).then(function(r){
+      if(r.status==='ok'){toast('✅ Password diganti. Login ulang ke panel admin.');$('mtOld').value=$('mtNew').value='';try{window.rztClearAdminSession&&window.rztClearAdminSession();}catch(e){}}
+      else toast('❌ '+(r.message||'Gagal'));
+    });
+  };
+};
+function search(){
+  var q=$('mtQ').value.trim(),res=$('mtRes');
+  if(q.length<2){res.innerHTML='<div style="font-size:12px">Ketik minimal 2 karakter.</div>';return;}
+  res.innerHTML='<div style="padding:10px">⏳ Mencari…</div>';
+  api('lookup',{q:q}).then(function(r){
+    if(r.status!=='ok'){res.innerHTML='<div class="rzx-chip bad">'+E(r.message||'Gagal')+'</div>';return;}
+    var h='';
+    if(!(r.orders||[]).length&&!(r.payments||[]).length)h='<div style="padding:10px;opacity:.8">Tidak ada hasil.</div>';
+    (r.orders||[]).forEach(function(o,i){h+=orderCard(o,i);});
+    if(r.terpotong&&r.terpotong.orders)h+='<div style="font-size:12px;opacity:.7">Hanya 20 pesanan terbaru ditampilkan — persempit pencarian.</div>';
+    if((r.payments||[]).length){h+='<div class="rzx-h" style="margin-top:12px">🧾 Transaksi</div>';r.payments.forEach(function(p){h+=payCard(p);});}
+    res.innerHTML=h;
+    (r.orders||[]).forEach(function(o,i){wireOrder(o,i);});
+  }).catch(function(){res.innerHTML='<div class="rzx-chip bad">Koneksi gagal</div>';});
+}
+function stChip(o){
+  if(o.status==='refund')return '<span class="rzx-chip bad">Refund</span>';
+  var s=o.sisa;if(s===null||s===undefined)return '<span class="rzx-chip">-</span>';
+  if(s<0)return '<span class="rzx-chip bad">Expired '+(-s)+' hari lalu</span>';
+  if(s<=7)return '<span class="rzx-chip w">'+s+' hari lagi</span>';
+  return '<span class="rzx-chip ok">'+s+' hari lagi</span>';
+}
+function row(l,v,cp){return '<div class="rzx-row"><span>'+l+'</span><b>'+E(v||'-')+'</b>'+(cp&&v?'<button class="rzx-cp" data-rzcp="'+E(v)+'">Salin</button>':'')+'</div>';}
+function payCard(p){
+  return '<div class="rzx-trx"><div class="rzx-row"><b style="text-align:left">'+E(p.pay_id)+'</b><span class="rzx-chip '+(p.status==='selesai'?'ok':p.status==='perlu_cek'?'bad':'w')+'">'+E(p.status)+'</span></div>'+
+   row('Waktu',tgl(p.tanggal))+row('Pelanggan',p.nama+' · '+p.hp)+
+   (p.items||[]).map(function(i){return row(E(i.nama)+' ×'+i.qty,rp(i.harga*i.qty));}).join('')+
+   (p.diskon?row('Diskon'+(p.promo?' ('+p.promo+')':''),'-'+rp(p.diskon)):'')+row('Total bayar',rp(p.total))+
+   (p.resis&&p.resis.length?row('Resi',p.resis.join(', '),true):'')+(p.catatan?row('Catatan',p.catatan):'')+
+   (p.tertaut?row('Tertaut ke member',p.tertaut):'')+'</div>';
+}
+function orderCard(o,i){
+  var wa=o.hp?'https://wa.me/62'+String(o.hp).replace(/^0/,''):'';
+  return '<div class="rzx-card" id="mtO'+i+'"><div class="rzx-row"><b style="text-align:left;font-size:14px">'+E(o.app)+'</b>'+stChip(o)+'</div>'+
+   row('Resi',o.resi,true)+row('Pelanggan',o.nama)+
+   '<div class="rzx-row"><span>WhatsApp</span><b>'+E(o.hp||'-')+'</b>'+(wa?'<a class="rzx-cp" style="text-decoration:none" target="_blank" rel="noopener" href="'+wa+'">Chat</a>':'')+'</div>'+
+   row('Email',o.email,true)+row('Password',o.password,true)+row('Periode',(o.mulai||'-')+' → '+(o.selesai||'-'))+
+   (o.catatan_bersih?row('Catatan',o.catatan_bersih):'')+(o.pay_id?row('Pay ID',o.pay_id,true):'')+
+   (o.member?row('Akun member','ada · login terakhir '+tgl(o.member.login)):row('Akun member','belum terdaftar'))+
+   row('Terverifikasi member',o.tertaut?('ya ('+o.tertaut+')'):'belum')+
+   ((o.klaim||[]).length?'<div style="margin-top:6px;font-weight:800;font-size:12px">🛠️ Klaim garansi</div>'+o.klaim.map(function(k){return '<div class="rzx-box">'+E(k.jenis)+' · <b>'+E(k.status)+'</b> · '+tgl(k.tanggal)+'<br>'+E(k.deskripsi)+(k.balasan?'<br>↪ '+E(k.balasan):'')+'</div>';}).join(''):'')+
+   (o.pay?'<div style="margin-top:6px;font-weight:800;font-size:12px">🧾 Transaksi terkait</div>'+payCard(o.pay):'')+
+   '<div class="rzx-acts"><button class="rzx-btn ok" data-x="p7">+7 hari</button><button class="rzx-btn ok" data-x="p30">+30 hari</button><button class="rzx-btn g" data-x="pc">+ hari lain</button>'+
+   '<button class="rzx-btn g" data-x="ed">✏️ Edit</button>'+
+   (o.status==='refund'?'<button class="rzx-btn g" data-x="ak">↩️ Aktifkan lagi</button>':'<button class="rzx-btn r" data-x="rf">Tandai refund</button>')+
+   (o.hp?'<button class="rzx-btn g" data-x="ln">🔗 Tautkan ke member</button>':'')+'</div>'+
+   '<div id="mtE'+i+'" style="display:none;margin-top:8px"></div></div>';
+}
+function wireOrder(o,i){
+  var c=$('mtO'+i);if(!c)return;
+  function done(r,msg){if(r.status==='ok'){toast('✅ '+msg);search();}else toast('❌ '+(r.message||'Gagal'));}
+  function upd(body,msg){body.resi=o.resi;api('order_update',body).then(function(r){done(r,msg);}).catch(function(){toast('❌ Koneksi gagal');});}
+  c.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){
+    var x=b.getAttribute('data-x');
+    if(x==='p7')upd({perpanjang:7},'Diperpanjang 7 hari');
+    else if(x==='p30')upd({perpanjang:30},'Diperpanjang 30 hari');
+    else if(x==='pc'){var n=parseInt(prompt('Perpanjang berapa hari?','30'));if(n)upd({perpanjang:n},'Diperpanjang '+n+' hari');}
+    else if(x==='rf'){if(confirm('Tandai '+o.resi+' sebagai refund?'))upd({status:'refund'},'Ditandai refund');}
+    else if(x==='ak')upd({status:'aktif'},'Diaktifkan lagi');
+    else if(x==='ln'){api('link_member',{hp:o.hp,resi:o.resi}).then(function(r){done(r,'Pesanan tertaut ke member');});}
+    else if(x==='ed'){
+      var e=$('mtE'+i);if(e.style.display==='block'){e.style.display='none';return;}
+      e.style.display='block';
+      e.innerHTML=['nama','hp','email','password','selesai','catatan_bersih'].map(function(k){
+        return '<label class="rzx-lbl">'+(k==='catatan_bersih'?'catatan':k==='selesai'?'selesai (YYYY-MM-DD)':k)+'</label><input class="rzx-in" data-k="'+k+'" value="'+E(o[k]||'')+'">';
+      }).join('')+'<button class="rzx-btn" data-save>Simpan perubahan</button>';
+      e.querySelector('[data-save]').onclick=function(){
+        var body={};e.querySelectorAll('[data-k]').forEach(function(inp){
+          var k=inp.getAttribute('data-k'),v=inp.value.trim(),old=String(o[k]||'');
+          if(v!==old.trim())body[k==='catatan_bersih'?'catatan':k]=v;
+        });
+        if(!Object.keys(body).length){toast('Tidak ada perubahan');return;}
+        upd(body,'Tersimpan');
+      };
+    }
+  };});
+}
+function health(){
+  var out=$('mtHealthRes');out.innerHTML='<div style="padding:8px">⏳ Memeriksa…</div>';
+  api('health').then(function(r){
+    if(r.status!=='ok'){out.innerHTML='<div class="rzx-chip bad">'+E(r.message||'Gagal')+'</div>';return;}
+    var st=function(n,l){return '<div class="rzx-st"><b>'+n+'</b><small>'+l+'</small></div>';};
+    var h='<div class="rzx-grid">'+st(r.orders.total,'Pesanan')+st(r.orders.aktif,'Aktif')+st(r.orders.refund,'Refund')+st(r.members,'Member')+st(r.tautan,'Tertaut')+
+      st(r.payments.pending,'Pending')+st(r.stok.tersedia,'Stok tersedia')+st(r.stok.terjual,'Stok terjual')+'</div>';
+    var warn=[];
+    if(r.payments.nyangkut)warn.push('⚠️ '+r.payments.nyangkut+' pembayaran pending nyangkut (lewat batas) — klik "Sinkron pembayaran".');
+    if(r.stok.holdBasi)warn.push('⚠️ '+r.stok.holdBasi+' stok tertahan basi — klik "Rapikan data".');
+    if(r.isu.duplikatResi.length)warn.push('⚠️ Resi dobel: '+r.isu.duplikatResi.map(E).join(', '));
+    if(r.isu.tanpaHpJumlah)warn.push('⚠️ '+r.isu.tanpaHpJumlah+' pesanan tanpa nomor WA (tidak bisa tampil di member / dapat pengingat).');
+    if(r.isu.tanggalAneh.length)warn.push('⚠️ Tanggal selesai < mulai: '+r.isu.tanggalAneh.map(E).join(', '));
+    if(r.triggers.indexOf('sinkronOtomatis')<0)warn.push('⚠️ Trigger sinkronOtomatis belum aktif — klik "Aktifkan trigger".');
+    if(r.triggers.indexOf('kirimPengingatMasaAktif')<0)warn.push('⚠️ Trigger pengingat harian belum aktif — klik "Aktifkan trigger".');
+    if(r.admin.terkunci)warn.push('🔒 Login admin sedang terkunci (terlalu banyak salah password).');
+    if(!r.admin.passDariProperty)warn.push('⚠️ Password admin masih dari sheet lama — pindahkan ke Script Properties.');
+    (r.payments.perluCek||[]).forEach(function(p){warn.push('❗ Perlu cek: '+E(p.pay_id)+' · '+E(p.nama)+' · '+E(p.catatan));});
+    h+=warn.length?'<div class="rzx-box">'+warn.join('<br>')+'</div>':'<div class="rzx-chip ok">✅ Semua sehat</div>';
+    h+='<div class="rzx-h" style="margin-top:12px">⚙️ Script Properties</div>';
+    h+=r.props.map(function(p){
+      return '<div class="rzx-row"><span>'+E(p.label)+'</span><b>'+(p.terisi?(p.secret?'✅ terisi':E(p.nilai)):'❌ kosong')+'</b>'+(p.set?'<button class="rzx-cp" data-prop="'+E(p.k)+'" data-sec="'+(p.secret?1:0)+'">Ubah</button>':'')+'</div>';
+    }).join('');
+    out.innerHTML=h;
+    out.querySelectorAll('[data-prop]').forEach(function(b){b.onclick=function(){
+      var k=b.getAttribute('data-prop'),v=prompt('Nilai baru untuk '+k+' (kosongkan untuk menghapus):','');
+      if(v===null)return;
+      api('set_prop',{key:k,value:v}).then(function(r){toast(r.status==='ok'?'✅ Tersimpan':'❌ '+(r.message||'Gagal'));health();});
+    };});
+  }).catch(function(){out.innerHTML='<div class="rzx-chip bad">Koneksi gagal</div>';});
+}
+})();
+</script>
+
+<style id="rzt-v22-polish">
+/* ═══════════════════════════════════════════════════════════════
+   v22 — POLISH LOW-POLY
+   1) Tombol Bayar Otomatis (QRIS) + modal bayar
+   2) Tab Maintenance (panel admin)
+   3) Panel Member (dropdown ⋯, modal login, dashboard, riwayat)
+   ═══════════════════════════════════════════════════════════════ */
+
+@keyframes rz22In{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+@keyframes rz22Shine{0%,55%{left:-70%;}100%{left:135%;}}
+@keyframes rz22Bolt{0%,100%{transform:scale(1) rotate(0);}50%{transform:scale(1.18) rotate(-8deg);}}
+
+/* ───────────────────────── 1. TOMBOL QRIS ───────────────────────── */
+html body :is(.az-btn,#az-body .rzt2-btn:not(.sm):not(.rzt2-wa):not(.rzt2-ghost):not(#gb):not(#gb)):not(#gb){
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;margin:12px 0 4px;padding:14px 16px;border-radius:18px;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:14.5px;font-weight:800;letter-spacing:.2px;line-height:1.2;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:0 1px 0 rgba(255,255,255,.55) !important;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B 0%,#FFD000 50%,#FFB200 100%) !important;
+  border:3px solid #7A4B00 !important;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(150,80,0,.2),0 5px 0 #7A4B00,0 12px 22px rgba(200,120,0,.34) !important;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+}
+html body :is(.az-btn,#az-body .rzt2-btn:not(.sm):not(.rzt2-wa):not(.rzt2-ghost):not(#gb):not(#gb)):not(#gb)::after{
+  content:"";position:absolute;top:0;bottom:0;width:40%;left:-70%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);
+  animation:rz22Shine 3.8s ease-in-out 1.2s infinite;
+}
+html body :is(.az-btn,#az-body .rzt2-btn:not(.sm):not(.rzt2-wa):not(.rzt2-ghost):not(#gb):not(#gb)):not(#gb):hover{
+  filter:saturate(1.1) brightness(1.03);transform:translateY(-2px);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.8),inset 0 -3px 0 rgba(150,80,0,.2),0 7px 0 #7A4B00,0 16px 26px rgba(200,120,0,.4) !important;
+}
+html body :is(.az-btn,#az-body .rzt2-btn:not(.sm):not(.rzt2-wa):not(.rzt2-ghost):not(#gb):not(#gb)):not(#gb):active{
+  transform:translateY(4px);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 1px 0 #7A4B00,0 3px 6px rgba(200,120,0,.3) !important;
+}
+html body :is(.az-btn,#az-body .rzt2-btn:not(.sm):not(.rzt2-wa):not(.rzt2-ghost):not(#gb):not(#gb)):not(#gb):disabled{
+  opacity:.65;cursor:wait;transform:translateY(3px);filter:grayscale(.2);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 2px 0 #7A4B00 !important;
+}
+html body :is(.az-btn,#az-body .rzt2-btn:not(.sm):not(.rzt2-wa):not(.rzt2-ghost):not(#gb):not(#gb)):not(#gb):disabled::after{animation:none;display:none;}
+html body .az-btn .az-bolt{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font-size:15px;line-height:1;background:#fff;border:2px solid #7A4B00;box-shadow:0 2px 0 #7A4B00;text-shadow:none;animation:rz22Bolt 2.2s ease-in-out infinite;}
+html body .az-btn .az-t{-webkit-text-fill-color:#3B2600;}
+html body .az-btn .az-tag{
+  padding:2px 9px;border-radius:99px;font-size:10.5px;font-weight:900;letter-spacing:.8px;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;text-shadow:none !important;
+  background:#fff;border:2px solid #12307A;box-shadow:0 2px 0 #12307A;
+}
+/* keterangan di bawah tombol */
+html body .az-hint{
+  display:table;margin:11px auto 2px;padding:4px 13px;border-radius:99px;
+  font-size:11px;font-weight:800;text-align:center;line-height:1.4;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;
+  background:#fff;border:2px solid #12307A;box-shadow:0 2px 0 #12307A;
+}
+html body #rztAutoBuy{margin-top:6px;}
+
+/* ── modal "Scan & Bayar" ── */
+html body #az-body .az-qr{margin:14px 0 8px;}
+html body #az-body :is(.az-qr canvas,.az-qr img){
+  padding:12px;border-radius:20px;background:#fff;border:3px solid #12307A;
+  box-shadow:0 5px 0 #12307A,0 14px 26px rgba(36,86,201,.28);
+}
+html body #az-body .az-total:not(#gb){
+  display:table;margin:12px auto 6px;padding:8px 24px;border-radius:16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;letter-spacing:.3px;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.3);
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#1B439F);
+  border:3px solid #12307A;box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #12307A;
+}
+html body #az-body .az-cd:not(#gb){
+  display:table;margin:10px auto;padding:4px 14px;border-radius:99px;font-size:12.5px;font-weight:800;
+  color:#5A3A00 !important;-webkit-text-fill-color:#5A3A00 !important;background:#FFE680;border:2px solid #7A4B00;box-shadow:0 2px 0 #7A4B00;
+}
+html body #az-body .az-cd:empty{display:none;}
+html body #az-body .rzt2-note:not(#gb){
+  background:#fff;border:2px dashed #12307A;border-radius:14px;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-weight:700;
+}
+html body #az-body .rzt2-err:not(#gb){
+  margin-top:10px;padding:10px 12px;border-radius:14px;background:#FFF1F1;border:2.5px solid #7F1D1D;box-shadow:0 3px 0 #7F1D1D;
+  color:#9B1C1C !important;-webkit-text-fill-color:#9B1C1C !important;font-weight:700;font-size:12.5px;
+}
+/* kartu akun setelah lunas */
+html body #az-body .az-acc:not(#gb){
+  margin-top:12px;padding:14px;border-radius:18px;border:3px solid #12307A;font-size:13px;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF);box-shadow:0 5px 0 #12307A,0 12px 20px rgba(36,86,201,.16);
+  animation:rz22In .45s ease both;
+}
+html body #az-body .az-acc > b{display:block;margin-bottom:6px;font-size:15px;font-weight:800;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+html body #az-body .az-kv{padding:7px 0;border-bottom:1.5px dashed rgba(18,48,122,.22);}
+html body #az-body .az-kv:last-child{border-bottom:0;}
+html body #az-body .az-kv span:first-child{min-width:64px;font-size:11.5px;font-weight:700;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+html body #az-body .az-kv span:nth-child(2){flex:1;text-align:right;font-weight:800;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+html body #az-body .az-cp:not(#gb){
+  padding:4px 11px;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);border:2px solid #7A4B00;box-shadow:0 2px 0 #7A4B00;
+  transition:transform .1s,box-shadow .1s;
+}
+html body #az-body .az-cp:active{transform:translateY(2px);box-shadow:0 0 0 #7A4B00;}
+html body #az-body .rzt2-btn.rzt2-ghost:not(#gb){
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;border:2.5px solid #12307A !important;box-shadow:0 4px 0 #12307A !important;font-weight:800;
+}
+html body #az-body .rzt2-btn.rzt2-wa:not(#gb){
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:3px solid #0B4F25 !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 #0B4F25 !important;font-weight:800;
+}
+
+/* ─────────────────── bahan bersama: .rzx-* (Maintenance + Member) ─────────────────── */
+html body :is(#tab-maint,#page-langganan) .rzx-card:not(#gb){
+  position:relative;margin:0 0 16px;padding:16px 14px 14px;border-radius:20px;border:3px solid #12307A;color:#0F1B3D;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF);
+  box-shadow:0 5px 0 #12307A,0 12px 20px rgba(36,86,201,.16);animation:rz22In .45s ease both;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-card .rzx-card:not(#gb){background:#fff;border-width:2.5px;border-radius:16px;box-shadow:0 4px 0 #12307A;margin:12px 0 14px;padding:12px;}
+html body :is(#tab-maint,#page-langganan) .rzx-h:not(#gb){
+  display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 15px;border-radius:12px 12px 12px 3px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:800;line-height:1.3;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 1px 0 rgba(10,30,90,.4);
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9);border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-sub{margin:16px 0 8px;font-size:12px;font-weight:800;color:#12307A !important;-webkit-text-fill-color:#12307A !important;}
+html body :is(#tab-maint,#page-langganan) .rzx-lbl{display:block;margin:8px 0 4px;font-size:11px;font-weight:800;color:#12307A !important;-webkit-text-fill-color:#12307A !important;opacity:1;}
+html body :is(#tab-maint,#page-langganan) .rzx-sec:not(#gb){
+  display:inline-block;margin:24px 0 12px;padding:6px 16px;border-radius:12px 12px 12px 3px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:800;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 1px 0 rgba(10,30,90,.4);
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9);border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;
+}
+/* baris label : nilai */
+html body :is(#tab-maint,#page-langganan) .rzx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1.5px dashed rgba(18,48,122,.2);word-break:break-word;}
+html body :is(#tab-maint,#page-langganan) .rzx-row:last-child{border-bottom:0;}
+html body :is(#tab-maint,#page-langganan) .rzx-row > span:not(.rzx-chip){flex:none;opacity:1 !important;font-size:11.5px;font-weight:700;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+html body :is(#tab-maint,#page-langganan) .rzx-row > b{flex:1;min-width:0;text-align:right;font-size:13px;font-weight:800;overflow-wrap:anywhere;word-break:normal;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+/* input */
+html body :is(#tab-maint,#page-langganan) .rzx-in:not(#gb){
+  display:block;width:100%;box-sizing:border-box;height:46px;margin:0 0 12px;padding:0 14px;border-radius:14px;outline:0;
+  border:3px solid #12307A !important;background:#fff !important;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;
+  box-shadow:inset 0 2px 0 rgba(18,48,122,.08),0 4px 0 #12307A;transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-in:focus{transform:translateY(-2px);border-color:#FFB200 !important;box-shadow:0 0 0 4px rgba(255,200,40,.35),0 6px 0 #12307A;}
+html body :is(#tab-maint,#page-langganan) .rzx-in::placeholder{color:#7A8AAE;-webkit-text-fill-color:#7A8AAE;font-weight:500;opacity:1;}
+html body :is(#tab-maint,#page-langganan) .rzx-inline{display:flex;align-items:flex-start;gap:10px;}
+html body :is(#tab-maint,#page-langganan) .rzx-inline .rzx-in{flex:1;min-width:0;margin:0 0 4px;}
+html body :is(#tab-maint,#page-langganan) .rzx-inline .rzx-btn:not(#gb){flex:none;margin:0 0 4px;height:46px;white-space:nowrap;}
+/* tombol */
+html body :is(#tab-maint,#page-langganan) .rzx-btn:not(#gb){
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:4px 6px 8px 0;padding:11px 16px;border-radius:14px;cursor:pointer;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:12.5px;font-weight:800;line-height:1.2;text-shadow:none;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B 0%,#FFD000 50%,#FFB200 100%);
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;border:3px solid #7A4B00;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #7A4B00;transition:transform .12s,box-shadow .12s,filter .15s;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-btn.g:not(#gb){
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF);
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-btn.ok:not(#gb){
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D);
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #0B4F25;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #0B4F25;text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+html body :is(#tab-maint,#page-langganan) .rzx-btn.r:not(#gb){
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#F87171,#B91C1C);
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #7F1D1D;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 4px 0 #7F1D1D;text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+html body :is(#tab-maint,#page-langganan) .rzx-btn:not(#gb):hover{filter:brightness(1.05);transform:translateY(-1px);}
+html body :is(#tab-maint,#page-langganan) .rzx-btn:not(#gb):active{transform:translateY(3px);box-shadow:0 1px 0 #7A4B00;}
+html body :is(#tab-maint,#page-langganan) .rzx-btn.g:not(#gb):active{box-shadow:0 1px 0 #12307A;}
+html body :is(#tab-maint,#page-langganan) .rzx-btn.ok:not(#gb):active{box-shadow:0 1px 0 #0B4F25;}
+html body :is(#tab-maint,#page-langganan) .rzx-btn.r:not(#gb):active{box-shadow:0 1px 0 #7F1D1D;}
+html body :is(#tab-maint,#page-langganan) .rzx-btn:not(#gb):disabled{opacity:.55;cursor:wait;transform:translateY(2px);}
+/* tombol kecil: salin / chat / ubah */
+html body :is(#tab-maint,#page-langganan) .rzx-cp:not(#gb){
+  flex:none;display:inline-flex;align-items:center;padding:4px 10px;border-radius:9px;cursor:pointer;
+  font-size:11px;font-weight:800;text-decoration:none;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);border:2px solid #7A4B00;box-shadow:0 2px 0 #7A4B00;
+  transition:transform .1s,box-shadow .1s;
+}
+html body :is(#tab-maint,#page-langganan) a.rzx-cp:not(#gb){
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D);
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border-color:#0B4F25;box-shadow:0 2px 0 #0B4F25;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-cp:not(#gb):active{transform:translateY(2px);box-shadow:0 0 0 #7A4B00;}
+/* chip status */
+html body :is(#tab-maint,#page-langganan) .rzx-chip{
+  display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;white-space:nowrap;
+  font-size:10.5px;font-weight:800;background:#DCE8FF;color:#12307A;-webkit-text-fill-color:currentColor;border:2px solid #12307A;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-chip.ok{background:#DDF8E8;color:#0B4F25;border-color:#0B4F25;}
+html body :is(#tab-maint,#page-langganan) .rzx-chip.bad{background:#FEE2E2;color:#7F1D1D;border-color:#7F1D1D;}
+html body :is(#tab-maint,#page-langganan) .rzx-chip.w{background:#FFF1BF;color:#6B4200;border-color:#7A4B00;}
+/* kotak peringatan / info */
+html body :is(#tab-maint,#page-langganan) .rzx-box:not(#gb){
+  margin-top:10px;padding:10px 12px;border-radius:14px;font-size:12.5px;line-height:1.65;font-weight:600;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;background:#FFF4C7;border:2.5px solid #7A4B00;box-shadow:0 3px 0 #7A4B00;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-lock:not(#gb){
+  margin:10px 0 0;padding:12px 14px;border-radius:16px;font-size:12.5px;font-weight:600;line-height:1.6;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;background:#FFF4C7 !important;border:2.5px solid #7A4B00 !important;box-shadow:0 3px 0 #7A4B00;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-lock.rzx-info:not(#gb){
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;border-color:#12307A !important;box-shadow:0 4px 0 #12307A;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-trx:not(#gb){
+  margin:0 0 12px;padding:12px 14px;border-radius:16px;font-size:12.5px;color:#0F1B3D;
+  background:#fff;border:2.5px solid #12307A;box-shadow:0 4px 0 #12307A;
+}
+html body :is(#tab-maint,#page-langganan) .rzx-trx > div[style*="opacity"]{opacity:1 !important;color:#4B628F !important;font-weight:700;}
+html body #page-langganan .rzx-box:not(#gb){
+  background:#fff;border:2px solid #12307A;box-shadow:0 3px 0 #12307A;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;
+}
+
+/* ──────────────────────── 2. TAB MAINTENANCE ──────────────────────── */
+html body #page-admin #tab-maint .card-heading:not(#gb){
+  display:inline-block;padding:7px 16px;margin-bottom:16px;border-radius:12px 12px 12px 3px;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;text-shadow:0 1px 0 rgba(10,30,90,.4);
+}
+html body #tab-maint .rzx-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:2px 0 14px;}
+html body #tab-maint .rzx-tools .rzx-btn:not(#gb){margin:0;width:100%;padding:12px 10px;}
+html body #tab-maint .rzx-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:2px dashed rgba(18,48,122,.3);}
+html body #tab-maint .rzx-acts .rzx-btn:not(#gb){margin:0;flex:1 1 auto;padding:9px 12px;}
+html body #tab-maint #mtToolRes:not(:empty){
+  margin-top:12px;padding:9px 12px;border-radius:12px;background:#fff;border:2px solid #12307A;box-shadow:0 3px 0 #12307A;
+  font-size:12.5px;font-weight:700;color:#0F1B3D;word-break:break-word;
+}
+html body #tab-maint .rzx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px;margin:2px 0 14px;}
+html body #tab-maint .rzx-st:not(#gb){
+  --sb:#12307A;--sg:linear-gradient(165deg,#5B93FF,#1E49AE);
+  position:relative;overflow:hidden;padding:12px 6px 10px;border-radius:16px;text-align:center;border:3px solid var(--sb);
+  background:var(--lp-blue) 0 0/240px 160px,var(--sg);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 4px 0 var(--sb);
+  animation:rz22In .5s cubic-bezier(.2,.9,.25,1.2) both;
+}
+html body #tab-maint .rzx-st:nth-child(2):not(#gb){--sb:#0B4F25;--sg:linear-gradient(165deg,#34D17A,#15803D);animation-delay:.04s;}
+html body #tab-maint .rzx-st:nth-child(3):not(#gb){--sb:#5F1010;--sg:linear-gradient(165deg,#F87171,#991B1B);animation-delay:.08s;}
+html body #tab-maint .rzx-st:nth-child(4):not(#gb){--sb:#34106E;--sg:linear-gradient(165deg,#A78BFA,#5B21B6);animation-delay:.12s;}
+html body #tab-maint .rzx-st:nth-child(5):not(#gb){--sb:#064E48;--sg:linear-gradient(165deg,#2DD4BF,#0F766E);animation-delay:.16s;}
+html body #tab-maint .rzx-st:nth-child(6):not(#gb){--sb:#7A4B00;--sg:linear-gradient(165deg,#FFE53B,#FFB200);animation-delay:.2s;}
+html body #tab-maint .rzx-st:nth-child(7):not(#gb){--sb:#1E1B6E;--sg:linear-gradient(165deg,#818CF8,#3730A3);animation-delay:.24s;}
+html body #tab-maint .rzx-st:nth-child(8):not(#gb){--sb:#7A3A06;--sg:linear-gradient(165deg,#FBA24A,#C2610C);animation-delay:.28s;}
+html body #tab-maint .rzx-st b{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;line-height:1.1;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.3);}
+html body #tab-maint .rzx-st small{display:block;margin-top:3px;font-size:10.5px;font-weight:800;opacity:.95;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 1px 0 rgba(0,0,0,.3);}
+html body #tab-maint .rzx-st:nth-child(6) :is(b,small){color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:0 1px 0 rgba(255,255,255,.5);}
+
+/* ───────────── 3. PANEL MEMBER: dropdown ⋯ ───────────── */
+html body #memberDotsBtn:not(#gb){
+  width:42px !important;height:42px !important;font-weight:900;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;
+  border:3px solid #7A4B00 !important;color:#3B2600 !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #7A4B00,0 8px 14px rgba(0,0,0,.25) !important;transition:transform .12s,box-shadow .12s !important;
+}
+html body #memberDotsBtn:not(#gb):hover{transform:translateY(-2px);}
+html body #memberDotsBtn:not(#gb):active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 1px 0 #7A4B00 !important;}
+html body #memberDropdown:not(#gb){
+  min-width:210px !important;padding:8px !important;border-radius:18px !important;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#DCE8FF) !important;
+  border:3px solid #12307A !important;box-shadow:0 6px 0 #12307A,0 18px 34px rgba(8,20,60,.45) !important;
+  backdrop-filter:none !important;-webkit-backdrop-filter:none !important;
+}
+html body #memberDropdown button{
+  padding:9px 10px !important;border-radius:12px !important;font-size:12.5px !important;font-weight:800 !important;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;
+  background:transparent !important;border:2px solid transparent !important;box-shadow:none !important;
+}
+html body #memberDropdown button:hover{background:#FFE680 !important;border-color:#7A4B00 !important;box-shadow:0 3px 0 #7A4B00 !important;}
+html body #memberDropdown button:active{transform:translateY(1px);}
+html body #memberAvatarBtn > button:last-child{color:#B91C1C !important;-webkit-text-fill-color:#B91C1C !important;}
+html body #memberAvatarBtn > button:last-child:hover{background:#FEE2E2 !important;}
+html body #memberDropdown div[style*="height:1px"]{height:0 !important;margin:2px 8px !important;background:none !important;border-top:2px dashed rgba(18,48,122,.22) !important;}
+html body #memberDropdown span[style*="border-radius:50%"]:not(#gb){
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#5B93FF,#2456C9) !important;border:2px solid #12307A;box-shadow:0 2px 0 #12307A;
+}
+html body #memberAvatarCircle:not(#gb){
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;border:2px solid #7A4B00;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;box-shadow:0 2px 0 #7A4B00;
+}
+
+/* ───────────── 3b. modal login member ───────────── */
+html body #memberLoginModal .modal:not(#gb){
+  padding:24px 20px !important;border-radius:24px !important;color:#0F1B3D !important;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#E4EEFE) !important;
+  border:3px solid #12307A !important;box-shadow:0 7px 0 #12307A,0 26px 60px rgba(0,0,0,.45) !important;
+}
+html body #memberLoginModal .modal > button:first-child{
+  background:#fff !important;border:2.5px solid #12307A !important;color:#12307A !important;font-weight:900;box-shadow:0 3px 0 #12307A;
+}
+html body #memberLoginModal div[style*="width:58px"]:not(#gb){
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;border:3px solid #7A4B00;color:#3B2600 !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #7A4B00 !important;
+}
+html body #memberLoginModal h3{color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-weight:800;}
+html body #memberLoginModal p{color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;font-weight:600;}
+html body #memberLoginModal p strong{color:#2456C9 !important;-webkit-text-fill-color:#2456C9 !important;}
+html body #memberLoginModal .field label{color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-weight:800 !important;}
+html body #memberHpInput:not(#gb){
+  height:50px;border-radius:14px !important;background:#fff !important;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;
+  border:3px solid #12307A !important;box-shadow:inset 0 2px 0 rgba(18,48,122,.08),0 4px 0 #12307A !important;outline:0;transition:transform .2s,box-shadow .2s;
+}
+html body #memberHpInput:focus{transform:translateY(-2px);border-color:#FFB200 !important;box-shadow:0 0 0 4px rgba(255,200,40,.35),0 6px 0 #12307A !important;}
+html body #memberHpInput::placeholder{color:#7A8AAE !important;-webkit-text-fill-color:#7A8AAE !important;font-weight:500;letter-spacing:0;}
+html body #memberLoginError:not(#gb){
+  background:#FFF1F1 !important;border:2.5px solid #7F1D1D !important;border-radius:14px !important;box-shadow:0 3px 0 #7F1D1D;
+  color:#9B1C1C !important;-webkit-text-fill-color:#9B1C1C !important;font-weight:700;
+}
+html body #memberLoginSubmitBtn:not(#gb){
+  position:relative;overflow:hidden;width:100%;height:52px;border-radius:16px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B 0%,#FFD000 50%,#FFB200 100%) !important;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:none !important;border:3px solid #7A4B00 !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 5px 0 #7A4B00 !important;transition:transform .15s,box-shadow .15s;
+}
+html body #memberLoginSubmitBtn *{color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:none !important;}
+html body #memberLoginSubmitBtn:not(#gb):hover{transform:translateY(-2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 7px 0 #7A4B00 !important;}
+html body #memberLoginSubmitBtn:not(#gb):active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 1px 0 #7A4B00 !important;}
+html body #memberLoginModal a[href*="wa.me"]:not(#gb){
+  border-radius:16px !important;padding:13px !important;font-weight:800 !important;text-decoration:none;
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:3px solid #0B4F25 !important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 #0B4F25 !important;text-shadow:0 1px 0 rgba(0,0,0,.3);transition:transform .12s,box-shadow .12s;
+}
+html body #memberLoginModal a[href*="wa.me"]:active{transform:translateY(3px);box-shadow:0 1px 0 #0B4F25 !important;}
+
+/* ───────────── 3c. dashboard member (#page-member) ───────────── */
+html body #page-member > div:first-child:not(#gb){
+  position:relative;overflow:hidden;margin:40px 0 14px;padding:16px;border-radius:22px;border:3px solid #12307A;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0 0%,#2559CC 55%,#1B439F 100%);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #12307A,0 14px 24px rgba(36,86,201,.3);animation:rz22In .5s ease both;
+}
+html body #page-member > div:first-child > div > div:first-child{color:#FFE680 !important;-webkit-text-fill-color:#FFE680 !important;letter-spacing:1.6px;}
+html body #page-member #memberGreet{color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(8,25,80,.45);}
+html body #page-member > div:first-child > button:not(#gb){
+  flex:none;padding:9px 16px !important;border-radius:12px !important;cursor:pointer;font-weight:800 !important;font-size:12px !important;
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#F87171,#B91C1C) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #7F1D1D !important;box-shadow:0 3px 0 #7F1D1D !important;text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+html body #page-member > div:first-child > button:not(#gb):active{transform:translateY(3px);box-shadow:0 0 0 #7F1D1D !important;}
+html body #page-member .rt-bar:not(#gb){
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;
+  border:2.5px solid #12307A !important;border-radius:16px !important;box-shadow:0 4px 0 #12307A !important;
+}
+html body #page-member .rt-bar:not(#gb){display:flex !important;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px !important;}
+html body #page-member .rt-bar .rt-dot{flex:none;position:static !important;margin:0 !important;}
+html body #page-member .rt-bar .rt-btn{margin-left:auto;}
+html body #page-member .rt-bar :is(.rt-label,.rt-time){color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-weight:700;}
+html body #page-member .rt-bar .rt-btn:not(#gb){
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200) !important;
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;border:2px solid #7A4B00 !important;box-shadow:0 3px 0 #7A4B00 !important;font-weight:800 !important;
+}
+html body #page-member .rt-bar .rt-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7A4B00 !important;}
+html body #page-member #memberResiInfo:not(#gb){
+  background:#fff !important;border:2px solid #12307A !important;box-shadow:0 2px 0 #12307A;
+  color:#12307A !important;-webkit-text-fill-color:#12307A !important;font-weight:800 !important;
+}
+html body #page-member #memberResiInfo svg{stroke:#12307A;}
+/* 3 kartu statistik */
+html body #page-member .stat-card:not(#gb){
+  --sb:#12307A;--sg:linear-gradient(165deg,#5B93FF,#1E49AE);
+  position:relative;overflow:hidden;text-align:center;padding:14px 6px 12px !important;border-radius:18px !important;border:3px solid var(--sb) !important;
+  background:var(--lp-blue) 0 0/240px 160px,var(--sg) !important;box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 var(--sb) !important;
+  animation:rz22In .55s cubic-bezier(.2,.9,.25,1.2) both;
+}
+html body #page-member .stat-card.d2:not(#gb){--sb:#0B4F25;--sg:linear-gradient(165deg,#34D17A,#15803D);}
+html body #page-member .stat-card.d3:not(#gb){--sb:#7A4B00;--sg:linear-gradient(165deg,#FFE53B,#FFB200);}
+html body #page-member .stat-card .stat-number{font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:800;line-height:1;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 2px 0 rgba(0,0,0,.3);}
+html body #page-member .stat-card .stat-label{margin-top:5px;font-size:11px;font-weight:800;opacity:.95;color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 1px 0 rgba(0,0,0,.3);}
+html body #page-member .stat-card.d3 :is(.stat-number,.stat-label){color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;text-shadow:0 1px 0 rgba(255,255,255,.5);}
+/* judul bagian */
+html body #page-member .sec-label:not(#gb){
+  display:inline-block;margin:0 0 12px;padding:6px 16px;border-radius:12px 12px 12px 3px;font-size:12.5px;font-weight:800;letter-spacing:.2px;text-transform:none;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;text-shadow:0 1px 0 rgba(10,30,90,.4);
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9);border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;
+}
+/* kartu langganan */
+html body #page-member .member-order-card:not(#gb){
+  position:relative;overflow:hidden;margin-bottom:14px;padding:14px;border-radius:20px !important;border:3px solid #12307A !important;color:#0F1B3D;
+  background:var(--lp-pale) 0 0/180px 108px,linear-gradient(180deg,#FFFFFF,#D6E4FF) !important;box-shadow:0 5px 0 #12307A,0 12px 20px rgba(36,86,201,.18) !important;
+}
+html body #page-member .member-order-card:hover{transform:translateY(-2px);border-color:#12307A !important;box-shadow:0 7px 0 #12307A,0 16px 24px rgba(36,86,201,.2) !important;}
+html body #page-member .member-order-card::before{display:none;}
+html body #page-member .moc-head{gap:12px;margin-bottom:12px;}
+html body #page-member .moc-icon:not(#gb){
+  width:44px;height:44px;border-radius:13px;color:#fff;border:2.5px solid #12307A;box-shadow:0 3px 0 #12307A;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(165deg,#3F7BF0,#2456C9) !important;
+}
+html body #page-member .moc-app{font-size:15px;font-weight:800;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;}
+html body #page-member .moc-resi{font-size:11px;font-weight:700;color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+html body #page-member .moc-badge:not(#gb){padding:5px 11px;border-radius:99px;font-size:10.5px;font-weight:800;letter-spacing:.2px;text-transform:none;white-space:nowrap;}
+html body #page-member .moc-badge.moc-aktif:not(#gb){
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#34D17A,#15803D);color:#fff !important;-webkit-text-fill-color:#fff !important;border:2px solid #0B4F25;text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+html body #page-member .moc-badge.moc-warn:not(#gb){
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;border:2px solid #7A4B00;
+}
+html body #page-member .moc-badge.moc-exp:not(#gb){
+  background:var(--lp-neu) 0 0/180px 108px,linear-gradient(180deg,#F87171,#B91C1C);color:#fff !important;-webkit-text-fill-color:#fff !important;border:2px solid #7F1D1D;text-shadow:0 1px 0 rgba(0,0,0,.3);
+}
+html body #page-member .moc-row{gap:8px;margin-bottom:8px;}
+html body #page-member .moc-chip:not(#gb){
+  padding:7px 11px;border-radius:13px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.85);border:2px solid rgba(18,48,122,.3);
+  color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;
+}
+html body #page-member .moc-chip strong{color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;font-weight:800;}
+html body #page-member .moc-progress-wrap{margin-top:12px;}
+html body #page-member .moc-progress-label{margin-bottom:6px;font-size:11.5px;font-weight:700;}
+html body #page-member .moc-progress-label span{color:#4B628F !important;-webkit-text-fill-color:#4B628F !important;}
+html body #page-member .moc-progress-label span:last-child{color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;font-weight:800;}
+html body #page-member .moc-progress-bar:not(#gb){height:14px;border-radius:99px;background:#fff;border:2.5px solid #12307A;box-shadow:inset 0 2px 0 rgba(18,48,122,.12);}
+html body #page-member .moc-progress-fill:not(#gb){
+  border-radius:99px;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px),linear-gradient(180deg,#34D17A,#15803D) !important;
+}
+html body #page-member .moc-progress-fill[style*="var(--yellow)"]:not(#gb){
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.4) 0 6px,transparent 6px 12px),linear-gradient(180deg,#FFD000,#F59E0B) !important;
+}
+html body #page-member .moc-progress-fill[style*="var(--red)"]:not(#gb){
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 6px,transparent 6px 12px),linear-gradient(180deg,#F87171,#B91C1C) !important;
+}
+html body #page-member .moc-klaim:not(#gb){
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:11px;border-radius:14px;cursor:pointer;font-weight:800;font-size:12.5px;
+  background:var(--lp-blue) 0 0/240px 160px,linear-gradient(180deg,#5B93FF,#2456C9) !important;
+  color:#fff !important;-webkit-text-fill-color:#fff !important;border:2.5px solid #12307A !important;box-shadow:0 4px 0 #12307A !important;text-shadow:0 1px 0 rgba(10,30,90,.45);
+  transition:transform .12s,box-shadow .12s;
+}
+html body #page-member .moc-klaim:not(#gb):active{transform:translateY(3px);box-shadow:0 1px 0 #12307A !important;}
+html body #page-member .moc-expired-overlay{opacity:.5;}
+
+/* ───────────── responsif & aksesibilitas ───────────── */
+@media (max-width:480px){
+  html body :is(#tab-maint,#page-langganan) .rzx-inline{flex-wrap:wrap;}
+  html body :is(#tab-maint,#page-langganan) .rzx-inline .rzx-in{flex:1 1 100%;}
+  html body :is(#tab-maint,#page-langganan) .rzx-inline .rzx-btn:not(#gb){flex:1 1 100%;margin-bottom:8px;}
+  html body #tab-maint .rzx-tools{grid-template-columns:1fr 1fr;gap:10px;}
+  html body #az-body .az-total{font-size:23px;}
+}
+@media (max-width:360px){
+  html body #tab-maint .rzx-tools{grid-template-columns:1fr;}
+  html body #page-member .stat-card .stat-number{font-size:22px;}
+}
+@media (prefers-reduced-motion:reduce){
+  html body .az-btn::after,html body .az-btn .az-bolt,
+  html body :is(.rzx-card,.rzx-st,.az-acc,#page-member .stat-card,#page-member > div:first-child){animation:none !important;}
+}
+
+</style>
 </body>
 </html>
