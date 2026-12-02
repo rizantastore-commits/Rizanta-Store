@@ -8210,6 +8210,7 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <button class="admin-tab" id="tabNotif" onclick="switchTab('notif')">🔔 Notif & Klaim</button>
       <button class="admin-tab" id="tabMember" onclick="switchTab('member')">👥 Member</button>
       <button class="admin-tab" id="tabDeposit" onclick="switchTab('deposit')">💰 Deposit</button>
+      <button class="admin-tab" id="tabSpin" onclick="switchTab('spin')">🎡 Spin</button>
       <button class="admin-tab" id="tabAutoorder" onclick="switchTab('autoorder')">🤖 Order Otomatis</button>
       <button class="admin-tab" id="tabMaint" onclick="switchTab('maint')">🧰 Maintenance</button>
     </div>
@@ -8766,6 +8767,14 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <div id="depositAdminBox" class="rz-skip"></div>
     </div>
   </div><!-- /tab-deposit -->
+
+  <!-- Tab: Spin Wheel -->
+  <div id="tab-spin" class="tab-content">
+    <div class="card d1">
+      <div class="card-heading">🎡 Spin Wheel Member</div>
+      <div id="spinAdminBox" class="rz-skip"></div>
+    </div>
+  </div><!-- /tab-spin -->
 
   <!-- Tab: Order Otomatis -->
   <div id="tab-autoorder" class="tab-content">
@@ -11233,6 +11242,7 @@ function switchTab(tab){
   if(tab==='notif' && window.rzt2AdminRender) rzt2AdminRender();
   if(tab==='member' && window.renderAdminMember) renderAdminMember();
   if(tab==='deposit' && window.renderAdminDeposit) renderAdminDeposit();
+  if(tab==='spin' && window.renderAdminSpin) renderAdminSpin();
   if(tab==='autoorder' && window.renderAdminAuto) renderAdminAuto();
   if(tab==='maint' && window.renderAdminMaint) renderAdminMaint();
 }
@@ -20699,7 +20709,7 @@ function tgl(iso){var t=Date.parse(iso);return isNaN(t)?'-':new Date(t).toLocale
 function jget(p){var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k]);}).join('&');return fetch(CFG.scriptUrl+'?'+q).then(function(r){return r.json();});}
 function jpost(b){return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.text();}).then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('Balasan server bukan JSON');}});}
 function fmtIn(el){var n=num(el.value);el.value=n?n.toLocaleString('id-ID'):'';}
-var JENIS={topup:'Top up QRIS',tambah:'Ditambah admin',kurang:'Dikurangi admin',bayar:'Pembayaran',refund:'Pengembalian dana'};
+var JENIS={topup:'Top up QRIS',tambah:'Ditambah admin',kurang:'Dikurangi admin',bayar:'Pembayaran',refund:'Pengembalian dana',spin:'🎡 Hadiah Spin'};
 
 /* ═════════ MEMBER ═════════ */
 var S={saldo:null,riwayat:[],min:10000,max:2000000,kreditTotal:false,err:'',at:0,tk:''};
@@ -20765,6 +20775,7 @@ function closeSheet(){
   document.body.style.overflow='';loadMe();
 }
 window.rzdOpen=openSheet;
+window.rzdRefresh=function(){loadMe();};
 function paintBal(){var b=$('rzdBal');if(b)b.textContent=S.saldo!=null?rp(S.saldo):(S.err?'—':'…');}
 function stopPoll(){if(timer){clearInterval(timer);timer=null;}if(cdTimer){clearInterval(cdTimer);cdTimer=null;}}
 function pending(){
@@ -20978,6 +20989,848 @@ function aHistory(hp,nama){
       return '<div class="rzd-li"><div class="l"><div class="t">'+E(JENIS[x.jenis]||x.jenis)+(hp?'':' · '+E(names[x.hp]||x.hp))+'</div><div class="d">'+tgl(x.waktu)+(x.oleh?' · '+E(x.oleh):'')+(x.catatan?' · '+E(x.catatan):'')+(x.ref?' · '+E(x.ref):'')+'</div></div>'+
         '<div class="r"><b class="'+(p?'p':'m')+'">'+(p?'+':'−')+rp(Math.abs(x.jumlah))+'</b><small>Saldo '+rp(x.saldo_akhir)+'</small></div></div>';}).join('');
   }).catch(function(e){var b=$('rzdHB');if(b)b.innerHTML='<div class="rzd-err">'+E(e.message||'Koneksi gagal')+'</div>';});
+}
+})();
+</script>
+
+
+<!-- ═══ RIZANTA: Spin Wheel harian (kartu di Member + roda + riwayat hadiah + tab admin 🎡 Spin) ═══ -->
+<style>
+/* ── kartu di dashboard member ── */
+html body .rzs-card{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:20px;cursor:pointer;overflow:hidden;
+  background:linear-gradient(165deg,#A78BFA,#5B21B6);border:3px solid #2E1170;box-shadow:0 5px 0 #2E1170;color:#fff;-webkit-tap-highlight-color:transparent;}
+html body .rzs-card:active{transform:translateY(3px);box-shadow:0 2px 0 #2E1170;}
+html body .rzs-card .ic{flex:none;font-size:38px;line-height:1;animation:rzsWob 3.2s ease-in-out infinite;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25));}
+@keyframes rzsWob{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+html body .rzs-card .tx{min-width:0;flex:1;}
+html body .rzs-card .t1{font:800 16px/1.2 'Baloo 2','Nunito',sans-serif;color:#fff !important;-webkit-text-fill-color:#fff !important;}
+html body .rzs-card .t2{font:700 11.5px/1.4 'Nunito',sans-serif;color:#fff !important;-webkit-text-fill-color:#fff !important;opacity:.92;margin-top:2px;}
+html body .rzs-card .go{flex:none;border:2.5px solid #7A4B00;border-radius:14px;padding:10px 14px;font:800 13px 'Baloo 2','Nunito',sans-serif;background:linear-gradient(165deg,#FFE53B,#FFB200);
+  color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;box-shadow:0 3px 0 #7A4B00;white-space:nowrap;}
+html body .rzs-card .go.z{background:#E8E3FA;border-color:#2E1170;color:#2E1170 !important;-webkit-text-fill-color:#2E1170 !important;box-shadow:0 3px 0 #2E1170;}
+html body .rzs-card .dot{position:absolute;top:8px;right:10px;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#EF4444;border:2px solid #fff;color:#fff;font:800 11px/16px 'Nunito',sans-serif;text-align:center;}
+
+/* ── lembar spin ── */
+.rzs-tix{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:16px;color:#fff;
+  background:linear-gradient(165deg,#A78BFA,#5B21B6);border:2.5px solid #2E1170;box-shadow:0 3px 0 #2E1170;}
+.rzs-tix .l{font-size:12px;font-weight:800;}
+.rzs-tix .l small{display:block;font-weight:700;opacity:.9;font-size:10.5px;}
+.rzs-tix .tk{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;}
+.rzs-tix .tk i{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;background:linear-gradient(165deg,#FFE53B,#FFB200);border:2px solid #7A4B00;}
+.rzs-tix .tk i.off{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);filter:grayscale(1);opacity:.7;}
+.rzs-stage{position:relative;width:100%;max-width:320px;margin:6px auto 4px;aspect-ratio:1/1;}
+.rzs-pin{position:absolute;left:50%;top:-6px;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #EF4444;filter:drop-shadow(0 3px 0 #7F1D1D);}
+.rzs-pin:after{content:"";position:absolute;left:-6px;top:-27px;width:12px;height:12px;border-radius:50%;background:#FFE53B;border:2px solid #7A4B00;}
+.rzs-disc{position:absolute;inset:0;border-radius:50%;border:5px solid #12307A;box-shadow:0 6px 0 #12307A,0 0 0 5px #FFB200 inset;background:#fff;overflow:hidden;}
+.rzs-disc canvas{display:block;width:100%;height:100%;transition:transform 4.8s cubic-bezier(.12,.7,.1,1);will-change:transform;}
+.rzs-disc canvas.nt{transition:none;}
+.rzs-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:78px;height:78px;border-radius:50%;border:4px solid #12307A;cursor:pointer;
+  background:linear-gradient(165deg,#FFE53B,#FFB200);box-shadow:0 4px 0 #7A4B00;font:800 16px 'Baloo 2','Nunito',sans-serif;color:#3B2600;-webkit-text-fill-color:#3B2600;-webkit-tap-highlight-color:transparent;}
+.rzs-hub:active{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #7A4B00;}
+.rzs-hub:disabled{opacity:.6;cursor:default;filter:grayscale(.4);}
+.rzs-pz{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.rzs-pz span{padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:#fff;border:2px solid #12307A;color:#12307A;}
+.rzs-res{text-align:center;padding:18px 12px 8px;}
+.rzs-res .big{font-size:64px;line-height:1.1;animation:rzsPop .6s cubic-bezier(.2,1.6,.4,1);}
+@keyframes rzsPop{from{transform:scale(.2) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
+.rzs-res h3{margin:6px 0 2px;font:800 22px 'Baloo 2','Nunito',sans-serif;color:#0F1B3D;}
+.rzs-res p{margin:0 0 6px;font-size:12.5px;font-weight:700;line-height:1.55;color:#4B628F;}
+.rzs-hi{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:9px;border-radius:15px;background:#fff;border:2px solid rgba(18,48,122,.28);}
+.rzs-hi .e{flex:none;font-size:28px;width:40px;text-align:center;}
+.rzs-hi .m{min-width:0;flex:1;}
+.rzs-hi .a{font-size:13.5px;font-weight:800;color:#0F1B3D;overflow-wrap:anywhere;}
+.rzs-hi .b{font-size:11px;font-weight:700;color:#4B628F;overflow-wrap:anywhere;}
+.rzs-chip{flex:none;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:800;border:2px solid;white-space:nowrap;}
+.rzs-chip.g{background:#DDF8E8;border-color:#0B4F25;color:#0B4F25;}
+.rzs-chip.o{background:#FFF1BF;border-color:#7A4B00;color:#5C3B00;}
+.rzs-chip.b{background:#DCE8FF;border-color:#12307A;color:#12307A;}
+.rzs-chip.x{background:#EEF1F8;border-color:#8DA2C8;color:#4B628F;}
+.rzs-chip.r{background:#FEE2E2;border-color:#7F1D1D;color:#7F1D1D;}
+.rzs-acts{display:flex;gap:8px;margin:-2px 0 11px;}
+.rzs-acts button{flex:1;padding:9px 6px;border-radius:12px;font:800 12px 'Baloo 2','Nunito',sans-serif;cursor:pointer;border:2.5px solid #12307A;background:#fff;color:#12307A;}
+.rzs-acts button.p{background:linear-gradient(180deg,#34D17A,#15803D);border-color:#0B4F25;color:#fff;}
+.rzs-acts button.m{background:linear-gradient(180deg,#F87171,#B91C1C);border-color:#7F1D1D;color:#fff;}
+.rzs-acts button:disabled{opacity:.55;}
+.rzs-ta{width:100%;min-height:74px;padding:10px 12px;border-radius:14px;border:2.5px solid #12307A;background:#fff !important;color:#0F1B3D !important;-webkit-text-fill-color:#0F1B3D !important;font:700 13.5px 'Nunito',sans-serif;resize:vertical;}
+.rzs-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rzs-bar{height:7px;border-radius:99px;background:#E1E8F7;overflow:hidden;margin-top:5px;}
+.rzs-bar i{display:block;height:100%;background:linear-gradient(90deg,#5B93FF,#A78BFA);}
+.rzs-off{opacity:.55;}
+.rzs-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin-bottom:14px;border-radius:18px;border:2.5px solid #12307A;background:linear-gradient(180deg,#FFFFFF,#E4EDFF);box-shadow:0 4px 0 #12307A;color:#0F1B3D;}
+.rzs-sw b{display:block;font:800 16px 'Baloo 2','Nunito',sans-serif;color:#0F1B3D;}
+.rzs-sw span{font-size:11.5px;font-weight:700;color:#4B628F;}
+.rzs-sec{margin:18px 0 8px;font:800 15px 'Baloo 2','Nunito',sans-serif;}
+@media (prefers-reduced-motion:reduce){.rzs-card .ic,.rzs-res .big{animation:none;}.rzs-disc canvas{transition-duration:.01s;}}
+/* ── spin v2: LED, pin, glow, ticker, confetti ── */
+.rzs-disc canvas{transition:none !important;}
+.rzs-stage{padding:0;}
+.rzs-led{position:absolute;inset:0;z-index:1;pointer-events:none;}
+.rzs-led i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#FFE53B;border:1.5px solid #7A4B00;
+  transform:rotate(var(--r)) translateY(calc(var(--rad,150px) * -1));animation:rzsLed 1.1s steps(1) infinite;}
+.rzs-led i:nth-child(even){animation-delay:.55s;}
+@keyframes rzsLed{0%{background:#FFE53B;box-shadow:0 0 6px 1px #FFE53B}50%{background:#FFF7C2;box-shadow:none}}
+.rzs-stage.go .rzs-led i{animation-duration:.28s;}
+.rzs-stage.go .rzs-led i:nth-child(even){animation-delay:.14s;}
+.rzs-stage.win .rzs-led i{animation-duration:.18s;background:#34D17A;}
+.rzs-stage.win .rzs-disc{animation:rzsGlow .5s ease-in-out 3;}
+@keyframes rzsGlow{50%{box-shadow:0 6px 0 #12307A,0 0 0 5px #FFB200 inset,0 0 26px 8px rgba(255,229,59,.85);}}
+.rzs-pin{transform-origin:50% 0;z-index:3;}
+.rzs-stage.go .rzs-hub{animation:rzsHub .5s ease-in-out infinite;}
+@keyframes rzsHub{50%{filter:brightness(1.15);}}
+.rzs-feed{margin-top:10px;overflow:hidden;border-radius:99px;border:2px solid #12307A;background:#fff;white-space:nowrap;}
+.rzs-feed .in{display:inline-block;padding:6px 0;animation:rzsFeed 20s linear infinite;}
+.rzs-feed span{display:inline-block;padding:0 22px;font-size:11.5px;font-weight:800;color:#12307A;}
+@keyframes rzsFeed{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rzs-cf{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000;}
+.rzs-snd{margin-right:8px;}
+@media (prefers-reduced-motion:reduce){.rzs-led i,.rzs-feed .in,.rzs-stage.go .rzs-hub,.rzs-stage.win .rzs-disc{animation:none;}}
+/* ── tombol spin di beranda (low-poly) + tombol melayang ── */
+.rzs-home{position:relative;display:flex;align-items:center;gap:14px;margin:12px 14px;padding:16px 14px 16px 12px;border-radius:22px;overflow:hidden;cursor:pointer;color:#fff;border:3px solid #2E1170;box-shadow:0 5px 0 #2E1170;background:#2A1070;-webkit-tap-highlight-color:transparent;}
+.rzs-home:active{transform:translateY(3px);box-shadow:0 2px 0 #2E1170;}
+.rzs-home .bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;}
+.rzs-home>*:not(.bg){position:relative;z-index:1;}
+.rzs-home .wh{flex:none;width:96px;height:104px;padding-top:8px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));}
+.rzs-home .lpw{display:block;width:96px;height:96px;animation:rzsMw 16s linear infinite;}
+.rzs-home .lpp{position:absolute;left:50%;top:0;width:20px;height:24px;margin-left:-10px;}
+@keyframes rzsMw{to{transform:rotate(360deg)}}
+.rzs-home .tx{min-width:0;flex:1;}
+.rzs-home .t1{font:800 18px/1.15 'Baloo 2','Nunito',sans-serif;color:#fff !important;-webkit-text-fill-color:#fff !important;}
+.rzs-home .t2{margin-top:3px;font:700 12px/1.4 'Nunito',sans-serif;color:#E9E3FF !important;-webkit-text-fill-color:#E9E3FF !important;}
+.rzs-home .t3{margin-top:5px;font:800 11px/1.3 'Nunito',sans-serif;color:#FFE58A !important;-webkit-text-fill-color:#FFE58A !important;}
+.rzs-home .go{display:inline-block;margin-top:10px;border:2.5px solid #7A4B00;border-radius:13px;padding:8px 16px;font:800 14px 'Baloo 2','Nunito',sans-serif;background:linear-gradient(165deg,#FFE53B,#FFB200);color:#3B2600 !important;-webkit-text-fill-color:#3B2600 !important;box-shadow:0 3px 0 #7A4B00;}
+@media (max-width:360px){.rzs-home{gap:10px;padding-right:10px;}.rzs-home .wh{width:80px;height:88px;}.rzs-home .lpw{width:80px;height:80px;}.rzs-home .t1{font-size:16px;}}
+#rzsFab{position:fixed;right:20px;bottom:calc(var(--nav-h,72px) + var(--music-bar-h,0px) + 78px);z-index:97;width:52px;height:52px;padding:0;border-radius:50%;border:3px solid #FFC83D;background:#2A1070;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4),0 0 0 3px rgba(42,16,112,.9);transition:bottom .25s ease;-webkit-tap-highlight-color:transparent;}
+#rzsFab:before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(255,200,61,.75);animation:rzsPulse 2.2s ease-out infinite;pointer-events:none;}
+@keyframes rzsPulse{from{transform:scale(.82);opacity:.9}to{transform:scale(1.2);opacity:0}}
+#rzsFab .lpw{width:38px;height:38px;animation:rzsMw 10s linear infinite;}
+#rzsFab .dot{position:absolute;top:-5px;right:-4px;width:14px;height:14px;border-radius:50%;background:#EF4444;border:2px solid #fff;}
+@media (prefers-reduced-motion:reduce){.rzs-home .lpw,#rzsFab .lpw,#rzsFab:before{animation:none;}}
+/* ── admin spin: versi mudah ── */
+.rzs-lv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.rzs-lv button{padding:10px 8px;border-radius:14px;border:2.5px solid #12307A;background:#fff;color:#12307A;text-align:left;cursor:pointer;font:700 11px/1.35 'Nunito',sans-serif;}
+.rzs-lv button b{display:block;font:800 14px 'Baloo 2','Nunito',sans-serif;}
+.rzs-lv button.on{background:linear-gradient(180deg,#FFE58A,#FFC400);border-color:#7A4B00;color:#3B2600;box-shadow:0 3px 0 #7A4B00;}
+.rzs-lv button:disabled{opacity:.6;}
+details.rzs-adv{margin:12px 0;padding:10px 12px;border-radius:14px;border:2px dashed rgba(18,48,122,.4);}
+details.rzs-adv>summary{cursor:pointer;font:800 13px 'Baloo 2','Nunito',sans-serif;}
+/* ── spin v3: arena emas, bezel logam, jackpot ── */
+.rzs-arena{position:relative;overflow:hidden;margin:2px 0 0;padding:14px 12px 12px;border-radius:26px;border:3px solid #2E1170;box-shadow:0 5px 0 #2E1170,inset 0 0 40px rgba(167,139,250,.25);background:radial-gradient(120% 90% at 50% 40%,#4B24A8 0%,#2A1070 48%,#14073A 100%);}
+.rzs-arena:before{content:"";position:absolute;left:50%;top:48%;width:640px;height:640px;margin:-320px 0 0 -320px;pointer-events:none;
+  background:repeating-conic-gradient(rgba(255,214,102,.14) 0 7.5deg,transparent 7.5deg 15deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 64%);mask:radial-gradient(circle,#000 6%,transparent 64%);animation:rzsRay 60s linear infinite;}
+.rzs-arena:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1.6px);background-size:38px 38px;}
+.rzs-arena>*{position:relative;z-index:1;}
+@keyframes rzsRay{to{transform:rotate(360deg)}}
+.rzs-arena .rzd-note{background:transparent;border:0;box-shadow:none;color:#E9E3FF;margin-top:12px;font-weight:800;}
+.rzs-arena.jp{animation:rzsJpFlash .5s ease-in-out 4;}
+.rzs-arena.jp:before{animation-duration:6s;}
+@keyframes rzsJpFlash{50%{box-shadow:0 5px 0 #2E1170,0 0 50px 12px rgba(255,214,102,.85);}}
+.rzs-jp{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 12px;padding:7px 16px 7px 11px;max-width:100%;width:max-content;border-radius:99px;border:2.5px solid #7A4B00;color:#3B2600;
+  background:linear-gradient(100deg,#FFE58A,#FFC400 45%,#FFE58A 70%,#FFB200);background-size:220% 100%;animation:rzsShine 3.2s linear infinite;box-shadow:0 3px 0 #7A4B00,0 0 18px rgba(255,200,61,.55);}
+.rzs-jp .cr{font-size:26px;line-height:1;animation:rzsWob 3.2s ease-in-out infinite;}
+.rzs-jp b{display:block;font:800 16px/1.05 'Baloo 2','Nunito',sans-serif;letter-spacing:.05em;}
+.rzs-jp small{display:block;font:800 10.5px/1.3 'Nunito',sans-serif;opacity:.85;}
+@keyframes rzsShine{to{background-position:-220% 0}}
+.rzs-stage{max-width:312px;margin:0 auto;}
+.rzs-bezel{position:absolute;inset:0;border-radius:50%;border:3px solid #5C3B00;
+  background:conic-gradient(from 20deg,#FFF1A8,#E0A100,#FFE58A,#B8780A,#FFF1A8,#E0A100,#FFE58A,#B8780A,#FFF1A8);box-shadow:0 8px 0 #5C3B00,0 16px 30px rgba(0,0,0,.5);}
+.rzs-stage .rzs-disc{inset:7%;border:4px solid #1A0B4D;background:#1A0B4D;box-shadow:inset 0 0 0 2px rgba(255,214,102,.6),inset 0 0 22px rgba(0,0,0,.5);}
+@keyframes rzsGlow{50%{box-shadow:inset 0 0 0 2px rgba(255,214,102,.6),0 0 30px 10px rgba(255,229,59,.9);}}
+.rzs-led i{width:8px;height:8px;margin:-4px;background:#FFFBE0;border:1.5px solid #8A5A00;}
+.rzs-stage .rzs-pin{width:36px;height:50px;top:-10px;border:0;clip-path:polygon(50% 100%,6% 38%,10% 14%,28% 2%,50% 0,72% 2%,90% 14%,94% 38%);filter:none;
+  background:radial-gradient(circle at 50% 24%,#FFF1A8 0 18%,#FF6B6B 20%,#C81E1E 72%,#7F1D1D 100%);}
+.rzs-stage .rzs-pin:after{display:none;}
+.rzs-stage .rzs-hub{width:86px;height:86px;border:4px solid #5C3B00;letter-spacing:.06em;font-size:18px;color:#3B2600;-webkit-text-fill-color:#3B2600;
+  background:radial-gradient(circle at 35% 28%,#FFF6C4 0,#FFD43B 38%,#E09A00 100%);box-shadow:0 5px 0 #5C3B00,0 0 0 5px rgba(26,11,77,.92),0 0 0 8px #FFC83D;}
+.rzs-stage .rzs-hub:active{box-shadow:0 1px 0 #5C3B00,0 0 0 5px rgba(26,11,77,.92),0 0 0 8px #FFC83D;}
+.rzs-pz span.jp{background:linear-gradient(180deg,#FFF1A8,#FFC400);border-color:#7A4B00;color:#3B2600;}
+.rzs-res.jp{position:relative;margin:4px 0 10px;padding:18px 12px 12px;border-radius:22px;border:3px solid #7A4B00;overflow:hidden;
+  background:radial-gradient(circle at 50% 30%,#FFF6C4,#FFD43B 55%,#E09A00);box-shadow:0 5px 0 #7A4B00,0 0 30px rgba(255,200,61,.6);}
+.rzs-res.jp h3,.rzs-res.jp p{color:#3B2600;}
+.rzs-res.jp .big{font-size:78px;filter:drop-shadow(0 4px 0 rgba(92,59,0,.35));}
+.rzs-jptag{display:inline-block;margin-bottom:4px;padding:4px 14px;border-radius:99px;background:#2E1170;color:#FFE58A;font:800 13px 'Baloo 2','Nunito',sans-serif;letter-spacing:.08em;animation:rzsPop .6s cubic-bezier(.2,1.6,.4,1);}
+@media (prefers-reduced-motion:reduce){.rzs-arena:before,.rzs-arena.jp,.rzs-jp,.rzs-jp .cr{animation:none;}}
+</style>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function rp(n){return 'Rp '+(Number(n)||0).toLocaleString('id-ID');}
+function num(v){return parseInt(String(v==null?'':v).replace(/[^0-9]/g,''))||0;}
+function toast(m){try{showToast(m);}catch(e){}}
+function tok(){try{return localStorage.getItem('rza_token')||'';}catch(e){return '';}}
+function tgl(iso){var t=typeof iso==='number'?iso:Date.parse(iso);return isNaN(t)?'-':new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'});}
+function tglD(ms){return new Date(ms).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'});}
+function jget(p){var q=Object.keys(p).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(p[k]);}).join('&');return fetch(CFG.scriptUrl+'?'+q).then(function(r){return r.json();});}
+function jpost(b){return fetch(CFG.scriptUrl,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.text();}).then(function(t){try{return JSON.parse(t);}catch(e){throw new Error('Balasan server bukan JSON');}});}
+function fmtIn(el){var n=num(el.value);el.value=n?n.toLocaleString('id-ID'):'';}
+function lum(hex){var h=String(hex||'#888888').replace('#','');var r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return (0.299*r+0.587*g+0.114*b)/255;}
+
+/* ═════════ MEMBER ═════════ */
+var Z={d:null,at:0,tk:'',loading:false,tab:'putar',rot:0,busy:false,resetAt:0,sig:'',res:null};
+var cdT=null;
+
+function load(cb){
+  var t=tok();
+  if(!t){Z.d=null;Z.tk='';paintCard();return;}
+  if(Z.loading)return;Z.loading=true;
+  jget({sheet:'spin',action:'me',token:t}).then(function(r){
+    Z.loading=false;Z.at=Date.now();Z.tk=t;
+    if(r&&r.error==='auth'){Z.d=null;}
+    else if(r&&typeof r.aktif==='boolean'){Z.d=r;if(r.aktif)Z.resetAt=Date.now()+(Number(r.reset_ms)||0);}
+    else Z.d=null;                       // server belum dipasang Spin.gs → kartu disembunyikan
+    paintCard();if(cb)cb();
+  }).catch(function(){Z.loading=false;Z.at=Date.now();if(cb)cb();});
+}
+function pendCount(){return ((Z.d&&Z.d.riwayat)||[]).filter(function(x){return x.status==='menunggu';}).length;}
+function paintCard(){
+  var d=Z.d,c=$('rzsCard'),dash=$('langPage-dashboard');
+  if(!tok()||!d||!d.aktif){if(c)c.remove();return;}
+  if(!dash||dash.style.display==='none')return;
+  if(!c){
+    c=document.createElement('div');c.id='rzsCard';c.className='rzs-card rz-skip';c.onclick=function(){openSheet('putar');};
+    var st=dash.querySelector('.lm-stats');if(st)dash.insertBefore(c,st);else dash.appendChild(c);
+  }
+  var sisa=d.sisa||0,p=pendCount();
+  var sub=!d.boleh?(d.alasan||'Belum bisa main'):(sisa>0?'Kamu punya '+sisa+' spin hari ini — putar & menangkan hadiah!':'Spin hari ini habis. Kembali lagi besok ya!');
+  c.innerHTML='<div class="ic">🎡</div><div class="tx"><div class="t1">'+E(d.judul||'Spin Wheel')+'</div><div class="t2">'+E(sub)+'</div></div>'+
+    '<div class="go'+(sisa>0&&d.boleh?'':' z')+'">'+(sisa>0&&d.boleh?'Putar!':'Lihat')+'</div>'+(p?'<div class="dot">'+p+'</div>':'');
+}
+setInterval(function(){
+  var t=tok(),dash=$('langPage-dashboard');
+  if(!t){if($('rzsCard'))$('rzsCard').remove();Z.d=null;Z.tk='';return;}
+  if(!dash||dash.style.display==='none'||!dash.offsetParent)return;
+  if(Z.tk!==t){Z.d=null;load();return;}
+  if(!document.hidden&&Date.now()-Z.at>30000&&!Z.busy)load();
+  else if(!$('rzsCard'))paintCard();
+},1500);
+
+function ov(){
+  var o=$('rzsOv');if(o)return o;
+  o=document.createElement('div');o.id='rzsOv';o.className='rzd-ov rz-skip';
+  o.onclick=function(e){if(e.target===o)closeSheet();};
+  document.body.appendChild(o);return o;
+}
+function closeSheet(){
+  if(Z.busy)return;
+  if(cdT){clearInterval(cdT);cdT=null;}
+  var o=$('rzsOv');if(o){o.classList.remove('open');o.innerHTML='';}
+  document.body.style.overflow='';Z.res=null;load();
+}
+function openSheet(tab){
+  if(!tok()){
+    if(window.rzaShowGate)window.rzaShowGate('login','Masuk dulu untuk main Spin Wheel.',function(){openSheet(tab);});
+    return;
+  }
+  Z.tab=tab||'putar';Z.res=null;Snd.unlock();
+  var o=ov();
+  o.innerHTML='<div class="rzd-sheet"><div class="rzd-hd"><b id="rzsTtl">🎡 Spin Wheel</b><div style="display:flex"><button type="button" class="rzd-x rzs-snd" id="rzsSnd" aria-label="Suara">'+Snd.icon()+'</button><button type="button" class="rzd-x" id="rzsX" aria-label="Tutup">✕</button></div></div>'+
+    '<div id="rzsTix"></div><div class="rzd-tabs"><button type="button" data-t="putar">🎡 Putar</button><button type="button" data-t="hadiah" id="rzsTH">🎁 Hadiahku</button></div><div id="rzsBody"><div class="rzd-empty">⏳ Memuat…</div></div></div>';
+  o.querySelector('#rzsX').onclick=closeSheet;
+  o.querySelector('#rzsSnd').onclick=function(){Snd.toggle();this.textContent=Snd.icon();};
+  [].forEach.call(o.querySelectorAll('.rzd-tabs button'),function(b){b.onclick=function(){if(Z.busy)return;Z.tab=b.getAttribute('data-t');Z.res=null;draw();load(draw);};});
+  o.classList.add('open');document.body.style.overflow='hidden';
+  draw();load(draw);
+  if(cdT)clearInterval(cdT);cdT=setInterval(tickCd,1000);
+}
+function fmtCd(ms){var s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function tickCd(){
+  var e=$('rzsCd');if(!e)return;
+  var left=Z.resetAt-Date.now();
+  e.textContent=fmtCd(left);
+  if(left<=0&&!Z.busy&&!Z.loading){Z.resetAt=Date.now()+86400000;load(draw);}
+}
+function draw(){
+  var body=$('rzsBody');if(!body)return;
+  var d=Z.d;
+  [].forEach.call(document.querySelectorAll('#rzsOv .rzd-tabs button'),function(b){b.classList.toggle('on',b.getAttribute('data-t')===Z.tab);});
+  if(!d){body.innerHTML='<div class="rzd-empty">'+(Z.loading?'⏳ Memuat…':'Spin Wheel belum tersedia.')+'</div>';paintTix();return;}
+  if(!d.aktif){$('rzsTix').innerHTML='';body.innerHTML='<div class="rzd-note warn">'+E(d.pesan||'Event spin sedang tidak aktif.')+'</div>';return;}
+  var t=$('rzsTtl');if(t)t.textContent='🎡 '+(d.judul||'Spin Wheel');
+  var th=$('rzsTH');if(th){var p=pendCount();th.textContent='🎁 Hadiahku'+(p?' ('+p+')':'');}
+  paintTix();
+  if(Z.tab==='hadiah')return viewHadiah(body);
+  viewPutar(body);
+}
+function paintTix(){
+  var d=Z.d,el=$('rzsTix');if(!el)return;
+  if(!d||!d.aktif){el.innerHTML='';return;}
+  var tk='';for(var i=0;i<d.per_hari;i++)tk+='<i class="'+(i<d.sisa?'':'off')+'">🎟️</i>';
+  el.innerHTML='<div class="rzs-tix"><div class="l">Sisa spin hari ini: '+d.sisa+'/'+d.per_hari+'<small>Reset dalam <span id="rzsCd">'+fmtCd(Z.resetAt-Date.now())+'</span></small></div><div class="tk">'+tk+'</div></div>';
+}
+
+/* ── SUARA (WebAudio, tanpa file — aktif setelah user menekan tombol) ── */
+var Snd=(function(){
+  var ctx=null,master=null,on=true;
+  try{on=localStorage.getItem('rzs_snd')!=='0';}catch(e){}
+  function unlock(){
+    if(!on)return false;
+    try{
+      if(!ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();master=ctx.createGain();master.gain.value=.6;master.connect(ctx.destination);}
+      if(ctx.state==='suspended')ctx.resume();return true;
+    }catch(e){return false;}
+  }
+  function tone(f,t,dur,type,vol,f2,lp){
+    if(!on||!ctx)return;
+    try{
+      var o=ctx.createOscillator(),g=ctx.createGain(),n=ctx.currentTime+t;
+      o.type=type||'sine';o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+dur);
+      g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol||.2,n+.012);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+      var out=g;
+      if(lp){var fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);fl.connect(g);}else o.connect(g);
+      g.connect(master);o.start(n);o.stop(n+dur+.03);
+    }catch(e){}
+  }
+  var api={
+    on:function(){return on;},
+    icon:function(){return on?'🔊':'🔇';},
+    toggle:function(){on=!on;try{localStorage.setItem('rzs_snd',on?'1':'0');}catch(e){}if(on){unlock();api.click();}return on;},
+    unlock:unlock,
+    click:function(){if(!unlock())return;tone(660,0,.07,'triangle',.18,990);},
+    whoosh:function(){if(!unlock())return;tone(180,0,.55,'sawtooth',.07,900,1400);tone(300,.05,.5,'triangle',.08,1200);},
+    tick:function(v){ if(!on||!ctx)return;var s=Math.min(1,(v||0)/900);tone(1050+s*350,0,.045,'square',.07+.06*s,700,3200);},
+    coin:function(){tone(988,0,.09,'square',.12);tone(1319,.09,.28,'square',.12);},
+    win:function(big){
+      if(!unlock())return;
+      var n=big?[523,659,784,1047,1319,1568,2093]:[523,659,784,1047];
+      n.forEach(function(f,i){tone(f,i*.085,.32,'triangle',.22);tone(f*2,i*.085,.2,'sine',.07);});
+      var e=n.length*.085;tone(1047,e,.7,'triangle',.2);tone(1319,e,.7,'triangle',.16);tone(1568,e,.7,'triangle',.14);
+      for(var k=0;k<(big?8:4);k++)tone(2200+Math.random()*1800,e+k*.07,.12,'sine',.05);
+    },
+    lose:function(){
+      if(!unlock())return;
+      tone(392,0,.28,'sawtooth',.13,370,900);tone(349,.28,.28,'sawtooth',.13,330,800);tone(311,.56,.28,'sawtooth',.13,290,700);tone(262,.84,.7,'sawtooth',.14,160,600);
+    }
+  };
+  return api;
+})();
+function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+
+/* ── confetti ── */
+function confetti(big){
+  var old=$('rzsCf');if(old)old.remove();
+  var c=document.createElement('canvas');c.id='rzsCf';c.className='rzs-cf rz-skip';
+  var W=c.width=window.innerWidth,H=c.height=window.innerHeight;document.body.appendChild(c);
+  var x=c.getContext('2d'),cols=['#FFE53B','#FFB200','#34D17A','#5B93FF','#F87171','#A78BFA','#F472B6'],P=[],N=big?150:80;
+  for(var i=0;i<N;i++){var side=i%2?1:-1;P.push({x:W/2+side*20,y:H*.55,vx:(Math.random()*7+2)*-side*(Math.random()<.5?1:-1)*.9+(Math.random()-.5)*4,vy:-(Math.random()*13+6),w:Math.random()*8+5,h:Math.random()*5+3,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length]});}
+  var t0=performance.now();
+  (function f(ts){
+    var el=ts-t0;x.clearRect(0,0,W,H);
+    P.forEach(function(p){p.vy+=.34;p.vx*=.992;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+      x.save();x.globalAlpha=Math.max(0,Math.min(1,(3200-el)/700));x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+    if(el<3300&&document.body.contains(c))requestAnimationFrame(f);else c.remove();
+  })(t0);
+}
+
+/* ── roda ── */
+function sig(segs){return segs.map(function(s){return s.id+s.label+s.warna;}).join('|');}
+function jpBanner(segs){
+  var j=segs.filter(function(s){return s.jackpot;});if(!j.length)return '';
+  return '<div class="rzs-jp"><span class="cr">👑</span><div><b>JACKPOT</b><small>'+j.map(function(s){return E(s.label);}).join(' · ')+' — peluang super kecil</small></div></div>';
+}
+function drawWheel(cv,segs,hi){
+  var dpr=Math.min(2,window.devicePixelRatio||1),S=320;cv.width=cv.height=S*dpr;
+  var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,S,S);
+  var cx=S/2,cy=S/2,R=S/2-1,RIM=8,RR=R-RIM+1,n=segs.length,a=2*Math.PI/n,TAU=2*Math.PI;
+  function path(i){x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,RR,-Math.PI/2+i*a,-Math.PI/2+(i+1)*a);x.closePath();}
+  for(var i=0;i<n;i++){
+    var s=segs[i],jp=!!s.jackpot,mid=-Math.PI/2+(i+.5)*a;
+    path(i);
+    if(jp){var g=x.createLinearGradient(cx+Math.cos(mid)*30,cy+Math.sin(mid)*30,cx+Math.cos(mid)*RR,cy+Math.sin(mid)*RR);g.addColorStop(0,'#B8780A');g.addColorStop(.5,'#FFD43B');g.addColorStop(1,'#FFF3B0');x.fillStyle=g;}
+    else x.fillStyle=s.warna;
+    x.fill();
+    if(!jp&&i%2){path(i);x.fillStyle='rgba(0,0,0,.11)';x.fill();}
+    var gr=x.createRadialGradient(cx,cy,RR*.15,cx,cy,RR);gr.addColorStop(0,'rgba(255,255,255,.30)');gr.addColorStop(.6,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.16)');
+    path(i);x.fillStyle=gr;x.fill();
+    path(i);x.lineWidth=2;x.strokeStyle=jp?'#7A4B00':'rgba(255,255,255,.7)';x.stroke();
+    x.save();x.translate(cx,cy);x.rotate(mid);x.textAlign='right';x.textBaseline='middle';
+    var dark=!jp&&lum(s.warna)<.58,EM=RR-9,LB=EM-30,maxW=LB-56;
+    x.font='22px sans-serif';x.fillStyle='#000';x.fillText(s.emoji,EM,0);
+    var fs=jp?16:15;x.font='800 '+fs+'px "Baloo 2","Nunito",sans-serif';
+    while(fs>9&&x.measureText(s.label).width>maxW){fs--;x.font='800 '+fs+'px "Baloo 2","Nunito",sans-serif';}
+    x.lineJoin='round';x.lineWidth=3;x.strokeStyle=jp?'rgba(255,255,255,.85)':(dark?'rgba(0,0,0,.35)':'rgba(255,255,255,.75)');
+    x.strokeText(s.label,LB,1);x.fillStyle=jp?'#3B2600':(dark?'#fff':'#1B2A55');x.fillText(s.label,LB,1);
+    x.restore();
+  }
+  // cincin luar gelap + paku emas di tiap batas irisan
+  x.beginPath();x.arc(cx,cy,R-RIM/2+.5,0,TAU);x.lineWidth=RIM;x.strokeStyle='#1A0B4D';x.stroke();
+  x.beginPath();x.arc(cx,cy,RR,0,TAU);x.lineWidth=1.5;x.strokeStyle='rgba(255,214,102,.85)';x.stroke();
+  for(var k=0;k<n;k++){var ang=-Math.PI/2+k*a;x.beginPath();x.arc(cx+Math.cos(ang)*(R-RIM/2),cy+Math.sin(ang)*(R-RIM/2),2.9,0,TAU);x.fillStyle='#FFD43B';x.fill();x.lineWidth=1;x.strokeStyle='#7A4B00';x.stroke();}
+  // tutup tengah (di bawah tombol SPIN)
+  x.beginPath();x.arc(cx,cy,52,0,TAU);x.fillStyle='#1A0B4D';x.fill();x.lineWidth=3;x.strokeStyle='#FFC83D';x.stroke();
+  if(hi!=null&&hi>=0){
+    for(var j=0;j<n;j++){if(j===hi)continue;path(j);x.fillStyle='rgba(20,7,58,.55)';x.fill();}
+    path(hi);x.lineWidth=5;x.strokeStyle='#FFE53B';x.stroke();path(hi);x.lineWidth=1.5;x.strokeStyle='#7A4B00';x.stroke();
+  }
+}
+function viewPutar(body){
+  var d=Z.d,segs=d.segments||[];
+  if(Z.res)return viewResult(body);
+  if(!segs.length){body.innerHTML='<div class="rzd-empty">Hadiah belum disiapkan admin.</div>';return;}
+  var can=d.boleh&&d.sisa>0,led='';
+  for(var i=0;i<24;i++)led+='<i style="--r:'+(i*15)+'deg"></i>';
+  var feed='',jpb=jpBanner(segs);
+  if(d.terbaru&&d.terbaru.length){
+    var it=d.terbaru.map(function(w){return '<span>🎉 '+E(w.nama)+' dapat '+E(w.emoji)+' '+E(w.label)+'</span>';}).join('');
+    feed='<div class="rzs-feed"><div class="in" style="animation-duration:'+Math.max(14,d.terbaru.length*5)+'s">'+it+it+'</div></div>';
+  }
+  body.innerHTML=(d.boleh?'':'<div class="rzd-note warn">'+E(d.alasan)+'</div>')+
+    '<div class="rzs-arena" id="rzsArena">'+jpb+'<div class="rzs-stage" id="rzsStage"><div class="rzs-bezel"></div><div class="rzs-led" id="rzsLed">'+led+'</div><div class="rzs-pin" id="rzsPin"></div><div class="rzs-disc"><canvas id="rzsCv" aria-label="Roda hadiah"></canvas></div>'+
+    '<button type="button" class="rzs-hub" id="rzsGo"'+(can?'':' disabled')+'>'+(can?'SPIN':(d.boleh?'Habis':'🔒'))+'</button></div>'+
+    '<div class="rzd-note" id="rzsMsg" style="text-align:center;margin-top:10px">'+(can?'Tekan tombol tengah untuk memutar roda.':(d.boleh?'Jatah spin hari ini habis. Kembali lagi besok!':''))+'</div>'+
+    '</div>'+feed+
+    (d.tampil_hadiah?'<div class="rzs-pz">'+segs.map(function(s){return '<span'+(s.jackpot?' class="jp"':'')+'>'+(s.jackpot?'👑 ':'')+E(s.emoji)+' '+E(s.label)+'</span>';}).join('')+'</div>':'')+
+    (d.selesai?'<div class="rzd-hint">Event berlaku sampai '+E(d.selesai)+'.</div>':'');
+  var cv=$('rzsCv'),st=$('rzsStage');drawWheel(cv,segs);Z.sig=sig(segs);
+  $('rzsLed').style.setProperty('--rad',(st.offsetWidth/2*0.965)+'px');
+  cv.style.transform='rotate('+Z.rot+'deg)';
+  $('rzsGo').onclick=play;
+}
+
+/* ── mesin animasi: berputar langsung saat ditekan, lalu melambat tepat ke hadiah dari server ── */
+var VMAX=900,RAF=0;
+function reduced(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+function startSpin(cv,n){
+  var now=performance.now();
+  Z.A={phase:'wait',t0:now,last:now,v:0,cv:cv,n:n,k:null,kick:0,lastTick:0};
+  cancelAnimationFrame(RAF);RAF=requestAnimationFrame(loop);
+}
+function loop(ts){
+  var A=Z.A;if(!A)return;
+  var dt=Math.min(.05,Math.max(0,(ts-A.last)/1000));A.last=ts;
+  if(A.phase==='wait'){
+    A.v=Math.min(VMAX,A.v+VMAX*dt/.45);Z.rot+=A.v*dt;
+    if(ts-A.t0>25000&&!A.aborting){A.aborting=true;abortSpin(A.onTimeout);}
+  }else{
+    var u=Math.min(1,(ts-A.t0)/A.T),e=1-Math.pow(1-u,3);
+    Z.rot=A.r0+A.D*e;A.v=A.D*3*Math.pow(1-u,2)/A.T;
+    if(u>=1){finish(A);return;}
+  }
+  var k=Math.floor(Z.rot/(360/A.n));
+  if(A.k!==null&&k!==A.k){A.kick=1;if(ts-A.lastTick>38){Snd.tick(A.v);A.lastTick=ts;}}
+  A.k=k;
+  A.cv.style.transform='rotate('+Z.rot+'deg)';
+  A.kick*=Math.pow(.0009,dt);
+  var pin=$('rzsPin');if(pin)pin.style.transform='translateX(-50%) rotate('+(A.kick*24)+'deg)';
+  RAF=requestAnimationFrame(loop);
+}
+function abortSpin(cb){                         // berhenti halus kalau server error
+  var A=Z.A;if(!A){if(cb)cb();return;}
+  if(A.phase==='land'){return;}
+  var T=.9,now=performance.now();
+  A.phase='land';A.T=T;A.r0=Z.rot;A.D=A.v*T/3;A.t0=now;A.done=cb||function(){};
+}
+function landSpin(cv,r){
+  var A=Z.A;if(!A){after(r);return;}
+  var segs=r.segments;
+  if(sig(segs)!==Z.sig){drawWheel(cv,segs);Z.sig=sig(segs);A.n=segs.length;}   // admin baru mengubah roda
+  var n=segs.length,a=360/n,idx=r.index<0?0:r.index,jit=(Math.random()-.5)*a*.6;
+  var want=(((-((idx+.5)*a+jit))%360)+360)%360;
+  var T=reduced()?1.3:5.2,r0=Z.rot,D=Math.max(1260,A.v*T/3);
+  D+=(((want-(r0+D))%360)+360)%360;
+  A.phase='land';A.T=T;A.r0=r0;A.D=D;A.t0=performance.now();A.r=r;A.idx=idx;
+  var m=$('rzsMsg');if(m)m.textContent='Hampir berhenti…';
+}
+function finish(A){
+  cancelAnimationFrame(RAF);Z.A=null;
+  var pin=$('rzsPin');if(pin)pin.style.transform='translateX(-50%)';
+  if(A.done){A.cv.style.transform='rotate('+Z.rot+'deg)';A.done();return;}
+  Z.rot=((Z.rot%360)+360)%360;A.cv.style.transform='rotate('+Z.rot+'deg)';
+  var r=A.r,h=r.hadiah||{};
+  drawWheel(A.cv,r.segments,A.idx);
+  var st=$('rzsStage');if(st){st.classList.remove('go');st.classList.add('win');}
+  if(h.tipe==='zonk'){Snd.lose();buzz(160);}
+  else{
+    var jp=!!h.jackpot,big=jp||h.tipe==='voucher'||(h.tipe==='saldo'&&Number(h.nilai)>=1000);
+    Snd.win(big);if(h.tipe==='saldo')setTimeout(Snd.coin,520);
+    buzz(jp?[90,50,90,50,90,50,300]:[70,40,70,40,160]);confetti(big);
+    if(jp){var ar=$('rzsArena');if(ar)ar.classList.add('jp');setTimeout(function(){confetti(true);Snd.win(true);},800);setTimeout(function(){confetti(true);},1700);}
+  }
+  setTimeout(function(){after(r);},h.jackpot?2600:1250);
+}
+function sleep(ms){return new Promise(function(ok){setTimeout(ok,ms);});}
+function sendPlay(req,n){                       // kirim ulang (req yang sama) kalau koneksi putus — server tidak memotong jatah dobel
+  return jpost({sheet:'spin',action:'play',token:tok(),req:req}).catch(function(e){
+    if(n>=3)throw e;return sleep(1600*n).then(function(){return sendPlay(req,n+1);});
+  });
+}
+function play(){
+  if(Z.busy)return;
+  var t=Date.now();if(t-(Z.lastTap||0)<900)return;Z.lastTap=t;
+  var d=Z.d;if(!d||d.sisa<1||!d.boleh)return;
+  var cv=$('rzsCv'),b=$('rzsGo');if(!cv||!b)return;
+  Z.busy=true;b.disabled=true;b.textContent='…';
+  Snd.unlock();Snd.whoosh();buzz(25);
+  var msg=$('rzsMsg');if(msg)msg.textContent='Memutar…';
+  var st=$('rzsStage');if(st){st.classList.remove('win');st.classList.add('go');}
+  startSpin(cv,(d.segments||[]).length||1);
+  var req=Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+  sendPlay(req,1).then(function(r){
+    if(r&&r.needLogin){abortSpin(function(){Z.busy=false;closeSheet();if(window.rzaShowGate)window.rzaShowGate('login','Sesi habis. Masuk lagi untuk main spin.',function(){openSheet('putar');});});return;}
+    if(!r||r.status!=='ok'){abortSpin(function(){Z.busy=false;if(r&&r.habis&&Z.d)Z.d.sisa=0;toast((r&&r.message)||'Gagal memutar. Coba lagi.');load(draw);});return;}
+    landSpin(cv,r);
+  }).catch(function(){abortSpin(function(){Z.busy=false;toast('Koneksi bermasalah. Cek menu Hadiahku sebelum mencoba lagi.');load(draw);});});
+  if(Z.A)Z.A.onTimeout=function(){Z.busy=false;toast('Server lama merespons. Cek menu Hadiahku.');load(draw);};
+}
+function after(r){
+  Z.busy=false;Z.res=r;
+  if(Z.d){Z.d.sisa=r.sisa;Z.d.per_hari=r.per_hari;}
+  Z.resetAt=Date.now()+(Number(r.reset_ms)||0);
+  if(r.hadiah&&r.hadiah.tipe==='saldo'&&window.rzdRefresh){try{window.rzdRefresh();}catch(e){}}
+  paintTix();draw();
+  load(function(){paintTix();var th=$('rzsTH');if(th){var p=pendCount();th.textContent='🎁 Hadiahku'+(p?' ('+p+')':'');}});
+}
+function waLink(x,nama){
+  var w=(Z.d&&Z.d.wa_admin)||'6289529101513';
+  var t='Halo admin, saya ingin menukar hadiah Spin Wheel:\n'+x.emoji+' '+x.label+'\nKode: '+x.id+(nama?'\nNama: '+nama:'');
+  return 'https://wa.me/'+w+'?text='+encodeURIComponent(t);
+}
+function viewResult(body){
+  var r=Z.res,h=r.hadiah,d=Z.d,more=d&&d.sisa>0,html='';
+  if(h.tipe==='saldo'){
+    html='<div class="rzs-res'+(h.jackpot?' jp':'')+'">'+(h.jackpot?'<div class="rzs-jptag">🏆 JACKPOT 🏆</div>':'')+'<div class="big">'+E(h.emoji)+'</div><h3>Selamat! +'+rp(h.nilai)+'</h3><p>'+(r.catatan?E(r.catatan):'Saldo sudah masuk ke Saldo Deposit kamu'+(r.saldo!=null?' (sekarang '+rp(r.saldo)+')':'')+'.')+'</p></div>';
+  }else if(h.tipe==='voucher'){
+    var item={id:r.log_id,emoji:h.emoji,label:h.label};
+    html='<div class="rzs-res'+(h.jackpot?' jp':'')+'">'+(h.jackpot?'<div class="rzs-jptag">🏆 JACKPOT 🏆</div>':'')+'<div class="big">'+E(h.emoji)+'</div><h3>Kamu dapat '+E(h.label)+'! 🎉</h3><p>'+E(h.deskripsi||h.nilai||'')+'<br>Berlaku '+h.berlaku+' hari. Tukar sekarang atau kirim ke admin lewat WhatsApp.</p></div>'+
+      '<div class="rzs-acts"><button type="button" class="p" id="rzsRTukar">🎁 Tukar sekarang</button><button type="button" id="rzsRWa">💬 Kirim ke WA admin</button></div>';
+    setTimeout(function(){
+      var t=$('rzsRTukar');if(t)t.onclick=function(){redeem(r.log_id,t);};
+      var w=$('rzsRWa');if(w)w.onclick=function(){window.open(waLink(item,(Z.d&&Z.d.nama)||''),'_blank');};
+    },0);
+  }else{
+    html='<div class="rzs-res'+(h.jackpot?' jp':'')+'">'+(h.jackpot?'<div class="rzs-jptag">🏆 JACKPOT 🏆</div>':'')+'<div class="big">'+E(h.emoji||'😅')+'</div><h3>'+E(h.label||'Zonk')+'</h3><p>Belum beruntung kali ini. Coba lagi!</p></div>';
+  }
+  html+=(more?'<button type="button" class="rzd-btn" id="rzsAgain">🎡 Putar lagi (sisa '+d.sisa+')</button>':'<div class="rzd-note" style="text-align:center">Jatah spin hari ini habis. Kembali besok ya!</div>')+
+    '<button type="button" class="rzd-btn g" id="rzsToH">🎁 Lihat Hadiahku</button>';
+  body.innerHTML=html;
+  var ag=$('rzsAgain');if(ag)ag.onclick=function(){Z.res=null;draw();};
+  $('rzsToH').onclick=function(){Z.tab='hadiah';Z.res=null;draw();};
+}
+function redeem(id,btn){
+  if(!confirm('Tukar hadiah ini sekarang? Admin akan diberi tahu dan memprosesnya.'))return;
+  if(btn){btn.disabled=true;btn.textContent='⏳ Mengirim…';}
+  jpost({sheet:'spin',action:'redeem',token:tok(),id:id}).then(function(r){
+    if(!r||r.status!=='ok'){toast((r&&r.message)||'Gagal. Coba lagi.');if(btn){btn.disabled=false;btn.textContent='🎁 Tukar sekarang';}return;}
+    toast('✅ Permintaan tukar terkirim ke admin');
+    Z.res=null;Z.tab='hadiah';load(draw);
+  }).catch(function(){toast('Koneksi bermasalah.');if(btn){btn.disabled=false;btn.textContent='🎁 Tukar sekarang';}});
+}
+function viewHadiah(body){
+  var r=(Z.d&&Z.d.riwayat)||[];
+  if(!Z.d){body.innerHTML='<div class="rzd-empty">⏳ Memuat…</div>';return;}
+  if(!r.length){body.innerHTML='<div class="rzd-empty">Belum ada riwayat spin.<br>Putar rodanya dan menangkan hadiah!</div>';return;}
+  body.innerHTML=r.map(function(x,i){
+    var chip,sub;
+    if(x.tipe==='saldo'){chip=x.status==='perlu_cek'?['o','Dicek admin']:['g','Masuk saldo'];sub='+'+rp(x.nilai)+' ke Saldo Deposit';}
+    else if(x.tipe==='zonk'){chip=['x','Zonk'];sub='Belum beruntung';}
+    else if(x.status==='menunggu'){chip=['o','Belum ditukar'];sub='Berlaku sampai '+tglD(x.exp);}
+    else if(x.status==='diminta'){chip=['b','Diproses'];sub='Menunggu admin memproses';}
+    else if(x.status==='selesai'){chip=['g','Sudah ditukar'];sub=x.balasan||'Hadiah sudah diproses admin';}
+    else if(x.status==='ditolak'){chip=['r','Ditolak'];sub=x.balasan||'';}
+    else if(x.status==='kedaluwarsa'){chip=['x','Kedaluwarsa'];sub='Masa berlaku habis';}
+    else{chip=['x',x.status];sub='';}
+    var h='<div class="rzs-hi"><div class="e">'+E(x.emoji)+'</div><div class="m"><div class="a">'+E(x.label)+'</div><div class="b">'+tgl(x.waktu)+(sub?' · '+E(sub):'')+'</div>'+
+      (x.tipe==='voucher'&&x.deskripsi&&(x.status==='menunggu'||x.status==='diminta')?'<div class="b" style="margin-top:3px">'+E(x.deskripsi)+'</div>':'')+'</div><span class="rzs-chip '+chip[0]+'">'+E(chip[1])+'</span></div>';
+    if(x.tipe==='voucher'&&(x.status==='menunggu'||x.status==='diminta')){
+      h+='<div class="rzs-acts">'+(x.status==='menunggu'?'<button type="button" class="p" data-i="'+i+'" data-a="tukar">🎁 Tukar</button>':'')+'<button type="button" data-i="'+i+'" data-a="wa">💬 Kirim ke WA admin</button></div>';
+    }
+    return h;
+  }).join('');
+  [].forEach.call(body.querySelectorAll('.rzs-acts button'),function(b){b.onclick=function(){
+    var x=r[parseInt(b.getAttribute('data-i'))];if(!x)return;
+    if(b.getAttribute('data-a')==='wa')window.open(waLink(x,(Z.d&&Z.d.nama)||''),'_blank');else redeem(x.id,b);
+  };});
+}
+/* ── tombol Spin di beranda (roda low-poly) + tombol melayang ── */
+function shade(h,f){var n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,t=f<0?0:255,q=Math.abs(f);
+  r=Math.round(r+(t-r)*q);g=Math.round(g+(t-g)*q);b=Math.round(b+(t-b)*q);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function pt(r,deg){var a=deg*Math.PI/180;return (50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1);}
+function poly(pts,f){return '<polygon points="'+pts.join(' ')+'" fill="'+f+'" stroke="'+f+'" stroke-width=".35" stroke-linejoin="round"/>';}
+var WHL='';
+function lpWheel(){
+  if(WHL)return WHL;
+  var cols=['#5B93FF','#FFD43B','#34D17A','#F87171','#A78BFA','#FB923C','#22D3EE','#F472B6'],n=8,h='',i,rm=[];
+  for(i=0;i<n;i++)rm.push(30+((i*5)%4)*3);                       // titik tengah tidak rata → kesan low-poly
+  var F=[[.2,-.12,.06],[.3,.12,-.06],[.12,-.2,.1],[.24,-.08,0]];
+  for(i=0;i<n;i++){
+    var a0=-90+i*45,a1=a0+45,j=(i+1)%n,c=cols[i],f=F[i%4];
+    var m0=pt(rm[i],a0),m1=pt(rm[j],a1),r0=pt(45,a0),r1=pt(45,a1);
+    h+=poly(['50,50',m0,m1],shade(c,f[0]))+poly([m0,r1,r0],shade(c,f[1]))+poly([m0,m1,r1],shade(c,f[2]));
+  }
+  for(i=0;i<16;i++){var b0=-90+i*22.5,b1=b0+22.5;h+=poly([pt(45,b0),pt(45,b1),pt(50,b1),pt(50,b0)],shade('#FFC83D',i%2?.38:-.14));}
+  for(i=0;i<6;i++)h+=poly(['50,50',pt(12,i*60),pt(12,i*60+60)],shade('#FFC83D',[.42,.1,-.1,.25,-.2,.15][i]));
+  WHL='<svg class="lpw" viewBox="0 0 100 100" aria-hidden="true">'+h+'</svg>';
+  return WHL;
+}
+var PTR='<svg class="lpp" viewBox="0 0 20 24" aria-hidden="true"><polygon points="10,23 1,6 10,1" fill="#FF6B6B"/><polygon points="10,23 10,1 19,6" fill="#C81E1E"/><polygon points="1,6 5,1 10,1" fill="#FF9A9A"/><polygon points="10,1 15,1 19,6" fill="#E04545"/></svg>';
+function tri(a,b,c,f){return '<polygon points="'+a+' '+b+' '+c+'" fill="'+f+'" stroke="'+f+'" stroke-width=".5"/>';}
+var BGS='';
+function lpBg(){
+  if(BGS)return BGS;
+  var C=7,R=3,W=320,H=130,cw=W/(C-1),rh=H/(R-1),V=[],x,y,k=0,h='';
+  for(y=0;y<R;y++){V[y]=[];for(x=0;x<C;x++)V[y][x]=[Math.round(x*cw+((x&&x<C-1)?((x*37+y*17)%9-4)*3.4:0)),Math.round(y*rh+((y&&y<R-1)?((x*23+y*41)%9-4)*3.4:0))];}
+  var P=['#3A1A93','#2E1478','#4A24B0','#241062','#3B1D9C','#1C0C50','#33177F'];
+  for(y=0;y<R-1;y++)for(x=0;x<C-1;x++){var a=V[y][x],b=V[y][x+1],c=V[y+1][x],d=V[y+1][x+1];h+=tri(a,b,c,P[k++%P.length])+tri(b,d,c,P[k++%P.length]);}
+  h+='<polygon points="'+V[0][5]+' '+V[0][6]+' '+V[1][6]+'" fill="rgba(255,200,61,.16)"/><polygon points="'+V[1][1]+' '+V[1][2]+' '+V[0][1]+'" fill="rgba(255,255,255,.06)"/>';
+  BGS='<svg class="bg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+h+'</svg>';
+  return BGS;
+}
+var HI=null,HIload=false,HV=false;
+function loadInfo(){
+  if(HIload)return;HIload=true;
+  jget({sheet:'spin',action:'info'}).then(function(r){HIload=false;HI=(r&&r.aktif===true)?r:null;paintHome();}).catch(function(){HIload=false;});
+}
+function paintHome(){
+  var on=!!(HI||(Z.d&&Z.d.aktif)),pg=$('page-home'),card=$('rzsHome'),fab=$('rzsFab');
+  if(!on){if(card)card.remove();if(fab)fab.remove();return;}
+  var logged=!!tok(),sisa=(Z.d&&Z.d.aktif)?Z.d.sisa:null,judul=(Z.d&&Z.d.judul)||(HI&&HI.judul)||'Spin Wheel';
+  var jp=(HI&&HI.jackpot&&HI.jackpot.length)?HI.jackpot.join(' · '):'';
+  var can=!logged||sisa===null||sisa>0;
+  var sub=!logged?'Masuk akun member, lalu putar GRATIS tiap hari!':(sisa===null?'Memuat jatah spin…':(sisa>0?'Kamu punya '+sisa+' spin hari ini!':'Jatah hari ini habis. Kembali lagi besok ya!'));
+  if(pg&&!card){
+    card=document.createElement('div');card.id='rzsHome';card.className='rzs-home rz-skip';
+    card.onclick=function(){openSheet('putar');};
+    var ref=$('videoBerandaContainer');
+    if(ref&&ref.parentNode===pg)pg.insertBefore(card,ref);else pg.appendChild(card);
+    try{new IntersectionObserver(function(e){HV=e[0].isIntersecting;paintHome();},{threshold:.35}).observe(card);}catch(x){}
+  }
+  var sg=[judul,sub,jp,can].join('|');
+  if(card&&card.getAttribute('data-sg')!==sg){      // hanya tulis ulang kalau isinya berubah → animasi roda tidak tersentak
+    card.setAttribute('data-sg',sg);
+    card.innerHTML=lpBg()+'<div class="wh">'+lpWheel()+PTR+'</div><div class="tx"><div class="t1">'+E(judul)+'</div><div class="t2">'+E(sub)+'</div>'+(jp?'<div class="t3">👑 Jackpot: '+E(jp)+'</div>':'')+'<div class="go">'+(can?'Putar sekarang':'Lihat hadiahku')+'</div></div>';
+  }
+  if(!fab){fab=document.createElement('button');fab.id='rzsFab';fab.type='button';fab.className='rz-skip';fab.setAttribute('aria-label','Buka Spin Wheel');fab.onclick=function(){openSheet('putar');};fab.innerHTML=lpWheel();document.body.appendChild(fab);}
+  var dot=fab.querySelector('.dot');
+  if(can&&!dot){dot=document.createElement('i');dot.className='dot';fab.appendChild(dot);}else if(!can&&dot)dot.remove();
+  var cart=$('rzt2-fab'),up=cart&&cart.classList.contains('show');           // sejajar rapi di atas tombol WA / keranjang
+  fab.style.bottom='calc(var(--nav-h,72px) + var(--music-bar-h,0px) + '+(up?140:78)+'px)';
+  var adm=$('page-admin'),o=$('rzsOv'),home=pg&&pg.classList.contains('active');
+  fab.style.display=((adm&&adm.classList.contains('active'))||(o&&o.classList.contains('open'))||(home&&HV))?'none':'';
+  if(logged&&!Z.d&&!Z.loading&&Date.now()-Z.at>30000)load();
+}
+setTimeout(loadInfo,1200);setInterval(paintHome,1000);setInterval(loadInfo,300000);
+window.rzsOpen=openSheet;
+
+/* ═════════ ADMIN: tab 🎡 Spin ═════════ */
+var A={d:null};
+function pass(){try{return (window.rztGetAdminPass&&window.rztGetAdminPass())||sessionStorage.getItem('rzt_adm_pw')||'';}catch(e){return '';}}
+function apost(action,body){return jpost(Object.assign({sheet:'spin_admin',action:action,pass:pass()},body||{}));}
+function aBox(){return $('spinAdminBox');}
+var TIPE={saldo:'💰 Saldo',voucher:'🎁 Voucher',zonk:'😅 Zonk'};
+function errBox(m){return '<div class="rzd-err">'+E(m)+'</div><button type="button" class="rzd-btn g" style="width:auto;padding:10px 16px" onclick="renderAdminSpin()">↻ Coba lagi</button>';}
+window.renderAdminSpin=function(){
+  var box=aBox();if(!box)return;
+  if(!A.d)box.innerHTML='<div class="rzd-loading">⏳ Memuat…</div>';
+  apost('get').then(function(r){
+    if(!r||r.status!=='ok'){box.innerHTML=errBox(r&&r.message==='Unauthorized'?'Password admin belum diisi / salah. Login admin ulang.':(r&&r.message)||'Server belum mendukung spin. Pasang Spin.gs + edit Code.gs, lalu Deploy → New version.');return;}
+    A.d=r;aDraw();
+  }).catch(function(e){box.innerHTML=errBox(e.message||'Koneksi gagal');});
+};
+function waMember(hp){return 'https://wa.me/'+String(hp||'').replace(/^0/,'62');}
+function aDraw(){
+  var box=aBox(),d=A.d;if(!box||!d)return;
+  var c=d.config,s=d.stats,on=d.on,openF=box.querySelector('details.lg')&&box.querySelector('details.lg').open;
+  var totalB=0;d.prizes.forEach(function(p){if(p.aktif&&p.bobot>0)totalB+=p.bobot;});
+  var h='<div class="rzd-stats"><div class="rzd-stat"><b>'+s.spinHariIni+'</b><span>🎡 Spin hari ini</span></div>'+
+    '<div class="rzd-stat g"><b>'+rp(s.saldoHariIni)+'</b><span>💰 Saldo dibagikan hari ini</span></div>'+
+    '<div class="rzd-stat o"><b>'+s.diminta+' / '+s.menunggu+'</b><span>🎁 Minta tukar / belum ditukar</span></div>'+
+    '<div class="rzd-stat"><b>'+s.pemain7+'</b><span>👤 Pemain 7 hari</span></div></div>';
+  h+='<div class="rzs-sw"><div><b>Mode Spin Wheel: '+(on?'🟢 AKTIF':'⚪ MATI')+'</b><span>'+(c.aktif==='ya'?(on?'Member melihat kartu spin di menu Member.':'Saklar ON, tapi di luar jadwal event.'):'Kartu spin disembunyikan dari member.')+'</span></div>'+
+    '<button type="button" class="rzd-btn '+(c.aktif==='ya'?'r':'ok')+'" id="rzsMode" style="width:auto;margin:0;padding:10px 16px;font-size:13px">'+(c.aktif==='ya'?'Matikan':'Nyalakan')+'</button></div>';
+
+  var lv=jpLevel(c);
+  h+='<div class="rzs-sec">🏆 Seberapa susah menang jackpot?</div>'+
+    '<div class="rzs-lv">'+JPL.map(function(o,i){return '<button type="button" data-lv="'+i+'" class="'+(lv===i?'on':'')+'">'+o.e+' <b>'+o.n+'</b>'+o.d+'</button>';}).join('')+'</div>'+
+    '<div class="rzd-note">'+jpEst(d)+(lv<0?' Pengaturan jackpot sedang diubah manual (lihat Pengaturan lanjutan).':'')+' Jackpot hari ini: <b>'+s.jpHariIni+'</b> · total: <b>'+s.jpTotal+'</b></div>';
+  h+='<div class="rzs-sec">⚙️ Pengaturan</div>'+
+    '<label class="rzd-lbl2" for="rzsJ">Judul event</label><input class="rzd-in" id="rzsJ" maxlength="60" value="'+E(c.judul)+'">'+
+    '<label class="rzd-lbl2" for="rzsPH">Jatah spin per member per hari</label><input class="rzd-in" id="rzsPH" inputmode="numeric" value="'+E(c.per_hari)+'">'+
+    '<details class="rzs-adv"><summary>🔧 Pengaturan lanjutan (boleh dilewati)</summary>'+
+    '<label class="rzd-lbl2" for="rzsAG">Batas total saldo yang dibagikan per hari (Rp, 0 = tanpa batas)</label><input class="rzd-in" id="rzsAG" inputmode="numeric" value="'+(num(c.anggaran_harian)?num(c.anggaran_harian).toLocaleString('id-ID'):'0')+'">'+
+    '<div class="rzs-two"><div><label class="rzd-lbl2" for="rzsM">Event mulai (opsional)</label><input class="rzd-in" type="date" id="rzsM" value="'+E(c.mulai)+'"></div>'+
+    '<div><label class="rzd-lbl2" for="rzsS">Event selesai (opsional)</label><input class="rzd-in" type="date" id="rzsS" value="'+E(c.selesai)+'"></div></div>'+
+    '<label class="rzd-lbl2" for="rzsOff">Tulisan saat spin dimatikan</label><input class="rzd-in" id="rzsOff" maxlength="160" value="'+E(c.pesan_off)+'">'+
+    '<label class="rzd-lbl2" for="rzsWA">Nomor WhatsApp admin (untuk tukar hadiah)</label><input class="rzd-in" id="rzsWA" inputmode="numeric" value="'+E(c.wa_admin)+'">'+
+    '<label class="rzd-chk"><input type="checkbox" id="rzsSO"'+(c.syarat_order==='ya'?' checked':'')+'> Hanya member yang pernah order yang boleh spin</label>'+
+    '<label class="rzd-chk"><input type="checkbox" id="rzsTH2"'+(c.tampil_hadiah!=='tidak'?' checked':'')+'> Tampilkan daftar hadiah di bawah roda</label>'+
+    '<div class="rzs-sec" style="font-size:13px">Detail jackpot (diisi otomatis oleh tombol tingkat kesulitan di atas)</div>'+
+    '<div class="rzs-two"><div><label class="rzd-lbl2" for="rzsJM">Hadiah lama tanpa tanda 🏆: saldo mulai Rp …</label><input class="rzd-in" id="rzsJM" inputmode="numeric" value="'+(num(c.jackpot_min)?num(c.jackpot_min).toLocaleString('id-ID'):'0')+'"></div>'+
+    '<div><label class="rzd-lbl2" for="rzsJL">Peluang lolos (%)</label><input class="rzd-in" id="rzsJL" inputmode="decimal" value="'+E(c.jackpot_lolos)+'"></div></div>'+
+    '<div class="rzs-two"><div><label class="rzd-lbl2" for="rzsJS">Member harus spin dulu (kali)</label><input class="rzd-in" id="rzsJS" inputmode="numeric" value="'+E(c.jackpot_min_spin)+'"></div>'+
+    '<div><label class="rzd-lbl2" for="rzsJC">Jeda menang lagi (hari)</label><input class="rzd-in" id="rzsJC" inputmode="numeric" value="'+E(c.jackpot_cooldown)+'"></div></div>'+
+    '<label class="rzd-lbl2" for="rzsJP">Maks jackpot per hari (semua member)</label><input class="rzd-in" id="rzsJP" inputmode="numeric" value="'+E(c.jackpot_per_hari)+'">'+
+    '</details>'+
+    '<div id="rzsCE"></div><button type="button" class="rzd-btn" id="rzsSave">💾 Simpan pengaturan</button>';
+
+  h+='<div class="rzs-sec">🎁 Hadiah &amp; peluang</div><div class="rzd-note">Atur seberapa sering tiap hadiah keluar. Tanda 🏆 = hadiah jackpot (centang di ✏️ Edit), otomatis dibatasi oleh tingkat kesulitan di atas. Uang/saldo juga bisa jadi jackpot.</div>';
+  if(!d.prizes.length)h+='<div class="rzd-empty" style="color:inherit">Belum ada hadiah.</div><button type="button" class="rzd-btn ok" id="rzsSeed">✨ Isi contoh hadiah</button>';
+  d.prizes.forEach(function(p,i){
+    var nilai=p.tipe==='saldo'?rp(p.nilai):(p.tipe==='voucher'?p.nilai:'');
+    var habis=p.stok!==''&&p.stok<=0;
+    h+='<div class="rzd-row'+(p.aktif&&!habis?'':' rzs-off')+'" data-id="'+E(p.id)+'"><div class="top"><div class="av" style="font-size:20px">'+E(p.emoji)+'</div>'+
+      '<div style="min-width:0"><div class="nm">'+E(p.label)+(p.jackpot?' 🏆':'')+'</div><div class="hp">'+TIPE[p.tipe]+(nilai?' · '+E(nilai):'')+'</div></div><div class="sd'+(p.chance>0?'':' z')+'" style="font-size:11px;text-align:right">'+freq(p.chance)+'</div></div>'+
+            '<div class="rzd-hint" style="margin:6px 0 0">Stok '+(p.stok===''?'∞':p.stok)+' · keluar '+p.terpakai+'×'+(p.aktif?'':' · NONAKTIF')+(habis?' · HABIS':'')+'</div>'+
+      '<div class="acts"><button type="button" data-a="up"'+(i?'':' disabled')+'>↑</button><button type="button" data-a="down"'+(i<d.prizes.length-1?'':' disabled')+'>↓</button>'+
+      '<button type="button" class="p" data-a="edit">✏️ Edit</button><button type="button" class="m" data-a="del">🗑</button></div></div>';
+  });
+  if(d.prizes.length)h+='<button type="button" class="rzd-btn g" id="rzsAdd">＋ Tambah hadiah</button><button type="button" class="rzd-btn" id="rzsStd">⚡ Pakai peluang standar (Rp 5.000 &amp; voucher dibuat susah)</button>';
+  else h+='<button type="button" class="rzd-btn g" id="rzsAdd">＋ Tambah hadiah manual</button>';
+
+  h+='<div class="rzs-sec">📬 Permintaan tukar ('+d.requests.length+')</div>';
+  if(!d.requests.length)h+='<div class="rzd-empty" style="color:inherit">Tidak ada permintaan.</div>';
+  d.requests.forEach(function(x){
+    var cek=x.status==='perlu_cek';
+    h+='<div class="rzd-row" data-id="'+E(x.id)+'"><div class="top"><div class="av" style="font-size:20px">'+E(x.emoji)+'</div><div style="min-width:0"><div class="nm">'+E(x.label)+'</div>'+
+      '<div class="hp">👤 '+E(x.nama)+' · <a href="'+waMember(x.hp)+'" target="_blank" rel="noopener">📱 '+E(x.hp)+'</a></div></div><div class="sd">'+(cek?'⚠️ cek':'diminta')+'</div></div>'+
+      '<div class="rzd-hint" style="margin:6px 0 0">Kode '+E(x.id)+' · menang '+tgl(x.waktu)+(x.tukar_waktu?' · minta tukar '+tgl(x.tukar_waktu):'')+(x.balasan?' · '+E(x.balasan):'')+'</div>'+
+      '<div class="acts">'+(cek?'<button type="button" class="p" data-a="retry">↻ Proses saldo ulang</button>':
+      '<button type="button" class="p" data-a="selesai">✅ Selesai</button><button type="button" class="m" data-a="ditolak">✖ Tolak</button><button type="button" data-a="kembali">↩</button>')+'</div></div>';
+  });
+
+  h+='<details class="lg" style="margin-top:16px"'+(openF?' open':'')+'><summary class="rzs-sec" style="cursor:pointer;margin:0 0 8px">📜 Log spin terbaru ('+d.log.length+')</summary>';
+  d.log.forEach(function(x){
+    h+='<div class="rzd-li"><div class="l"><div class="t">'+E(x.emoji)+' '+E(x.label)+' · '+E(x.nama)+'</div><div class="d">'+tgl(x.waktu)+' · '+E(x.hp)+' · '+E(x.status)+'</div></div>'+
+      '<div class="r">'+(x.tipe==='saldo'?'<b class="p">+'+rp(x.nilai)+'</b>':'<small>'+E(x.tipe)+'</small>')+'</div></div>';
+  });
+  h+='</details>';
+  box.innerHTML=h;
+  bind();
+}
+var JPL=[
+  {e:'😄',n:'Mudah',d:'Sering ada yang menang',v:{jackpot_lolos:60,jackpot_min_spin:2,jackpot_cooldown:7,jackpot_per_hari:3}},
+  {e:'🙂',n:'Sedang',d:'Kadang ada yang menang',v:{jackpot_lolos:30,jackpot_min_spin:5,jackpot_cooldown:30,jackpot_per_hari:1}},
+  {e:'😬',n:'Susah',d:'Jarang banget menang',v:{jackpot_lolos:12,jackpot_min_spin:10,jackpot_cooldown:60,jackpot_per_hari:1}},
+  {e:'💀',n:'Sangat susah',d:'Hampir mustahil',v:{jackpot_lolos:5,jackpot_min_spin:20,jackpot_cooldown:90,jackpot_per_hari:1}}
+];
+function jpLevel(c){var l=parseFloat(String(c.jackpot_lolos).replace(',','.'));for(var i=0;i<JPL.length;i++)if(JPL[i].v.jackpot_lolos===l)return i;return -1;}
+function jpEst(d){
+  var t=0;d.prizes.forEach(function(p){if(p.jackpot&&p.aktif)t+=p.chance||0;});
+  return t>0?'📊 Perkiraan: jackpot keluar <b>1 dari ±'+Math.round(100/t).toLocaleString('id-ID')+' spin</b> (rata-rata, semua member digabung).':'📊 Belum ada hadiah jackpot yang bisa keluar.';
+}
+function freq(ch){return ch>0?'1 dari ±'+Math.max(1,Math.round(100/ch)).toLocaleString('id-ID')+' spin':'Tidak keluar';}
+var BOB=[[300,'😄 Sering'],[120,'🙂 Lumayan'],[40,'😐 Jarang'],[10,'😬 Sangat jarang'],[2,'💀 Hampir mustahil (cocok untuk jackpot)']];
+function bobotOpts(v){
+  v=Number(v)||0;var h='',has=false;
+  BOB.forEach(function(o){if(o[0]===v)has=true;});
+  if(!has)h+='<option value="'+v+'" selected>Angka lama ('+v+')</option>';
+  BOB.forEach(function(o){h+='<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>';});
+  return h;
+}
+function stdBobot(p){
+  if(p.tipe==='zonk')return 330;if(p.tipe==='voucher')return 2;
+  return ({9:400,100:170,500:70,1000:25,5000:3})[num(p.nilai)];
+}
+function saveCfg(patch,btn,label){
+  if(btn){btn.disabled=true;btn.textContent='⏳ Menyimpan…';}
+  return apost('save_config',{config:patch}).then(function(r){
+    if(btn){btn.disabled=false;btn.textContent=label;}
+    if(!r||r.status!=='ok'){var e=$('rzsCE');if(e)e.innerHTML='<div class="rzd-err">'+E((r&&r.message)||'Gagal menyimpan')+'</div>';else toast((r&&r.message)||'Gagal');return false;}
+    toast('✅ Tersimpan');A.d=null;renderAdminSpin();return true;
+  }).catch(function(e){if(btn){btn.disabled=false;btn.textContent=label;}toast(e.message||'Koneksi gagal');return false;});
+}
+function bind(){
+  var d=A.d,box=aBox();
+  $('rzsMode').onclick=function(){
+    var on=d.config.aktif==='ya';
+    if(!confirm(on?'Matikan mode Spin Wheel? Kartu spin hilang dari menu Member.':'Nyalakan mode Spin Wheel? Member langsung bisa main.'))return;
+    saveCfg({aktif:!on},this,on?'Matikan':'Nyalakan');
+  };
+  [].forEach.call(box.querySelectorAll('.rzs-lv button'),function(b){b.onclick=function(){
+    var o=JPL[parseInt(b.getAttribute('data-lv'))];if(!o)return;
+    [].forEach.call(box.querySelectorAll('.rzs-lv button'),function(x){x.disabled=true;});
+    saveCfg(Object.assign({},o.v),null,'');
+  };});
+  var sdd=$('rzsStd');if(sdd)sdd.onclick=function(){
+    if(!confirm('Ubah peluang semua hadiah ke pengaturan standar? (Rp 9 sering, Zonk sering, Rp 5.000 & voucher sangat jarang). Nama, nominal & stok tidak berubah.'))return;
+    sdd.disabled=true;sdd.textContent='⏳ Mengubah…';
+    var seq=Promise.resolve();
+    d.prizes.forEach(function(p){var b=stdBobot(p);if(b==null)return;
+      seq=seq.then(function(){return apost('save_prize',{prize:{id:p.id,emoji:p.emoji,tipe:p.tipe,label:p.label,nilai:p.tipe==='saldo'?num(p.nilai):p.nilai,bobot:b,stok:p.stok,berlaku_hari:p.berlaku,deskripsi:p.deskripsi,warna:p.warna,aktif:p.aktif,jackpot:!!p.jackpot}});});});
+    seq.then(function(){toast('✅ Peluang standar dipakai');A.d=null;renderAdminSpin();}).catch(function(e){sdd.disabled=false;toast(e.message||'Gagal');});
+  };
+  $('rzsAG').oninput=function(){fmtIn(this);};$('rzsJM').oninput=function(){fmtIn(this);};
+  $('rzsSave').onclick=function(){
+    saveCfg({judul:$('rzsJ').value,per_hari:num($('rzsPH').value)||2,anggaran_harian:num($('rzsAG').value),mulai:$('rzsM').value,selesai:$('rzsS').value,
+      pesan_off:$('rzsOff').value,wa_admin:$('rzsWA').value,syarat_order:$('rzsSO').checked,tampil_hadiah:$('rzsTH2').checked,
+      jackpot_min:num($('rzsJM').value),jackpot_lolos:$('rzsJL').value,jackpot_min_spin:num($('rzsJS').value),jackpot_cooldown:num($('rzsJC').value),jackpot_per_hari:num($('rzsJP').value)},this,'💾 Simpan pengaturan');
+  };
+  var sd=$('rzsSeed');if(sd)sd.onclick=function(){
+    sd.disabled=true;apost('seed').then(function(r){if(!r||r.status!=='ok'){sd.disabled=false;toast((r&&r.message)||'Gagal');return;}toast('✅ Contoh hadiah dibuat');A.d=null;renderAdminSpin();});
+  };
+  $('rzsAdd').onclick=function(){prizeForm(null);};
+  [].forEach.call(box.querySelectorAll('.rzd-row[data-id]'),function(row){
+    var id=row.getAttribute('data-id');
+    [].forEach.call(row.querySelectorAll('[data-a]'),function(b){b.onclick=function(){rowAct(id,b.getAttribute('data-a'),b);};});
+  });
+}
+function rowAct(id,a,btn){
+  var p=A.d.prizes.filter(function(z){return z.id===id;})[0],q=A.d.requests.filter(function(z){return z.id===id;})[0];
+  function done(r,ok){if(!r||r.status!=='ok'){btn.disabled=false;toast((r&&r.message)||'Gagal');return;}toast(ok||'✅ Berhasil');A.d=null;renderAdminSpin();}
+  function fail(e){btn.disabled=false;toast(e.message||'Koneksi gagal');}
+  if(a==='edit')return prizeForm(p);
+  if(a==='del'){if(!confirm('Hapus hadiah "'+p.label+'"? Riwayat member tetap tersimpan.'))return;btn.disabled=true;return apost('del_prize',{id:id}).then(function(r){done(r,'🗑 Dihapus');}).catch(fail);}
+  if(a==='up'||a==='down'){btn.disabled=true;return apost('move_prize',{id:id,dir:a}).then(function(r){done(r,'✅ Urutan diubah');}).catch(fail);}
+  if(a==='retry'){if(!confirm('Tambahkan saldo '+rp(q.nilai)+' ke '+q.nama+' sekarang?'))return;btn.disabled=true;return apost('retry_saldo',{id:id}).then(function(r){done(r,'✅ Saldo diproses');}).catch(fail);}
+  if(a==='selesai'||a==='ditolak'||a==='kembali'){
+    var tx={selesai:'Pesan untuk member (mis. "Akun dikirim via WA")',ditolak:'Alasan penolakan (tampil ke member)',kembali:'Alasan dikembalikan ke "Belum ditukar" (opsional)'}[a];
+    var bal=prompt(tx+':','');if(bal===null)return;
+    btn.disabled=true;return apost('resolve',{id:id,status:a,balasan:bal}).then(function(r){done(r,'✅ Status diperbarui');}).catch(fail);
+  }
+}
+function aOv(){
+  var o=$('rzsAdm');if(!o){o=document.createElement('div');o.id='rzsAdm';o.className='rzd-ov rz-skip';o.onclick=function(e){if(e.target===o)aClose();};document.body.appendChild(o);}
+  return o;
+}
+function aClose(){var o=$('rzsAdm');if(o){o.classList.remove('open');o.innerHTML='';}document.body.style.overflow='';}
+function prizeForm(p){
+  var o=aOv(),isNew=!p;p=p||{id:'',emoji:'🎁',label:'',tipe:'saldo',nilai:'',bobot:40,stok:'',aktif:true,warna:'',berlaku:7,deskripsi:''};
+  o.innerHTML='<div class="rzd-sheet"><div class="rzd-hd"><b>'+(isNew?'＋ Hadiah baru':'✏️ Edit hadiah')+'</b><button type="button" class="rzd-x">✕</button></div>'+
+   '<div class="rzs-two"><div><label class="rzd-lbl2" for="rzpE">Emoji</label><input class="rzd-in" id="rzpE" maxlength="4" value="'+E(p.emoji)+'"></div>'+
+   '<div><label class="rzd-lbl2" for="rzpT">Jenis</label><select class="rzd-in" id="rzpT"><option value="saldo">💰 Saldo deposit</option><option value="voucher">🎁 Voucher / barang</option><option value="zonk">😅 Zonk</option></select></div></div>'+
+   '<label class="rzd-lbl2" for="rzpL">Nama di roda (maks 24 huruf)</label><input class="rzd-in" id="rzpL" maxlength="24" value="'+E(p.label)+'" placeholder="mis. Rp 9 / Canva Free">'+
+   '<div id="rzpNW"><label class="rzd-lbl2" for="rzpN" id="rzpNL"></label><input class="rzd-in" id="rzpN" value="'+E(p.tipe==='saldo'&&p.nilai?num(p.nilai).toLocaleString('id-ID'):p.nilai)+'"></div>'+
+   '<div class="rzs-two"><div><label class="rzd-lbl2" for="rzpB">Seberapa sering keluar?</label><select class="rzd-in" id="rzpB">'+bobotOpts(p.bobot)+'</select></div>'+
+   '<div><label class="rzd-lbl2" for="rzpS">Stok (kosong = ∞)</label><input class="rzd-in" id="rzpS" inputmode="numeric" value="'+E(p.stok)+'"></div></div>'+
+   '<div class="rzs-prev rzd-prev" id="rzpP"></div>'+
+   '<div id="rzpVW"><div class="rzs-two"><div><label class="rzd-lbl2" for="rzpH">Berlaku (hari)</label><input class="rzd-in" id="rzpH" inputmode="numeric" value="'+E(p.berlaku)+'"></div><div></div></div>'+
+   '<label class="rzd-lbl2" for="rzpD">Deskripsi / cara tukar (tampil ke member)</label><textarea class="rzs-ta" id="rzpD" maxlength="600" placeholder="mis. Akun Canva Pro 1 bulan dikirim admin via WhatsApp.">'+E(p.deskripsi)+'</textarea></div>'+
+   '<label class="rzd-lbl2" for="rzpW">Warna irisan</label><input class="rzd-in" type="color" id="rzpW" value="'+(/^#[0-9a-fA-F]{6}$/.test(p.warna)?p.warna:'#5b93ff')+'" style="padding:3px">'+
+   '<label class="rzd-chk"><input type="checkbox" id="rzpA"'+(p.aktif?' checked':'')+'> Tampil &amp; bisa keluar</label>'+
+   '<label class="rzd-chk"><input type="checkbox" id="rzpJ"'+(p.jackpot?' checked':'')+'> 🏆 Jadikan hadiah JACKPOT (dibuat sangat susah keluar — boleh uang/saldo maupun voucher)</label>'+
+   '<label class="rzd-chk"><input type="checkbox" id="rzpWC"'+(/^#[0-9a-fA-F]{6}$/.test(p.warna)?' checked':'')+'> Pakai warna ini (kalau tidak, otomatis berselang-seling)</label>'+
+   '<div id="rzpE2"></div><button type="button" class="rzd-btn ok" id="rzpG">💾 Simpan hadiah</button></div>';
+  o.classList.add('open');document.body.style.overflow='hidden';o.querySelector('.rzd-x').onclick=aClose;
+  $('rzpT').value=p.tipe;
+  function sync(){
+    var t=$('rzpT').value;
+    $('rzpNW').style.display=t==='zonk'?'none':'';$('rzpVW').style.display=t==='voucher'?'':'none';
+    $('rzpNL').textContent=t==='saldo'?'Nominal saldo (Rp) — boleh Rp 9':'Nama hadiah lengkap';
+    $('rzpN').setAttribute('inputmode',t==='saldo'?'numeric':'text');
+    prev();
+  }
+  function prev(){
+    var b=Number($('rzpB').value.replace(',','.'))||0,tot=b;
+    A.d.prizes.forEach(function(z){if(z.id!==p.id&&z.aktif&&z.bobot>0&&!(z.stok!==''&&z.stok<=0))tot+=z.bobot;});
+    $('rzpP').textContent=(tot&&b)?'Perkiraan keluar 1 dari ±'+Math.round(tot/b).toLocaleString('id-ID')+' spin (hadiah jackpot 🏆 jadi lebih jarang lagi).':'Hadiah ini tidak akan keluar';
+  }
+  $('rzpT').onchange=sync;$('rzpB').onchange=prev;$('rzpJ').onchange=function(){if(this.checked){$('rzpB').value='2';if($('rzpB').value!=='2')$('rzpB').value=$('rzpB').options[$('rzpB').options.length-1].value;}prev();};
+  $('rzpN').oninput=function(){if($('rzpT').value==='saldo')fmtIn(this);};
+  sync();
+  $('rzpG').onclick=function(){
+    var t=$('rzpT').value,e=$('rzpE2'),b=this;e.innerHTML='';
+    var prize={id:p.id,emoji:$('rzpE').value.trim()||'🎁',tipe:t,label:$('rzpL').value.trim(),nilai:t==='saldo'?num($('rzpN').value):$('rzpN').value.trim(),
+      bobot:Number($('rzpB').value.replace(',','.'))||0,stok:$('rzpS').value.trim(),berlaku_hari:num($('rzpH').value)||7,deskripsi:$('rzpD').value,
+      warna:$('rzpWC').checked?$('rzpW').value:'',aktif:$('rzpA').checked,jackpot:$('rzpJ').checked};
+    if(!prize.label){e.innerHTML='<div class="rzd-err">Nama hadiah wajib diisi.</div>';return;}
+    if(t==='saldo'&&prize.nilai<1){e.innerHTML='<div class="rzd-err">Isi nominal saldo (minimal Rp 1).</div>';return;}
+    b.disabled=true;b.textContent='⏳ Menyimpan…';
+    apost('save_prize',{prize:prize}).then(function(r){
+      if(!r||r.status!=='ok'){b.disabled=false;b.textContent='💾 Simpan hadiah';e.innerHTML='<div class="rzd-err">'+E((r&&r.message)||'Gagal')+'</div>';return;}
+      toast('✅ Hadiah tersimpan');aClose();A.d=null;renderAdminSpin();
+    }).catch(function(x){b.disabled=false;b.textContent='💾 Simpan hadiah';e.innerHTML='<div class="rzd-err">'+E(x.message||'Koneksi gagal')+'</div>';});
+  };
 }
 })();
 </script>
