@@ -1591,6 +1591,37 @@ body{
 .product-emoji{font-size:28px;margin-bottom:8px;}
 .product-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;}
 .product-price{font-size:12px;color:var(--cyan-light);font-weight:500;}
+/* harga coret (harga asli sebelum diskon) */
+.hc-row{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin-right:8px;vertical-align:middle;}
+.product-price .hc-row{display:flex;flex-wrap:wrap;justify-content:center;margin:0 0 7px;}
+.prod-admin-price .hc-row{margin-right:6px;}
+/* chip harga asli: putih-merah muda, tepi merah tua (senada chip stok), angka dicoret merah */
+html body .harga-coret:not(#gb){
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  height:22px;margin:0;padding:0 9px;border-radius:8px;opacity:1;white-space:nowrap;
+  font:800 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.1px;
+  text-decoration:line-through;text-decoration-color:#E02F2F;text-decoration-thickness:2px;
+  color:#B42318 !important;-webkit-text-fill-color:#B42318 !important;text-shadow:none !important;
+  background:linear-gradient(180deg,#FFFFFF 0 50%,#FFE4E0 50% 100%);
+  border:2px solid #8A1C12;
+  box-shadow:0 2px 0 #8A1C12;
+}
+/* chip persen hemat: hijau low-poly, tinggi sama dengan chip harga asli */
+html body .harga-pct:not(#gb){
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  height:22px;margin:0;padding:0 8px;border-radius:8px;white-space:nowrap;font-style:normal;
+  font:900 11px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.1px;
+  color:#053D1B !important;-webkit-text-fill-color:#053D1B !important;text-shadow:none !important;
+  background:linear-gradient(180deg,#62F09A 0 50%,#17AC4C 50% 100%);
+  border:2px solid #0A5A29;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.5),0 2px 0 #0A5A29;
+}
+/* modal: isi pill rata tengah */
+html body #pmPrice:not(#gb){flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;}
+html body #pmPrice .hc-row{margin-right:0;}
+.pf-price-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px;}
+.pf-price-row .field{margin-bottom:0;min-width:0;}
+.pf-price-hint{font-size:11px;color:var(--muted);margin:-8px 0 13px;line-height:1.4;}
 
 /* ══════════════════════════════════════
    TESTIMONIALS
@@ -3326,6 +3357,20 @@ body.on-page-faq .wa-float{display:none!important;}
 }
 .refund-input[type=date]{color-scheme:dark;}
 .refund-input[type=number]::-webkit-inner-spin-button{opacity:.4;}
+
+
+/* ── Pilihan durasi order (admin): pill ringkas, warna ikut tema .dur-pill ── */
+.nd-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:2px 0 6px;}
+.nd-opt.dur-pill{
+  display:flex;align-items:baseline;justify-content:center;gap:3px;
+  padding:9px 2px 8px;min-width:0;cursor:pointer;line-height:1;
+  -webkit-tap-highlight-color:transparent;
+}
+.nd-opt b{font-size:15px;font-weight:800;}
+.nd-opt span{font-size:9px;font-weight:800;letter-spacing:.3px;text-transform:uppercase;color:inherit;opacity:.75;}
+.nd-hint{margin-top:9px;font-size:11px;font-weight:700;line-height:1.4;color:#DCE8FF;font-family:'Plus Jakarta Sans',sans-serif;}
+.nd-hint.on{color:#fff;}
+@media(max-width:340px){.nd-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.nd-opt.dur-pill{padding:11px 2px 10px;}}
 
 /* Duration preset pills */
 .dur-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
@@ -8290,21 +8335,21 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
         <div class="field"><label>Nama Pelanggan</label><input id="newNama" placeholder="Nama" /></div>
       </div>
       <div class="field"><label>No HP / WhatsApp <span style="color:var(--muted);font-weight:400;font-size:10px;">(wajib — untuk Cek Langganan)</span></label><input id="newHp" placeholder="08123456789" type="tel" inputmode="numeric" style="letter-spacing:.5px;" /></div>
-      <div class="row2">
-        <div class="field"><label>Tanggal Mulai</label><input id="newMulai" type="date" oninput="autoSelesai()" /></div>
-        <div class="field">
-          <label>Durasi</label>
-          <select id="newDurasi" onchange="autoSelesai()" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
-            <option value="">Pilih durasi...</option>
-            <option value="30">30 hari (1 bulan)</option>
-            <option value="60">60 hari (2 bulan)</option>
-            <option value="90">90 hari (3 bulan)</option>
-            <option value="180">180 hari (6 bulan)</option>
-            <option value="365">365 hari (1 tahun)</option>
-          </select>
-        </div>
+      <div class="field"><label>Tanggal Mulai</label><input id="newMulai" type="date" oninput="autoSelesai()" /></div>
+      <div class="field nd-field">
+        <label>Durasi <span style="color:var(--muted);font-weight:400;font-size:10px;">(tap lagi untuk batal)</span></label>
+        <input type="hidden" id="newDurasi" value="" />
+          <div class="nd-grid" id="newDurasiGrid" role="radiogroup" aria-label="Durasi langganan">
+            <button type="button" class="nd-opt dur-pill" data-d="7" title="7 hari" onclick="setNewDur(7)"><b>7</b><span>hari</span></button>
+            <button type="button" class="nd-opt dur-pill" data-d="30" title="30 hari" onclick="setNewDur(30)"><b>1</b><span>bln</span></button>
+            <button type="button" class="nd-opt dur-pill" data-d="60" title="60 hari" onclick="setNewDur(60)"><b>2</b><span>bln</span></button>
+            <button type="button" class="nd-opt dur-pill" data-d="90" title="90 hari" onclick="setNewDur(90)"><b>3</b><span>bln</span></button>
+            <button type="button" class="nd-opt dur-pill" data-d="180" title="180 hari" onclick="setNewDur(180)"><b>6</b><span>bln</span></button>
+            <button type="button" class="nd-opt dur-pill" data-d="365" title="365 hari" onclick="setNewDur(365)"><b>1</b><span>thn</span></button>
+          </div>
+          <div class="nd-hint" id="newDurasiHint">✍️ Mode manual — isi Tanggal Selesai sendiri</div>
       </div>
-      <div class="field"><label>Tanggal Selesai (otomatis terisi)</label><input id="newSelesai" type="date" placeholder="Otomatis setelah pilih durasi" /></div>
+      <div class="field"><label>Tanggal Selesai (otomatis terisi)</label><input id="newSelesai" type="date" oninput="_selesaiAuto=false" placeholder="Otomatis setelah pilih durasi" /></div>
       <div class="row2">
         <div class="field"><label>Email / Akun</label><input id="newEmail" placeholder="akun@email.com" /></div>
         <div class="field"><label>Password Akun</label><input id="newPassword" placeholder="password123" /></div>
@@ -9651,6 +9696,29 @@ function autoResi(){
   setTimeout(()=>{el.style.borderColor='';el.style.boxShadow='';},1200);
   showToast('⚡ Resi otomatis: '+resi);
 }
+let _selesaiAuto=false;
+function setNewDur(d){
+  const inp=document.getElementById('newDurasi');
+  // klik lagi pada pilihan yang aktif = batal -> mode manual
+  if(d && String(inp.value)===String(d)) d='';
+  inp.value=d||'';
+  document.querySelectorAll('#newDurasiGrid .nd-opt').forEach(b=>{
+    const on=!!d && String(b.dataset.d)===String(d);
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-checked',on?'true':'false');
+  });
+  const hint=document.getElementById('newDurasiHint');
+  const sel=document.getElementById('newSelesai');
+  if(d){
+    hint.textContent='⚡ Selesai otomatis = Mulai + '+d+' hari • tap lagi untuk batal';
+    hint.classList.add('on');
+    autoSelesai();
+  }else{
+    hint.textContent='✍️ Mode manual — isi Tanggal Selesai sendiri';
+    hint.classList.remove('on');
+    if(_selesaiAuto){sel.value='';_selesaiAuto=false;}
+  }
+}
 function autoSelesai(){
   const mulai=document.getElementById('newMulai').value;
   const dur=parseInt(document.getElementById('newDurasi').value)||0;
@@ -9658,6 +9726,7 @@ function autoSelesai(){
   const d=new Date(mulai);
   d.setDate(d.getDate()+dur);
   document.getElementById('newSelesai').value=d.toISOString().split('T')[0];
+  _selesaiAuto=true;
 }
 
 /* ── ADMIN ── */
@@ -9910,7 +9979,7 @@ async function tambahOrder(){
     showToast('✅ Order berhasil ditambahkan!');
     logActivity('Tambah Order', `${data.resi} • ${data.nama} • ${data.app}`);
     ['newResi','newNama','newHp','newEmail','newPassword','newMulai','newSelesai','newCatatan'].forEach(id=>document.getElementById(id).value='');
-    document.getElementById('newDurasi').value='';
+    setNewDur('');
     selectedAppName='';document.querySelectorAll('.app-chip').forEach(e=>e.classList.remove('sel'));
     await loadOrders();
   }catch(e){showToast('❌ Gagal: '+e.message);}
@@ -10783,6 +10852,7 @@ async function fetchProduk(){
       // alias field names to match UI
       o.name  = o.nama  || o.name  || '';
       o.price = o.harga || o.price || '';
+      o.priceOri = (o.harga_asli || '').trim();   // harga asli (dicoret), opsional
       o.cat   = o.kategori || o.cat || '';
       o.desc  = o.deskripsi || o.desc || '';
       // bundling — tipe produk & daftar aplikasi yang digabung (kolom I & J)
@@ -10798,6 +10868,22 @@ async function fetchProduk(){
 }
 
 function clearProdCache(){ _prodCache = null; }
+
+// Harga tampil: kalau ada harga asli (& beda dari harga sekarang) → chip harga asli dicoret (+ persen hemat) lalu harga diskon
+function _hargaHtml(p){
+  const now = p.price || '';
+  const ori = (p.priceOri || '').trim();
+  if(!ori || ori === String(now).trim()) return now;
+  const safeOri = ori.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // persen hemat — hanya kalau kedua harga satuannya sama (sama-sama pakai "K" atau sama-sama tidak)
+  let pct = '';
+  const a = sfParsePrice(ori), b = sfParsePrice(now);
+  if(a > 0 && b > 0 && b < a && /k/i.test(ori) === /k/i.test(now)){
+    const n = Math.round((1 - b / a) * 100);
+    if(n >= 1 && n <= 95) pct = '<i class="harga-pct">-'+n+'%</i>';
+  }
+  return '<span class="hc-row"><s class="harga-coret" title="Harga asli">'+safeOri+'</s>'+pct+'</span>'+now;
+}
 
 /* ══════════════════════════════════════
    SEARCH & FILTER ENGINE — v8
@@ -10906,7 +10992,7 @@ function _comboCardHtml(p){
     <div class="combo-info">
       <div class="combo-name">${p.name}</div>
       <div class="combo-apps">🎁 ${appsTxt}</div>
-      <span class="combo-price">${p.price}</span>
+      <span class="combo-price">${_hargaHtml(p)}</span>
       ${_stokBadgeHtml(p.stok)}
     </div>
   </div>`;
@@ -10921,7 +11007,7 @@ function _sfProdCardHtml(p, displayName, i){
   return `<div class="product-card d${(i%4)+1}" onclick="openProdModal('${p.id}')">
     <div class="product-emoji">${imgHtml}</div>
     <div class="product-name">${displayName}</div>
-    <div class="product-price">${p.price}</div>
+    <div class="product-price">${_hargaHtml(p)}</div>
     ${bundleBadge}
     ${_stokBadgeHtml(p.stok)}
     <div class="pc-more">Tap untuk detail <b>→</b></div>
@@ -11063,7 +11149,7 @@ async function openProdModal(id){
     pmEl.innerHTML = `<span style="display:inline-flex;justify-content:center;width:100%;">${prodIconSvg(p.emoji, 52)}</span>`;
   }
   document.getElementById('pmName').textContent   = p.name;
-  document.getElementById('pmPrice').textContent  = p.price;
+  document.getElementById('pmPrice').innerHTML    = _hargaHtml(p);
   document.getElementById('pmDesc').innerHTML     = rztFmtDesc(p.desc||'');
   document.getElementById('pmFeatures').innerHTML = (p.features||[]).map(f=>`<li>${f}</li>`).join('');
 
@@ -11265,7 +11351,7 @@ async function renderAdminProducts(){
       <div class="prod-admin-info">
         <div class="prod-admin-name">${p.name}</div>
         <div class="prod-admin-cat">${p.cat}</div>
-        <div class="prod-admin-price">${p.price}</div>
+        <div class="prod-admin-price">${_hargaHtml(p)}</div>
         ${p.tipe==='bundling' ? `<div class="prod-admin-bundle">🎁 Bundling ${(p.bundleApps||[]).join(' + ')}</div>` : ''}
         <div style="margin-top:2px;">${_stokBadgeHtml(p.stok)}</div>
       </div>
@@ -11296,6 +11382,7 @@ async function openProdForm(id){
   }
   document.getElementById('pfName').value  = p ? p.name          : '';
   document.getElementById('pfPrice').value = p ? p.price         : '';
+  document.getElementById('pfPriceOri').value = p ? (p.priceOri||'') : '';
   document.getElementById('pfCat').value   = p ? p.cat           : '';
   document.getElementById('pfDesc').value  = p ? (p.desc||'')    : '';
   document.getElementById('pfStok').value  = p ? (p.stok!==undefined ? p.stok : '') : '';
@@ -11360,6 +11447,7 @@ async function saveProd(){
   const emoji = document.getElementById('pfImgData').value.trim();
   const name  = document.getElementById('pfName').value.trim();
   const price = document.getElementById('pfPrice').value.trim();
+  const priceOri = document.getElementById('pfPriceOri').value.trim();
   const cat   = document.getElementById('pfCat').value.trim();
   const desc  = document.getElementById('pfDesc').value.trim();
   const stok  = document.getElementById('pfStok').value.trim();
@@ -11382,7 +11470,7 @@ async function saveProd(){
       sheet:'produk',
       action: _editProdId ? 'edit' : 'add',
       id:     _editProdId || ('p'+Date.now()),
-      emoji:  emoji||'', nama: name, harga: price,
+      emoji:  emoji||'', nama: name, harga: price, harga_asli: priceOri,
       kategori: cat, deskripsi: desc, fitur: features, stok: stok,
       tipe: isBundle ? 'bundling' : '', bundle: bundleApps
     };
@@ -12784,7 +12872,11 @@ document.addEventListener('keydown', function(e){
       <input type="hidden" id="pfImgData" />
     </div>
     <div class="field"><label>Nama Produk</label><input id="pfName" placeholder="Netflix Premium" /></div>
-    <div class="field"><label>Harga (contoh: Mulai 15K/bln)</label><input id="pfPrice" placeholder="Mulai 15K/bln" /></div>
+    <div class="pf-price-row">
+      <div class="field"><label>Harga Asli</label><input id="pfPriceOri" placeholder="Rp30K/bln" /></div>
+      <div class="field"><label>Harga Diskon</label><input id="pfPrice" placeholder="Mulai 15K/bln" /></div>
+    </div>
+    <div class="pf-price-hint">Harga Diskon = harga yang dibayar pembeli (wajib). Harga Asli akan tampil dicoret; kosongkan kalau tidak ada diskon.</div>
     <div class="field"><label>Kategori</label>
       <input id="pfCat" placeholder="🔥 Streaming / 🎵 Musik & Kreasi / dll" />
     </div>
