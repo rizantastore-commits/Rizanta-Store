@@ -7490,6 +7490,281 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
 }
 </style>
 
+<style id="rzt-countdown-css">
+/* ═══════════════════════════════════════════════════════════
+   COUNTDOWN / TIMER EVENT — biru low-poly + aksen kuning
+   (gaya sama dengan banner & hero beranda)
+═══════════════════════════════════════════════════════════ */
+.cd-stack{display:flex;flex-direction:column;gap:18px;margin:0 0 22px;}
+.cd-stack:empty{display:none;margin:0;}
+/* Kartu event: header biru low-poly + isi terang yang bersih.
+   flex-shrink:0 WAJIB — tanpa ini kartu "diperas" oleh flex parent (overflow:hidden → min-height 0)
+   sehingga isi terpotong dan panel tidak pernah punya sesuatu untuk di-scroll. */
+html body .cd-card{
+  position:relative;overflow:hidden;box-sizing:border-box;flex-shrink:0;
+  border-radius:20px;color:#12307A;text-align:left;
+  background:#fff;border:2px solid #12307A;box-shadow:0 4px 0 #12307A;
+  animation:cdIn .45s cubic-bezier(.2,.8,.2,1) both;
+}
+html body .cd-card.is-live{animation:cdIn .45s cubic-bezier(.2,.8,.2,1) both,cdGlow 2.6s ease-in-out .6s infinite;}
+html body .cd-head{
+  position:relative;padding:11px 14px 13px;border-bottom:2px solid #12307A;
+  background:var(--lp-blue) 0 0/480px 320px,linear-gradient(165deg,#3468E2 0%,#2559CC 58%,#1E49AE 100%);
+}
+html body .cd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;}
+html body .cd-tag{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.7px;line-height:1.2;text-transform:uppercase;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);
+  color:#3B2600;-webkit-text-fill-color:#3B2600;border:1.5px solid #7A4B00;box-shadow:0 2px 0 #7A4B00;
+}
+html body .cd-emoji{font-size:24px;line-height:1;filter:drop-shadow(0 2px 0 rgba(10,30,90,.35));animation:cdFloat 3s ease-in-out infinite;}
+html body .cd-title{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;font-weight:800;line-height:1.25;margin:0;
+  color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 1px 0 rgba(10,30,90,.5);overflow-wrap:anywhere;
+}
+html body .cd-main{padding:12px 14px 14px;background:linear-gradient(180deg,#FFFFFF 0%,#F4F8FF 100%);}
+html body .cd-desc{font-size:12.5px;line-height:1.55;font-weight:500;margin:0 0 12px;color:#3C5694;-webkit-text-fill-color:#3C5694;overflow-wrap:anywhere;}
+html body .cd-lbl{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;
+  color:#4A669F;-webkit-text-fill-color:#4A669F;margin:0 0 7px;
+}
+html body .cd-boxes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+html body .cd-box{
+  text-align:center;padding:8px 2px 6px;border-radius:12px;min-width:0;
+  background:#fff;border:2px solid #12307A;box-shadow:0 3px 0 #12307A;
+}
+html body .cd-box b{
+  display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:22px;font-weight:800;line-height:1;
+  color:#1E4FC4;-webkit-text-fill-color:#1E4FC4;font-variant-numeric:tabular-nums;letter-spacing:-.5px;
+}
+html body .cd-box i{
+  display:block;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  color:#6A82B5;-webkit-text-fill-color:#6A82B5;margin-top:5px;
+}
+html body .cd-box.sec{
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);
+  border-color:#7A4B00;box-shadow:0 3px 0 #7A4B00;
+}
+html body .cd-box.sec b{color:#3B2600;-webkit-text-fill-color:#3B2600;}
+html body .cd-box.sec i{color:#7A4B00;-webkit-text-fill-color:#7A4B00;}
+html body .cd-card.urgent .cd-box.sec{animation:cdPulse 1s ease-in-out infinite;}
+html body .cd-date{
+  display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:5px 11px;border-radius:99px;
+  font-size:11px;font-weight:700;line-height:1.3;
+  background:#E4EEFF;border:1.5px solid #C5D7F8;color:#3C5694;-webkit-text-fill-color:#3C5694;
+}
+html body .cd-cta{
+  display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;padding:10px 20px;border-radius:999px;
+  background:var(--lp-poly) 0 0/240px 160px,linear-gradient(165deg,#FFE53B,#FFB200);
+  color:#3B2600;-webkit-text-fill-color:#3B2600;border:2.5px solid #7A4B00;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;text-decoration:none;text-shadow:none;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #7A4B00;
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+html body .cd-cta:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 1px 0 #7A4B00;}
+/* kartu paling atas beranda: sisakan ruang buat tombol ⋯ (fixed di pojok kanan atas) */
+html body #cdStackTop .cd-card:first-child .cd-top{padding-right:56px;}
+@keyframes cdIn{from{opacity:0;transform:translateY(12px) scale(.98);}to{opacity:1;transform:none;}}
+@keyframes cdFloat{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-4px) rotate(4deg);}}
+@keyframes cdPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes cdGlow{0%,100%{box-shadow:0 4px 0 #12307A,0 0 0 0 rgba(255,229,59,0);}
+  50%{box-shadow:0 4px 0 #12307A,0 0 0 4px rgba(255,229,59,.5);}}
+@media (max-width:360px){
+  html body .cd-box b{font-size:19px;}
+  html body .cd-title{font-size:15.5px;}
+  html body .cd-boxes{gap:5px;}
+}
+@media (prefers-reduced-motion:reduce){
+  html body .cd-card,html body .cd-card.is-live,html body .cd-emoji,html body .cd-card.urgent .cd-box.sec{animation:none !important;}
+}
+/* ── sisi admin ── */
+.cd-hint{margin:2px 0 14px;padding:10px 12px;border-radius:12px;font-size:11.5px;line-height:1.55;
+  background:rgba(74,130,240,.12);border:1px dashed var(--border-hi);color:var(--blue-light);}
+body.light-mode .cd-hint{background:#EAF1FF;color:#1E4FC4;border-color:#9DB8F2;}
+.cd-prev{margin:0 0 16px;}
+.cd-prev .cd-card{animation:none !important;}
+.cd-prev-note{font-size:11px;color:var(--muted);margin:-4px 0 8px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;}
+.cd-field-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5;}
+.cd-dt-field input[type="datetime-local"]{min-height:46px;}
+body.light-mode .cd-dt-field input[type="datetime-local"]{color-scheme:light;}
+body:not(.light-mode) .cd-dt-field input[type="datetime-local"]{color-scheme:dark;}
+</style>
+<style id="rzt-cdbar-css">
+/* ═══════════════════════════════════════════════════════════
+   COUNTDOWN v2 — bar timer menempel di atas semua halaman
+═══════════════════════════════════════════════════════════ */
+:root{--cd-h:0px;--cd-top:0px;}
+html.cd-on{--cd-h:54px;}
+/* ruang untuk bar (ticker tetap 32px di atasnya kalau aktif) */
+html.cd-on body{padding-top:calc(32px + var(--cd-h));}
+html.cd-on body.ticker-hidden{padding-top:var(--cd-h);}
+/* tombol ⋯ pojok kanan atas turun supaya tidak menimpa bar */
+html.cd-on #memberBtnWrap{top:calc(var(--cd-top) + var(--cd-h) + 14px) !important;}
+@media (min-width:768px){
+  html.cd-on .desktop-sidebar{top:calc(32px + var(--cd-h)) !important;height:calc(100vh - 32px - var(--cd-h)) !important;}
+}
+
+.cdb{
+  position:fixed;left:0;right:0;top:var(--cd-top);z-index:190;height:54px;box-sizing:border-box;
+  cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;
+  background:var(--lp-blue) 0 0/480px 320px,linear-gradient(165deg,#3468E2 0%,#2559CC 58%,#1E49AE 100%);
+  border-bottom:3px solid #12307A;
+  box-shadow:0 8px 18px rgba(36,86,201,.32);
+  animation:cdbIn .45s cubic-bezier(.2,.8,.2,1) both;
+}
+.cdb.hidden{display:none !important;}
+.cdb:focus-visible{outline:3px solid #FFE53B;outline-offset:-3px;}
+.cdb-in{
+  position:relative;max-width:1200px;height:100%;margin:0 auto;box-sizing:border-box;
+  display:flex;align-items:center;gap:9px;padding:0 12px;
+}
+.cdb-emoji{font-size:24px;line-height:1;flex-shrink:0;filter:drop-shadow(0 2px 0 rgba(10,30,90,.35));}
+.cdb-in.fx .cdb-emoji{animation:cdFloat 3s ease-in-out infinite;}
+.cdb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.cdb-tag{
+  font:800 8.5px/1.1 'Plus Jakarta Sans',sans-serif;letter-spacing:.7px;text-transform:uppercase;
+  color:#FFE53B;-webkit-text-fill-color:#FFE53B;text-shadow:0 1px 0 rgba(10,30,90,.55);white-space:nowrap;
+}
+.cdb-title{
+  font:800 13px/1.2 'Plus Jakarta Sans',sans-serif;color:#fff;-webkit-text-fill-color:#fff;
+  text-shadow:0 1px 0 rgba(10,30,90,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cdb-t{display:flex;gap:4px;flex-shrink:0;}
+.cdb-u{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:31px;height:38px;padding:0 3px;box-sizing:border-box;
+  border-radius:9px;border:2px solid #12307A;box-shadow:0 2px 0 #12307A;
+  background:linear-gradient(180deg,#FFFFFF 0%,#DCE8FF 100%);
+}
+.cdb-u[hidden]{display:none;}
+.cdb-u b{font:800 15px/1 'Plus Jakarta Sans',sans-serif;color:#1E4FC4;-webkit-text-fill-color:#1E4FC4;font-variant-numeric:tabular-nums;}
+.cdb-u i{font:700 6.5px/1 'Plus Jakarta Sans',sans-serif;font-style:normal;letter-spacing:.7px;color:#4A669F;-webkit-text-fill-color:#4A669F;margin-top:3px;}
+.cdb-u.sec{background:linear-gradient(165deg,#FFE53B,#FFB200);border-color:#7A4B00;box-shadow:0 2px 0 #7A4B00;}
+.cdb-u.sec b{color:#3B2600;-webkit-text-fill-color:#3B2600;}
+.cdb-u.sec i{color:#7A4B00;-webkit-text-fill-color:#7A4B00;}
+.cdb-in.urgent .cdb-u.sec{animation:cdPulse 1s ease-in-out infinite;}
+.cdb-chev{font-size:13px;line-height:1;flex-shrink:0;color:#CFE0FF;transition:transform .25s ease;}
+.cdb[aria-expanded="true"] .cdb-chev{transform:rotate(180deg);}
+.cdb-dots{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;gap:4px;}
+.cdb-dots i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);}
+.cdb-dots i.on{background:#FFE53B;}
+@keyframes cdbIn{from{transform:translateY(-100%);opacity:0;}to{transform:none;opacity:1;}}
+@media (max-width:360px){
+  .cdb-in{gap:6px;padding:0 8px;}
+  .cdb-u{min-width:27px;}
+  .cdb-u b{font-size:13px;}
+  .cdb-title{font-size:12px;}
+  .cdb-emoji{font-size:20px;}
+}
+
+/* panel detail yang turun dari bar */
+#cdBackdrop{
+  position:fixed;left:0;right:0;bottom:0;top:calc(var(--cd-top) + var(--cd-h));z-index:194;
+  background:rgba(8,20,60,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity .2s ease;touch-action:none;
+}
+#cdBackdrop.open{opacity:1;pointer-events:auto;}
+#cdPanel{
+  position:fixed;left:50%;top:calc(var(--cd-top) + var(--cd-h));z-index:195;width:min(520px,100%);box-sizing:border-box;
+  max-height:calc(100vh - var(--cd-top) - var(--cd-h) - 10px);max-height:calc(100dvh - var(--cd-top) - var(--cd-h) - 10px);
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--lp-pale) 0 0/180px 108px,#E4EEFF;border:3px solid #12307A;border-top:none;border-radius:0 0 24px 24px;
+  box-shadow:0 16px 36px rgba(10,30,90,.45);
+  opacity:0;pointer-events:none;transform:translate(-50%,-16px);
+  transition:opacity .2s ease,transform .28s cubic-bezier(.2,.8,.2,1);
+}
+#cdPanel.open{opacity:1;pointer-events:auto;transform:translate(-50%,0);}
+.cdp-head{
+  display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;flex:0 0 auto;
+  background:var(--lp-blue) 0 0/480px 320px,linear-gradient(165deg,#3468E2 0%,#2559CC 58%,#1E49AE 100%);
+  border-bottom:3px solid #12307A;
+}
+.cdp-head b{font:800 14px/1.2 'Plus Jakarta Sans',sans-serif;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 1px 0 rgba(10,30,90,.5);}
+.cdp-count{
+  font:800 10px/1 'Plus Jakarta Sans',sans-serif;padding:4px 8px;border-radius:99px;
+  background:#FFE53B;color:#3B2600;-webkit-text-fill-color:#3B2600;border:1.5px solid #7A4B00;
+}
+.cdp-count:empty{display:none;}
+.cdp-head button{
+  margin-left:auto;width:32px;height:32px;border-radius:50%;border:2px solid #12307A;background:#fff;color:#12307A;
+  font-size:13px;font-weight:800;cursor:pointer;line-height:1;box-shadow:0 2px 0 #12307A;
+}
+.cdp-head button:active{transform:translateY(2px);box-shadow:none;}
+/* area scroll: flex:1 1 auto + min-height:0 supaya bisa menyusut & scroll; anak TIDAK boleh menyusut */
+.cdp-body{
+  flex:1 1 auto;min-height:0;
+  max-height:calc(100vh - var(--cd-top) - var(--cd-h) - 10px - 56px);
+  max-height:calc(100dvh - var(--cd-top) - var(--cd-h) - 10px - 56px);
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+  padding:14px 14px calc(20px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;gap:14px;
+  scrollbar-width:thin;scrollbar-color:#7F9BE0 transparent;
+}
+.cdp-body>*{flex-shrink:0;}
+.cdp-body::-webkit-scrollbar{width:6px;}
+.cdp-body::-webkit-scrollbar-thumb{background:#7F9BE0;border-radius:99px;}
+/* pudar di bawah = tanda masih ada isi di bawah */
+#cdPanel.cdp-more .cdp-body{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent);}
+#cdPanel .cd-card{animation:none;}
+@media (max-width:520px){ #cdPanel{border-left:none;border-right:none;border-radius:0 0 22px 22px;} }
+
+/* daftar aplikasi + harga di dalam kartu */
+html body .cd-apps{margin-top:14px;}
+html body .cd-list{border-radius:14px;background:#fff;border:2px solid #C5D7F8;overflow:hidden;}
+html body .cd-app{display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1.5px solid #E3ECFC;}
+html body .cd-app:first-child{border-top:none;}
+html body .cd-app-ic{width:30px;height:30px;flex-shrink:0;border-radius:9px;background:#EAF1FF;border:1.5px solid #C5D7F8;display:grid;place-items:center;overflow:hidden;font-size:16px;}
+html body .cd-app-ic img{width:100%;height:100%;object-fit:cover;}
+html body .cd-app-ic svg{width:18px;height:18px;}
+html body .cd-app-n{flex:1;min-width:0;font:700 12.5px/1.3 'Plus Jakarta Sans',sans-serif;color:#12307A;-webkit-text-fill-color:#12307A;overflow-wrap:anywhere;}
+html body .cd-price{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;max-width:55%;text-align:right;}
+html body .cd-now{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;}
+html body .cd-pn{font-size:10.5px;font-weight:600;color:#8196C4;-webkit-text-fill-color:#8196C4;}
+html body .cd-pr{font:800 14px/1.1 'Plus Jakarta Sans',sans-serif;color:#1E4FC4;-webkit-text-fill-color:#1E4FC4;}
+html body .cd-pct{font:800 9.5px/1 'Plus Jakarta Sans',sans-serif;font-style:normal;padding:3px 6px;border-radius:99px;background:#FFE53B;color:#3B2600;-webkit-text-fill-color:#3B2600;border:1px solid #7A4B00;}
+html body .cd-pw{font-style:normal;font-size:11px;font-weight:600;color:#6A82B5;-webkit-text-fill-color:#6A82B5;}
+html body button.cd-spoil{
+  appearance:none;-webkit-appearance:none;position:relative;overflow:hidden;cursor:pointer;font:inherit;color:inherit;
+  border:2px dashed #9DB8F2;background:#EAF1FF;border-radius:12px;padding:6px 10px;min-width:96px;justify-content:center;
+}
+html body .cd-blur{display:flex;flex-direction:column;align-items:flex-end;gap:2px;filter:blur(7px);pointer-events:none;user-select:none;}
+html body .cd-peek{position:absolute;inset:0;display:grid;place-items:center;font:800 10.5px/1 'Plus Jakarta Sans',sans-serif;color:#1E4FC4;-webkit-text-fill-color:#1E4FC4;}
+html body .cd-secret{padding:7px 11px;border-radius:12px;background:#EAF1FF;border:2px dashed #9DB8F2;font:800 12px/1 'Plus Jakarta Sans',sans-serif;color:#1E4FC4;-webkit-text-fill-color:#1E4FC4;}
+html body .cd-spoil-note{margin-top:8px;font-size:10.5px;font-weight:600;line-height:1.4;color:#4A669F;-webkit-text-fill-color:#4A669F;}
+
+/* form admin: daftar aplikasi promo */
+.cd-sec-t{margin:16px 0 6px;font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--blue-light);}
+body.light-mode .cd-sec-t{color:#1E4FC4;}
+.cd-sel{width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;}
+#cdAppRows{display:flex;flex-direction:column;gap:8px;margin:8px 0;}
+.cd-arow{padding:10px;border-radius:14px;border:1px solid var(--border-hi);background:rgba(74,130,240,.07);}
+body.light-mode .cd-arow{background:#F3F7FF;border-color:#B9CEF7;}
+.cd-arow-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.cd-arow-ic{width:28px;height:28px;border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden;font-size:15px;flex-shrink:0;border:1px solid var(--border);}
+.cd-arow-ic img{width:100%;height:100%;object-fit:cover;}
+.cd-arow-n{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--text);overflow-wrap:anywhere;}
+.cd-arow-name{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:13px;outline:none;}
+.cd-arow-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--border-hi);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;flex-shrink:0;}
+.cd-arow-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cd-arow-f label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);}
+.cd-arow-f input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text);font-size:13px;outline:none;}
+@media (prefers-reduced-motion:reduce){
+  .cdb,.cdb-in.fx .cdb-emoji,.cdb-in.urgent .cdb-u.sec{animation:none !important;}
+  #cdPanel,#cdBackdrop,.cdb-chev{transition:none !important;}
+}
+
+/* ── perbaikan keterbacaan form admin countdown (warna tetap, tidak ikut tema) ── */
+#cdFormModal .cd-sec-t{display:inline-block;margin:18px 0 8px;padding:6px 12px;border-radius:99px;background:#12307A;color:#FFE53B;-webkit-text-fill-color:#FFE53B;border:2px solid #FFE53B;letter-spacing:.6px;}
+#cdFormModal .cd-field-note{color:#E4EEFF;-webkit-text-fill-color:#E4EEFF;text-shadow:0 1px 0 rgba(10,30,90,.45);}
+html body #cdFormModal .cd-arow{background:#F3F7FF;border:2px solid #12307A;box-shadow:0 3px 0 #12307A;}
+html body #cdFormModal .cd-arow-n{color:#12307A;-webkit-text-fill-color:#12307A;}
+html body #cdFormModal .cd-arow-ic{background:#fff;border:1px solid #B9CEF7;}
+html body #cdFormModal .cd-arow-f label{color:#2D4A8F;-webkit-text-fill-color:#2D4A8F;}
+html body #cdFormModal .cd-arow-f input,html body #cdFormModal .cd-arow-name{background:#fff;color:#12307A;-webkit-text-fill-color:#12307A;border:2px solid #9DB8F2;}
+html body #cdFormModal .cd-arow-f input::placeholder,html body #cdFormModal .cd-arow-name::placeholder{color:#7F93C4;-webkit-text-fill-color:#7F93C4;opacity:1;}
+html body #cdFormModal .cd-arow-x{background:#fff;color:#12307A;-webkit-text-fill-color:#12307A;border:2px solid #12307A;font-weight:800;}
+</style>
+
 </head>
 <body class="light-mode">
 
@@ -8247,6 +8522,7 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <button class="admin-tab" id="tabMusik" onclick="switchTab('musik')">🎵 Musik</button>
       <button class="admin-tab" id="tabStatistik" onclick="switchTab('statistik')">📊 Statistik</button>
       <button class="admin-tab" id="tabBanner" onclick="switchTab('banner')">🖼️ Banner</button>
+      <button class="admin-tab" id="tabCountdown" onclick="switchTab('countdown')">⏳ Countdown</button>
       <button class="admin-tab" id="tabVideo" onclick="switchTab('video')">▶️ Video</button>
       <button class="admin-tab" id="tabPromo" onclick="switchTab('promo')">🎟️ Promo</button>
       <button class="admin-tab" id="tabAkunsnk" onclick="switchTab('akunsnk')">🔐 Akun & S&K</button>
@@ -8572,6 +8848,21 @@ html body .mem-dlg .rzt2-err{color:#9B1C1C !important;font-weight:700 !important
       <div id="bannerAdminList"><div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">Memuat...</div></div>
     </div>
   </div><!-- /tab-banner -->
+
+  <!-- Tab: Countdown / Timer Event -->
+  <div id="tab-countdown" class="tab-content">
+    <div class="card d1">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="card-heading" style="margin:0;">⏳ Countdown / Timer Event</div>
+        <button class="btn btn-primary" style="width:auto;padding:7px 14px;font-size:12px;" onclick="cdOpenForm()">➕ Tambah</button>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.6;">
+        💡 Timer hitung mundur untuk promo atau event. Sebelum event mulai tampil <strong style="color:var(--cyan);">“Dimulai dalam…”</strong>, saat event berjalan otomatis berganti jadi <strong style="color:var(--cyan);">“Berakhir dalam…”</strong>, dan hilang sendiri kalau sudah selesai. Waktu memakai <strong style="color:var(--cyan);">WIB</strong>.
+      </div>
+      <div id="cdAdminList"><div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">Memuat...</div></div>
+    </div>
+  </div><!-- /tab-countdown -->
+
 
   <!-- Tab: Video -->
   <div id="tab-video" class="tab-content">
@@ -11324,6 +11615,7 @@ function switchTab(tab){
   if(tab==='promo') renderAdminPromo();
   if(tab==='akunsnk') renderAdminAkun();
   if(tab==='runningtext') renderAdminRt();
+  if(tab==='countdown' && window.renderAdminCountdown) renderAdminCountdown();
   if(tab==='log') renderAdminLog();
   if(tab==='notif' && window.rzt2AdminRender) rzt2AdminRender();
   if(tab==='member' && window.renderAdminMember) renderAdminMember();
@@ -13061,6 +13353,100 @@ document.addEventListener('keydown', function(e){
     <div style="display:flex;gap:9px;margin-top:10px;">
       <button class="btn btn-outline" style="flex:1;" onclick="closeBannerForm()">Batal</button>
       <button class="btn btn-primary" style="flex:1;" id="bannerSaveBtn" onclick="saveBanner()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     COUNTDOWN FORM MODAL (ADMIN)
+══════════════════════════════════ -->
+<div class="prod-form-modal hidden" id="cdFormModal">
+  <div class="prod-form-inner">
+    <h3 id="cdFormTitle">➕ Tambah Countdown</h3>
+
+    <div class="cd-prev-note">Pratinjau</div>
+    <div class="cd-prev" id="cdPreview"></div>
+    <div class="cd-hint" id="cdHint">Isi tanggal mulai untuk melihat status timer.</div>
+
+    <div class="field"><label>Nama Event / Promo <span style="color:var(--red);">*</span></label><input id="cdJudul" maxlength="80" placeholder="Promo Akhir Tahun" oninput="cdFormChanged()" /></div>
+    <div class="field"><label>Deskripsi (opsional)</label>
+      <textarea id="cdDeskripsi" rows="2" maxlength="240" oninput="cdFormChanged()" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none;resize:vertical;" placeholder="Diskon besar-besaran untuk semua aplikasi..."></textarea>
+    </div>
+    <div class="field"><label>Emoji (opsional)</label><input id="cdEmoji" maxlength="4" placeholder="🎉" oninput="cdFormChanged()" /></div>
+
+    <div class="field cd-dt-field"><label>Mulai <span style="color:var(--red);">*</span></label><input id="cdMulai" type="datetime-local" oninput="cdFormChanged()" onchange="cdFormChanged()" /></div>
+    <div class="field cd-dt-field"><label>Selesai (opsional)</label><input id="cdSelesai" type="datetime-local" oninput="cdFormChanged()" onchange="cdFormChanged()" />
+      <div class="cd-field-note">Tip: untuk “sampai tanggal 1 Jan 2027”, isi jam <strong>23:59</strong> supaya promo berlaku sampai akhir hari. Kosongkan kalau cuma mau hitung mundur ke satu tanggal.</div>
+    </div>
+
+    <div class="field">
+      <label>Mulai tampil di beranda</label>
+      <select id="cdTampil" onchange="cdFormChanged()" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
+        <option value="0">Langsung tampil (sekarang)</option>
+        <option value="1">H-1 (1 hari sebelum mulai)</option>
+        <option value="3">H-3 (3 hari sebelum mulai)</option>
+        <option value="7">H-7 (seminggu sebelum mulai)</option>
+        <option value="14">H-14 (2 minggu sebelum mulai)</option>
+        <option value="30">H-30 (sebulan sebelum mulai)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Timer tampil di</label>
+      <select id="cdScope" class="cd-sel" onchange="cdFormChanged()">
+        <option value="all">Semua halaman (bar tetap di atas)</option>
+        <option value="home">Beranda saja</option>
+      </select>
+    </div>
+
+    <div class="cd-sec-t">🎁 Aplikasi yang promo</div>
+    <div class="cd-field-note" style="margin:0 0 8px;">Pilih aplikasi yang bakal promo, lalu isi harga promonya. Harga normal otomatis diambil dari produk (bisa diganti).</div>
+    <select id="cdAppSel" class="cd-sel" onchange="cdAddApp()"></select>
+    <div id="cdAppRows"></div>
+
+    <div class="cd-sec-t">🤫 Spoiler harga</div>
+    <div class="field">
+      <label>Mode harga promo</label>
+      <select id="cdSpoil" class="cd-sel" onchange="cdSpoilUi()">
+        <option value="show">👀 Tampil langsung</option>
+        <option value="blur">🌫️ Di-blur, tap untuk intip</option>
+        <option value="secret">🔒 Rahasia (Rp ???) sampai waktunya</option>
+        <option value="off">🚫 Jangan tampilkan harga</option>
+      </select>
+      <div class="cd-field-note" id="cdSpoilNote"></div>
+    </div>
+    <div id="cdSpoilExtra">
+      <div class="field">
+        <label>Harga terbuka otomatis</label>
+        <select id="cdSpoilH" class="cd-sel" onchange="cdFormChanged()">
+          <option value="0">Saat promo dimulai</option>
+          <option value="1">H-1 sebelum promo</option>
+          <option value="3">H-3 sebelum promo</option>
+          <option value="7">H-7 sebelum promo</option>
+          <option value="-1">Tidak pernah (matikan spoiler manual)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Tampilkan harga normal (dicoret)</label>
+      <select id="cdShowNormal" class="cd-sel" onchange="cdFormChanged()"><option value="1">Ya</option><option value="0">Tidak</option></select>
+    </div>
+    <div class="field">
+      <label>Tampilkan persen hemat</label>
+      <select id="cdShowPct" class="cd-sel" onchange="cdFormChanged()"><option value="1">Ya (otomatis dihitung)</option><option value="0">Tidak</option></select>
+    </div>
+
+    <div class="field"><label>Link Tombol (opsional)</label><input id="cdLink" placeholder="https://wa.me/6289529101513" oninput="cdFormChanged()" /></div>
+    <div class="field"><label>Teks Tombol</label><input id="cdCta" maxlength="40" placeholder="Lihat Promo →" oninput="cdFormChanged()" /></div>
+    <div class="field">
+      <label>Status</label>
+      <select id="cdStatus" style="width:100%;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'Inter',sans-serif;font-size:14px;outline:none;">
+        <option value="aktif">🟢 Aktif (tampil sesuai jadwal)</option>
+        <option value="nonaktif">🔴 Nonaktif (disembunyikan)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:9px;margin-top:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="cdCloseForm()">Batal</button>
+      <button class="btn btn-primary" style="flex:1;" id="cdSaveBtn" onclick="cdSave()">Simpan</button>
     </div>
   </div>
 </div>
@@ -21924,6 +22310,489 @@ function prizeForm(p){
     }).catch(function(x){b.disabled=false;b.textContent='💾 Simpan hadiah';e.innerHTML='<div class="rzd-err">'+E(x.message||'Koneksi gagal')+'</div>';});
   };
 }
+})();
+</script>
+
+<script id="rzt-countdown-js">
+/* ══════════════════════════════════════════════════════
+   COUNTDOWN / TIMER EVENT  (v2)
+   • Bar timer menempel di paling atas, tampil di SEMUA halaman (atau beranda saja, bisa diatur)
+   • Tap bar → panel detail: aplikasi yang promo + harga (spoiler)
+   • Data disimpan di sheet Config (key: countdown_json) → tidak perlu update Apps Script.
+   • Semua waktu dibaca sebagai WIB (UTC+7), apa pun zona waktu pengunjung.
+══════════════════════════════════════════════════════ */
+(function(){
+'use strict';
+var KEY='countdown_json', LS='rzt_cd_cache_v1', PK='rzt_cd_peek_v1';
+var MAX_ITEMS=30, MAX_APPS=12, DAY=864e5, WIB=7*3600e3, ROTATE_MS=6500;
+var items=null, editIdx=null, formId='', tickTimer=null, rotTimer=null, lastSig='', cur=0, panelOpen=false, tickN=0;
+var formApps=[], prodMap={}, prodList=[];
+var peek={}; try{peek=JSON.parse(sessionStorage.getItem(PK)||'{}')||{};}catch(e){peek={};}
+var BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function safeUrl(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:'';}
+function pad(n){return (n<10?'0':'')+n;}
+function reduceMotion(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+function savePeek(){try{sessionStorage.setItem(PK,JSON.stringify(peek));}catch(e){}}
+
+/* "2026-12-05T00:00" → ms (dibaca sebagai WIB). String ber-zona (Z / +07:00) dipakai apa adanya. */
+function parseT(s){
+  s=String(s==null?'':s).trim(); if(!s) return NaN;
+  if(/(Z|[+-]\d\d:?\d\d)$/.test(s) && /T/.test(s)) return Date.parse(s);
+  var m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/); if(!m) return NaN;
+  return Date.parse(m[1]+'-'+m[2]+'-'+m[3]+'T'+pad(+m[4]||0)+':'+(m[5]||'00')+':00+07:00');
+}
+function wibParts(ms){var d=new Date(ms+WIB);return {y:d.getUTCFullYear(),mo:d.getUTCMonth(),d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes()};}
+function fmtDate(ms,withTime){
+  var p=wibParts(ms), t=p.d+' '+BULAN[p.mo]+' '+p.y;
+  return withTime ? t+' '+pad(p.h)+'.'+pad(p.mi)+' WIB' : t;
+}
+/* jam 00:00 / 23:59 dianggap "seharian" → tidak perlu ditampilkan */
+function fmtRange(it){
+  var s=parseT(it.mulai), e=parseT(it.selesai); if(isNaN(s)) return '';
+  var ps=wibParts(s), sT=!(ps.h===0&&ps.mi===0), out=fmtDate(s,sT);
+  if(!isNaN(e)&&e>s){var pe=wibParts(e), eT=!((pe.h===0&&pe.mi===0)||(pe.h===23&&pe.mi===59)); out+=' – '+fmtDate(e,eT);}
+  return out;
+}
+function split(ms){
+  var s=Math.floor(Math.max(0,ms)/1000);
+  return {d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60};
+}
+
+/* Fase: soon (tampil, menuju mulai) | live (tampil, menuju selesai) | wait (belum waktunya tampil) | end (selesai) */
+function phase(it,now){
+  var s=parseT(it.mulai), e=parseT(it.selesai); if(isNaN(s)) return {p:'end'};
+  var show=Math.max(0,parseInt(it.tampilH,10)||0);
+  if(now<s){ return (show>0 && now<s-show*DAY) ? {p:'wait',t:s} : {p:'soon',t:s}; }
+  if(!isNaN(e) && e>s && now<e) return {p:'live',t:e};
+  return {p:'end'};
+}
+function valid(it){return it&&typeof it==='object'&&typeof it.judul==='string'&&!isNaN(parseT(it.mulai));}
+
+/* ───────── produk & harga ───────── */
+async function loadProds(){
+  if(typeof fetchProduk!=='function') return prodList;
+  try{
+    var l=await fetchProduk();
+    if(Array.isArray(l)){ prodList=l; prodMap={}; l.forEach(function(p){prodMap[p.id]=p;}); }
+  }catch(e){}
+  return prodList;
+}
+function val(s){
+  s=String(s||'').trim();
+  var n=parseInt(s.replace(/[^\d]/g,''),10)||0;
+  if(/k$/i.test(s)||/\dk\b/i.test(s)) n*=1000;
+  return n;
+}
+function pctOff(ori,now){
+  var a=val(ori), b=val(now); if(!(a>0&&b>0&&b<a)) return 0;
+  var n=Math.round((1-b/a)*100); return (n>=1&&n<=95)?n:0;
+}
+function prodOf(a){return (a&&prodMap[a.id])||null;}
+function normalOf(a){
+  var o=String(a.normal||'').trim(); if(o) return o;
+  var p=prodOf(a); return p?String(p.price||''):'';
+}
+function iconOf(a){
+  var p=prodOf(a); if(!p) return '📦';
+  var e=String(p.emoji||'');
+  if(e.indexOf('data:image')===0) return '<img src="'+esc(e)+'" alt="">';
+  if(typeof prodIconSvg==='function'){try{var h=prodIconSvg(e,17); if(h) return h;}catch(x){}}
+  return esc(e||'📦');
+}
+
+/* Spoiler: mode show | blur | secret | off.  spoilH = hari sebelum mulai harga otomatis terbuka
+   (0 = saat promo mulai, -1 = tidak pernah otomatis). */
+function spoilState(it,now){
+  var mode=it.spoiler||'show';
+  var h=parseInt(it.spoilH,10); if(isNaN(h)) h=0;
+  var s=parseT(it.mulai);
+  var auto=h>=0 && now>=s-h*DAY;
+  return {mode:mode,h:h,open:(mode==='show'||mode==='off'?mode==='show':auto)};
+}
+function priceInner(a,it){
+  var promo=String(a.promo||'').trim(), nor=normalOf(a), p=pctOff(nor,promo), h='';
+  if(it.showNormal!==false && nor && promo) h+='<s class="cd-pn">'+esc(nor)+'</s>';
+  var now_=promo?'<b class="cd-pr">'+esc(promo)+'</b>':'<em class="cd-pw">Harga menyusul</em>';
+  if(it.showPct!==false && p) now_+='<i class="cd-pct">-'+p+'%</i>';
+  return h+'<span class="cd-now">'+now_+'</span>';
+}
+function appsHTML(it,now){
+  var apps=Array.isArray(it.apps)?it.apps:[]; if(!apps.length) return '';
+  var st=spoilState(it,now), anyHidden=false;
+  var rows=apps.map(function(a){
+    var promo=String(a.promo||'').trim(), k=(it.id||'x')+'|'+(a.id||a.nama), price='';
+    if(st.mode!=='off'){
+      if(!promo) price='<span class="cd-price"><em class="cd-pw">Harga menyusul</em></span>';
+      else if(st.open||(st.mode==='blur'&&peek[k])) price='<span class="cd-price">'+priceInner(a,it)+'</span>';
+      else if(st.mode==='blur'){ anyHidden=true;
+        price='<button type="button" class="cd-price cd-spoil" data-k="'+esc(k)+'" aria-label="Tap untuk intip harga"><span class="cd-blur" aria-hidden="true">'+priceInner(a,it)+'</span><span class="cd-peek">👀 Tap intip</span></button>';
+      } else { anyHidden=true; price='<span class="cd-price cd-secret">🔒 Rp ???</span>'; }
+    }
+    return '<div class="cd-app"><span class="cd-app-ic">'+iconOf(a)+'</span><span class="cd-app-n">'+esc(a.nama||'Aplikasi')+'</span>'+price+'</div>';
+  }).join('');
+  var note='';
+  if(anyHidden){
+    var when=st.h<0?'':(st.h===0?'saat promo dimulai':'H-'+st.h+' sebelum promo');
+    note='<div class="cd-spoil-note">'+(st.mode==='blur'?'Tap harga buat ngintip 👀':'Harga masih rahasia 🤫')+(when?' • dibuka otomatis '+when:'')+'</div>';
+  }
+  return '<div class="cd-apps"><div class="cd-lbl">🎁 Aplikasi yang promo'+(apps.length>1?' · '+apps.length:'')+'</div><div class="cd-list">'+rows+'</div>'+note+'</div>';
+}
+
+/* ───────── data ───────── */
+async function load(force){
+  if(typeof CFG==='undefined'||!CFG.scriptUrl) return items||[];
+  try{
+    var r=await fetch(CFG.scriptUrl+'?sheet=config&action=get&key='+KEY+(force?'&_='+Date.now():''),{cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    var d=await r.json(), arr=[];
+    if(d&&d.value){try{arr=JSON.parse(d.value);}catch(e){arr=[];}}
+    items=Array.isArray(arr)?arr.filter(valid):[];
+    try{localStorage.setItem(LS,JSON.stringify(items));}catch(e){}
+  }catch(e){ if(!items) items=[]; }
+  return items;
+}
+async function persist(list){
+  await postSheet({sheet:'config',action:'set',key:KEY,value:JSON.stringify(list)});
+}
+
+/* ───────── tampilan publik ───────── */
+function cardHTML(it,ph,now){
+  var live=ph.p==='live', u=split(ph.t-now), link=safeUrl(it.link), range=fmtRange(it);
+  return '<div class="cd-card rz-skip'+(live?' is-live':'')+((ph.t-now)<DAY?' urgent':'')+'" data-t="'+ph.t+'" data-p="'+ph.p+'">'
+    +'<div class="cd-head">'
+      +'<div class="cd-top"><span class="cd-tag">'+(live?'🔥 Sedang Berlangsung':'⏳ Segera Hadir')+'</span>'+(it.emoji?'<span class="cd-emoji" aria-hidden="true">'+esc(it.emoji)+'</span>':'')+'</div>'
+      +'<div class="cd-title">'+esc(it.judul)+'</div>'
+    +'</div>'
+    +'<div class="cd-main">'
+    +(it.deskripsi?'<div class="cd-desc">'+esc(it.deskripsi).replace(/\n/g,'<br>')+'</div>':'')
+    +'<div class="cd-lbl">'+(live?'Berakhir dalam':'Dimulai dalam')+'</div>'
+    +'<div class="cd-boxes" role="timer" aria-label="Hitung mundur '+esc(it.judul)+'">'
+      +'<div class="cd-box"><b data-u="d">'+pad(u.d)+'</b><i>Hari</i></div>'
+      +'<div class="cd-box"><b data-u="h">'+pad(u.h)+'</b><i>Jam</i></div>'
+      +'<div class="cd-box"><b data-u="m">'+pad(u.m)+'</b><i>Menit</i></div>'
+      +'<div class="cd-box sec"><b data-u="s">'+pad(u.s)+'</b><i>Detik</i></div>'
+    +'</div>'
+    +appsHTML(it,now)
+    +(range?'<div class="cd-date">📅 '+esc(range)+'</div>':'')
+    +(link?'<a class="cd-cta" href="'+esc(link)+'" target="_blank" rel="noopener">'+esc(it.ctateks||'Lihat Detail →')+'</a>':'')
+    +'</div>'
+  +'</div>';
+}
+function isHome(){var pg=document.querySelector('.page.active'); return !pg||pg.id==='page-home';}
+function visibleList(now){
+  var out=[], home=isHome();
+  (items||[]).forEach(function(it){
+    if(String(it.status||'aktif').toLowerCase()!=='aktif') return;
+    if(it.scope==='home' && !home) return;
+    var ph=phase(it,now); if(ph.p==='soon'||ph.p==='live') out.push({it:it,ph:ph});
+  });
+  out.sort(function(a,b){ if(a.ph.p!==b.ph.p) return a.ph.p==='live'?-1:1; return a.ph.t-b.ph.t; });
+  return out.slice(0,6);
+}
+
+/* bar + panel dibuat lewat JS, jadi markup halaman tidak perlu diubah */
+function ensureDom(){
+  if($('cdBar')) return;
+  var bar=document.createElement('div'); bar.id='cdBar'; bar.className='cdb hidden';
+  bar.setAttribute('role','button'); bar.setAttribute('tabindex','0'); bar.setAttribute('aria-haspopup','dialog'); bar.setAttribute('aria-expanded','false');
+  bar.addEventListener('click',function(){ togglePanel(); });
+  bar.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();togglePanel();} });
+  var bd=document.createElement('div'); bd.id='cdBackdrop'; bd.addEventListener('click',closePanel);
+  var pn=document.createElement('div'); pn.id='cdPanel'; pn.setAttribute('role','dialog'); pn.setAttribute('aria-label','Promo dan event');
+  pn.innerHTML='<div class="cdp-head"><b>🎁 Promo &amp; Event</b><span class="cdp-count" id="cdpCount"></span><button type="button" id="cdpClose" aria-label="Tutup">✕</button></div><div class="cdp-body" id="cdpBody"></div>';
+  var host=document.querySelector('.desktop-main')||document.body;
+  host.appendChild(bar); host.appendChild(bd); host.appendChild(pn);
+  $('cdpClose').addEventListener('click',closePanel);
+  $('cdpBody').addEventListener('scroll',cdpFade,{passive:true});
+  window.addEventListener('resize',cdpFade);
+}
+/* pudar di dasar panel hanya selama masih ada isi yang bisa di-scroll */
+function cdpFade(){
+  var b=$('cdpBody'), p=$('cdPanel'); if(!b||!p) return;
+  p.classList.toggle('cdp-more', b.scrollHeight-b.scrollTop-b.clientHeight>8);
+}
+function layoutTop(){
+  var tk=$('tickerWrap'), on=tk&&!tk.classList.contains('hidden')&&!document.body.classList.contains('ticker-hidden');
+  document.documentElement.style.setProperty('--cd-top',on?'32px':'0px');
+}
+function barHTML(list,now){
+  var x=list[cur%list.length], it=x.it, ph=x.ph, live=ph.p==='live', u=split(ph.t-now), dots='';
+  if(list.length>1){ dots='<span class="cdb-dots" aria-hidden="true">'+list.map(function(_,i){return '<i'+(i===cur%list.length?' class="on"':'')+'></i>';}).join('')+'</span>'; }
+  return '<div class="cdb-in'+((ph.t-now)<DAY?' urgent':'')+(reduceMotion()?'':' fx')+'" data-t="'+ph.t+'" data-p="'+ph.p+'">'
+    +'<span class="cdb-emoji" aria-hidden="true">'+esc(it.emoji||(live?'🔥':'⏳'))+'</span>'
+    +'<span class="cdb-txt"><span class="cdb-tag">'+(live?'Berakhir dalam':'Dimulai dalam')+'</span><span class="cdb-title">'+esc(it.judul)+'</span></span>'
+    +'<span class="cdb-t" role="timer" aria-label="Hitung mundur '+esc(it.judul)+'">'
+      +'<span class="cdb-u cdb-d"'+(u.d>0?'':' hidden')+'><b data-u="d">'+pad(u.d)+'</b><i>HARI</i></span>'
+      +'<span class="cdb-u"><b data-u="h">'+pad(u.h)+'</b><i>JAM</i></span>'
+      +'<span class="cdb-u"><b data-u="m">'+pad(u.m)+'</b><i>MNT</i></span>'
+      +'<span class="cdb-u sec"><b data-u="s">'+pad(u.s)+'</b><i>DTK</i></span>'
+    +'</span>'
+    +'<span class="cdb-chev" aria-hidden="true">▾</span>'
+    +dots
+  +'</div>';
+}
+function renderPanel(list,now){
+  var body=$('cdpBody'); if(!body) return;
+  var st=body.scrollTop, cnt=$('cdpCount');
+  body.innerHTML=list.map(function(x){return cardHTML(x.it,x.ph,now);}).join('');
+  body.scrollTop=st;
+  if(cnt) cnt.textContent=list.length>1?list.length+' event':'';
+  cdpFade();
+}
+function openPanel(){
+  var list=visibleList(Date.now()); if(!list.length) return;
+  panelOpen=true; renderPanel(list,Date.now());
+  $('cdpBody').scrollTop=0;
+  $('cdPanel').classList.add('open'); $('cdBackdrop').classList.add('open'); $('cdBar').setAttribute('aria-expanded','true');
+  cdpFade();
+}
+function closePanel(){
+  panelOpen=false;
+  var p=$('cdPanel'); if(!p) return;
+  p.classList.remove('open'); $('cdBackdrop').classList.remove('open'); $('cdBar').setAttribute('aria-expanded','false');
+}
+function togglePanel(){ panelOpen?closePanel():openPanel(); }
+
+function render(){
+  ensureDom(); layoutTop();
+  var now=Date.now(), list=visibleList(now), bar=$('cdBar'), root=document.documentElement;
+  if(!list.length){ bar.classList.add('hidden'); root.classList.remove('cd-on'); closePanel(); lastSig=''; return; }
+  var sig=JSON.stringify(list.map(function(x){return [x.it,x.ph.p,x.ph.t,spoilState(x.it,now).open];}))+'|'+(cur%list.length);
+  root.classList.add('cd-on'); bar.classList.remove('hidden');
+  if(sig!==lastSig){
+    lastSig=sig; bar.innerHTML=barHTML(list,now);
+    if(panelOpen) renderPanel(list,now);
+  }
+}
+function setU(card,k,v){
+  var el=card.querySelector('[data-u="'+k+'"]'), t=pad(v);
+  if(el&&el.textContent!==t){
+    el.textContent=t;
+    if(k==='s'&&!reduceMotion()&&el.animate){try{el.animate([{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});}catch(e){}}
+  }
+}
+function tick(){
+  var now=Date.now(), flip=false;
+  document.querySelectorAll('[data-t]').forEach(function(c){
+    var rem=(+c.getAttribute('data-t'))-now;
+    if(rem<=0){flip=true;return;}
+    var u=split(rem); setU(c,'d',u.d);setU(c,'h',u.h);setU(c,'m',u.m);setU(c,'s',u.s);
+    var dp=c.querySelector('.cdb-d'); if(dp) dp.hidden=(u.d===0);
+    c.classList.toggle('urgent',rem<DAY);
+  });
+  tickN++;
+  if(flip||tickN%15===0){ if(flip) lastSig=''; render(); if(flip&&$('cdFormModal')&&!$('cdFormModal').classList.contains('hidden')) cdFormChanged(); }
+}
+function rotate(){
+  if(panelOpen) return;
+  var list=visibleList(Date.now()); if(list.length<2) return;
+  cur=(cur+1)%list.length; render();
+}
+
+/* tap harga yang di-blur → intip */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.cd-spoil'); if(!b) return;
+  e.stopPropagation();
+  peek[b.getAttribute('data-k')]=1; savePeek();
+  var now=Date.now();
+  if(panelOpen) renderPanel(visibleList(now),now);
+  if($('cdFormModal')&&!$('cdFormModal').classList.contains('hidden')) cdFormChanged();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&panelOpen) closePanel(); });
+
+/* ───────── admin ───────── */
+function statusText(it,now){
+  var ph=phase(it,now), on=String(it.status||'aktif').toLowerCase()==='aktif';
+  var ap=(Array.isArray(it.apps)&&it.apps.length)?' • '+it.apps.length+' app':'';
+  if(!on) return {dot:'dot-nonaktif',txt:'Nonaktif • '+fmtRange(it)+ap};
+  if(ph.p==='live') return {dot:'dot-aktif',txt:'Berlangsung • berakhir '+fmtDate(ph.t,true)+ap};
+  if(ph.p==='soon') return {dot:'dot-aktif',txt:'Segera • mulai '+fmtDate(ph.t,true)+ap};
+  if(ph.p==='wait'){var h=Math.max(0,parseInt(it.tampilH,10)||0);return {dot:'dot-aktif',txt:'Terjadwal • tampil H-'+h+' • mulai '+fmtDate(ph.t,true)+ap};}
+  return {dot:'dot-nonaktif',txt:'Sudah selesai • '+fmtRange(it)+ap};
+}
+window.renderAdminCountdown=async function(){
+  var wrap=$('cdAdminList'); if(!wrap) return;
+  wrap.innerHTML='<div style="text-align:center;padding:16px;"><span class="spinner"></span></div>';
+  var list=await load(true), now=Date.now();
+  if(!list.length){wrap.innerHTML='<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;">Belum ada countdown. Klik Tambah!</div>';return;}
+  wrap.innerHTML=list.map(function(it,i){
+    var st=statusText(it,now);
+    return '<div class="banner-admin-item">'
+      +'<div class="banner-admin-thumb"><span style="font-size:22px;">'+esc(it.emoji||'⏳')+'</span></div>'
+      +'<div class="banner-admin-info"><div class="banner-admin-title">'+esc(it.judul||'(tanpa judul)')+'</div>'
+      +'<div class="banner-admin-meta"><span class="iklan-status-dot '+st.dot+'"></span>'+esc(st.txt)+'</div></div>'
+      +'<div class="banner-admin-actions"><button class="btn-edit-banner" onclick="cdOpenForm('+i+')">✏️</button><button class="btn-del-banner" onclick="cdDelete('+i+')">🗑️</button></div>'
+    +'</div>';
+  }).join('');
+};
+
+/* daftar aplikasi promo di form */
+function fillAppSel(){
+  var sel=$('cdAppSel'); if(!sel) return;
+  var used={}; formApps.forEach(function(a){used[a.id]=1;});
+  var h='<option value="">➕ Pilih aplikasi yang promo…</option>';
+  prodList.forEach(function(p){ if(!used[p.id]) h+='<option value="'+esc(p.id)+'">'+esc(p.name)+(p.price?' — '+esc(p.price):'')+'</option>'; });
+  h+='<option value="__manual__">✍️ Ketik nama sendiri (belum ada di produk)</option>';
+  sel.innerHTML=h; sel.value='';
+}
+function renderAppRows(){
+  var box=$('cdAppRows'); if(!box) return;
+  if(!formApps.length){ box.innerHTML='<div class="cd-field-note" style="margin:0 0 4px;">Belum ada aplikasi. Boleh dikosongkan kalau promonya umum (semua aplikasi).</div>'; return; }
+  box.innerHTML=formApps.map(function(a,i){
+    var nameEl=a.manual
+      ? '<input class="cd-arow-name" value="'+esc(a.nama)+'" maxlength="40" placeholder="Nama aplikasi" oninput="cdAppEdit('+i+',\'nama\',this.value)">'
+      : '<span class="cd-arow-n">'+esc(a.nama)+'</span>';
+    var ph=a.manual?'Rp 45K':(normalOf(a)||'Rp 45K');
+    return '<div class="cd-arow">'
+      +'<div class="cd-arow-h"><span class="cd-arow-ic">'+iconOf(a)+'</span>'+nameEl+'<button type="button" class="cd-arow-x" onclick="cdDelApp('+i+')" aria-label="Hapus">✕</button></div>'
+      +'<div class="cd-arow-f">'
+        +'<label>Harga promo<input value="'+esc(a.promo)+'" maxlength="24" placeholder="Rp 25K" oninput="cdAppEdit('+i+',\'promo\',this.value)"></label>'
+        +'<label>Harga normal<input value="'+esc(a.normal)+'" maxlength="24" placeholder="auto: '+esc(ph)+'" oninput="cdAppEdit('+i+',\'normal\',this.value)"></label>'
+      +'</div></div>';
+  }).join('');
+}
+window.cdAddApp=function(){
+  var sel=$('cdAppSel'), v=sel.value; if(!v) return;
+  if(formApps.length>=MAX_APPS){ showToast('⚠️ Maksimal '+MAX_APPS+' aplikasi per countdown.'); sel.value=''; return; }
+  if(v==='__manual__') formApps.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),nama:'',promo:'',normal:'',manual:true});
+  else{ var p=prodMap[v]; if(!p){sel.value='';return;} formApps.push({id:p.id,nama:p.name,promo:'',normal:''}); }
+  fillAppSel(); renderAppRows(); cdFormChanged();
+};
+window.cdDelApp=function(i){ formApps.splice(i,1); fillAppSel(); renderAppRows(); cdFormChanged(); };
+window.cdAppEdit=function(i,f,v){ if(formApps[i]){ formApps[i][f]=v; cdFormChanged(); } };
+window.cdSpoilUi=function(){
+  var m=$('cdSpoil').value, off=(m==='off'||m==='show');
+  var w=$('cdSpoilExtra'); if(w) w.style.display=(m==='blur'||m==='secret')?'block':'none';
+  var n=$('cdSpoilNote');
+  if(n) n.textContent={
+    show:'Harga promo langsung kelihatan semua orang.',
+    blur:'Harga di-blur, pengunjung bisa tap buat ngintip. Teks harga tetap ada di kode halaman, jadi ini efek seru, bukan rahasia mutlak.',
+    secret:'Harga benar-benar disembunyikan (Rp ???) dan tidak dikirim ke pengunjung sampai waktu buka tiba.',
+    off:'Harga tidak ditampilkan sama sekali, hanya nama aplikasi.'
+  }[m]||'';
+  cdFormChanged();
+};
+
+function readForm(){
+  var existing=(editIdx!==null&&items&&items[editIdx])?items[editIdx]:null;
+  return {
+    id:(existing&&existing.id)||formId,
+    judul:$('cdJudul').value.trim(), deskripsi:$('cdDeskripsi').value.trim(), emoji:$('cdEmoji').value.trim(),
+    mulai:$('cdMulai').value, selesai:$('cdSelesai').value,
+    tampilH:parseInt($('cdTampil').value,10)||0, scope:$('cdScope').value==='home'?'home':'all',
+    apps:formApps.filter(function(a){return String(a.nama||'').trim();}).map(function(a){
+      return {id:a.id,nama:String(a.nama).trim(),promo:String(a.promo||'').trim(),normal:String(a.normal||'').trim()};
+    }),
+    spoiler:$('cdSpoil').value, spoilH:parseInt($('cdSpoilH').value,10),
+    showNormal:$('cdShowNormal').value!=='0', showPct:$('cdShowPct').value!=='0',
+    link:$('cdLink').value.trim(), ctateks:$('cdCta').value.trim()||'Lihat Detail →',
+    status:$('cdStatus').value
+  };
+}
+window.cdFormChanged=function(){
+  var it=readForm(), now=Date.now(), hint=$('cdHint'), prev=$('cdPreview');
+  if(!prev||!hint) return;
+  var s=parseT(it.mulai), e=parseT(it.selesai), msg, html='';
+  if(isNaN(s)){ msg='Isi tanggal & jam mulai untuk melihat status timer.'; }
+  else if(it.selesai && (isNaN(e)||e<=s)){ msg='⚠️ Waktu selesai harus setelah waktu mulai.'; }
+  else{
+    var ph=phase(it,now);
+    if(ph.p==='live'){ msg='🔥 Event sedang berlangsung — timer menghitung mundur ke waktu selesai ('+fmtDate(e,true)+').'; }
+    else if(ph.p==='soon'){ msg='⏳ Timer langsung tampil dan menghitung mundur ke waktu mulai ('+fmtDate(s,true)+').'+(it.selesai?' Setelah mulai, otomatis berganti jadi hitung mundur ke selesai.':' Setelah waktu mulai tercapai, timer hilang sendiri.'); }
+    else if(ph.p==='wait'){ msg='🗓️ Timer baru muncul mulai H-'+it.tampilH+' ('+fmtDate(s-it.tampilH*DAY,true)+'). Di bawah ini contoh tampilannya.'; ph={p:'soon',t:s}; }
+    else{ msg='⌛ Waktu event ini sudah lewat, jadi tidak akan tampil.'; ph=null; }
+    if(ph && it.judul) html=cardHTML(it,ph,now);
+  }
+  hint.textContent=msg; prev.innerHTML=html;
+};
+function nowWibInput(){return new Date(Date.now()+WIB).toISOString().slice(0,10)+'T00:00';}
+function setSel(id,v){var el=$(id); if(!el) return; if(![].some.call(el.options,function(o){return o.value===String(v);})){var op=document.createElement('option');op.value=String(v);op.textContent=String(v);el.appendChild(op);} el.value=String(v);}
+window.cdOpenForm=async function(idx){
+  editIdx=(idx!==undefined&&idx!==null)?idx:null;
+  if(editIdx!==null && (!items||!items[editIdx])) await load(true);
+  var it=editIdx!==null?items[editIdx]:null;
+  if(editIdx!==null&&!it){showToast('⚠️ Data tidak ditemukan, coba muat ulang.');editIdx=null;return;}
+  formId='cd'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  $('cdFormTitle').textContent=it?'✏️ Edit Countdown':'➕ Tambah Countdown';
+  $('cdJudul').value=it?it.judul:''; $('cdDeskripsi').value=it?(it.deskripsi||''):'';
+  $('cdEmoji').value=it?(it.emoji||''):'🎉';
+  $('cdMulai').value=it?String(it.mulai).slice(0,16):nowWibInput();
+  $('cdSelesai').value=it?String(it.selesai||'').slice(0,16):'';
+  setSel('cdTampil',it?(parseInt(it.tampilH,10)||0):0);
+  $('cdScope').value=(it&&it.scope==='home')?'home':'all';
+  $('cdLink').value=it?(it.link||''):''; $('cdCta').value=it?(it.ctateks||''):'Lihat Promo →';
+  $('cdStatus').value=it?(it.status||'aktif'):'aktif';
+  $('cdSpoil').value=it?(it.spoiler||'show'):'blur';
+  setSel('cdSpoilH',it&&!isNaN(parseInt(it.spoilH,10))?parseInt(it.spoilH,10):0);
+  $('cdShowNormal').value=(it&&it.showNormal===false)?'0':'1';
+  $('cdShowPct').value=(it&&it.showPct===false)?'0':'1';
+  formApps=(it&&Array.isArray(it.apps))?it.apps.map(function(a){return {id:a.id,nama:a.nama,promo:a.promo||'',normal:a.normal||'',manual:/^m/.test(String(a.id))&&!prodMap[a.id]};}):[];
+  $('cdFormModal').classList.remove('hidden');
+  renderAppRows(); fillAppSel(); cdSpoilUi();
+  await loadProds();
+  formApps.forEach(function(a){ if(prodMap[a.id]) a.manual=false; });
+  fillAppSel(); renderAppRows(); cdFormChanged();
+};
+window.cdCloseForm=function(){ $('cdFormModal').classList.add('hidden'); $('cdPreview').innerHTML=''; editIdx=null; };
+async function saveAndVerify(list,expectId,expectGone){
+  await persist(list);
+  for(var i=0;i<2;i++){
+    var fresh=await load(true), has=fresh.some(function(x){return x.id===expectId;});
+    if(expectGone?!has:has) return true;
+    await new Promise(function(r){setTimeout(r,1200);});
+  }
+  return false;
+}
+window.cdSave=async function(){
+  var it=readForm(), s=parseT(it.mulai), e=parseT(it.selesai);
+  if(!it.judul){showToast('⚠️ Nama event wajib diisi!');return;}
+  if(isNaN(s)){showToast('⚠️ Tanggal mulai wajib diisi!');return;}
+  if(it.selesai&&(isNaN(e)||e<=s)){showToast('⚠️ Waktu selesai harus setelah waktu mulai!');return;}
+  if(it.link&&!safeUrl(it.link)){showToast('⚠️ Link harus diawali http:// atau https://');return;}
+  if(typeof CFG==='undefined'||!CFG.scriptUrl){showToast('⚠️ Script URL belum diisi!');return;}
+  var btn=$('cdSaveBtn'); btn.innerHTML='<span class="spinner"></span> Menyimpan...'; btn.disabled=true;
+  try{
+    var cur2=(await load(true)).slice();
+    if(editIdx!==null&&cur2[editIdx]){ it.id=cur2[editIdx].id||it.id; cur2[editIdx]=it; }
+    else{ if(cur2.length>=MAX_ITEMS){showToast('⚠️ Maksimal '+MAX_ITEMS+' countdown. Hapus yang lama dulu.');btn.innerHTML='Simpan';btn.disabled=false;return;} cur2.push(it); }
+    var ok=await saveAndVerify(cur2,it.id,false);
+    if(!ok){showToast('❌ Gagal menyimpan. Cek koneksi & login admin lalu coba lagi.');}
+    else{ showToast(editIdx!==null?'✅ Countdown diperbarui!':'✅ Countdown ditambahkan!'); cdCloseForm(); lastSig=''; render(); await renderAdminCountdown(); }
+  }catch(err){ showToast('❌ Gagal: '+err.message); }
+  btn.innerHTML='Simpan'; btn.disabled=false;
+};
+window.cdDelete=async function(idx){
+  if(!confirm('Hapus countdown ini?')) return;
+  try{
+    var cur2=(await load(true)).slice(), gone=cur2[idx]; if(!gone){showToast('⚠️ Data tidak ditemukan.');return;}
+    cur2.splice(idx,1);
+    var ok=await saveAndVerify(cur2,gone.id,true);
+    if(!ok){showToast('❌ Gagal menghapus. Coba lagi.');return;}
+    showToast('🗑️ Countdown dihapus!'); lastSig=''; render(); await renderAdminCountdown();
+  }catch(err){ showToast('❌ Gagal: '+err.message); }
+};
+
+/* ───────── start ───────── */
+function init(){
+  ensureDom(); layoutTop();
+  try{var c=JSON.parse(localStorage.getItem(LS)||'null'); if(Array.isArray(c)){items=c.filter(valid);render();}}catch(e){}
+  load(false).then(function(){ render(); return loadProds(); }).then(function(){ lastSig=''; render(); });
+  if(!tickTimer) tickTimer=setInterval(tick,1000);
+  if(!rotTimer) rotTimer=setInterval(rotate,ROTATE_MS);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) tick(); });
+  setInterval(function(){ load(false).then(function(){ lastSig=''; render(); }); },10*60*1000);
+  /* ganti halaman (goPage ubah class body) & ticker muncul/hilang → sesuaikan bar */
+  try{
+    var raf=0, re=function(){ if(raf) return; raf=requestAnimationFrame(function(){ raf=0; render(); }); };
+    new MutationObserver(re).observe(document.body,{attributes:true,attributeFilter:['class']});
+    var tk=$('tickerWrap'); if(tk) new MutationObserver(re).observe(tk,{attributes:true,attributeFilter:['class']});
+  }catch(e){}
+}
+window.cdRender=function(){ lastSig=''; render(); };
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 
