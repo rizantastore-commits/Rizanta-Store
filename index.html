@@ -8187,7 +8187,42 @@ html body #cdFormModal .cd-arow-x{background:#fff;color:#12307A;-webkit-text-fil
   </div><!-- /rzt-hero -->
 
   <!-- VIDEO BERANDA -->
-  <div id="videoBerandaContainer"></div>
+  <div id="videoBerandaContainer">
+    <div class="rz-promo rz-skip">
+      <video id="rzPromo" src="promo-rizanta.mp4" poster="promo-rizanta.jpg" muted loop playsinline controls preload="metadata" aria-label="Video promo Rizanta Store"></video>
+    </div>
+  </div>
+  <style>
+    .rz-promo{margin:0 0 16px;border-radius:18px;overflow:hidden;background:#0F1B3D;border:2px solid rgba(47,107,234,.45);box-shadow:0 10px 26px rgba(18,48,122,.25);aspect-ratio:16/9;}
+    .rz-promo video{display:block;width:100%;height:100%;object-fit:cover;}
+  </style>
+  <script>
+  (function(){
+    var v=document.getElementById('rzPromo'), auto=true, byScroll=false, visible=false, wantSound=true;
+    v.muted=false;
+    // Coba putar dengan suara; kalau ditolak browser, putar tanpa suara dulu
+    function play(){var p=v.play(); if(p) p.catch(function(){ if(!v.muted){ v.muted=true; play(); } });}
+    // Suara menyala di ketukan pertama pengunjung
+    function firstTap(e){
+      if(!wantSound || e.target===v){ wantSound=false; }
+      else if(!visible) return;
+      else { wantSound=false; if(v.muted){ v.muted=false; play(); } }
+      document.removeEventListener('click',firstTap,true);
+    }
+    document.addEventListener('click',firstTap,true);
+    // Jangan sampai musik latar bertabrakan dengan suara video
+    document.addEventListener('play',function(e){ if(e.target.id==='bgMusic' && !v.muted && !v.paused) e.target.pause(); },true);
+    v.addEventListener('pause',function(){ if(!byScroll) auto=false; byScroll=false; });
+    v.addEventListener('play',function(){ auto=true; });
+    v.addEventListener('volumechange',function(){ if(!v.muted && typeof _stopMusicForVideo==='function') _stopMusicForVideo(); });
+    if(!('IntersectionObserver' in window)){ play(); return; }
+    new IntersectionObserver(function(e){
+      visible=e[e.length-1].isIntersecting;
+      if(visible){ if(auto) play(); }
+      else if(!v.paused){ byScroll=true; v.pause(); }
+    },{threshold:.4}).observe(v);
+  })();
+  </script>
 
   <!-- BANNER SLIDE -->
   <div id="bannerSlideContainer">
@@ -15777,6 +15812,12 @@ function _ytVideoId(url){
 async function renderVideoBeranda(){
   const container = document.getElementById('videoBerandaContainer');
   if(!container) return;
+  // Video promo lokal terpasang: pakai itu (video YouTube dari Admin tidak ditampilkan)
+  if(document.getElementById('rzPromo')){
+    const pv = document.getElementById('rzPromo');
+    if(pv.muted){ _musikPausedByVideo = false; if(!_musicLoaded) initMusicPlayer(); }
+    return;
+  }
   try{
     const items = await fetchVideo();
     const aktif = items.filter(v => (v.status||'aktif').toLowerCase() === 'aktif');
